@@ -36,8 +36,9 @@ urgent and why. A fix can go to test and live straight after each other once the
   When the CEO says ship, the whole bundle goes live as one version. Before asking, list everything in the bundle.
 - Every bundle gets a changelog entry in plain English. Set `notice: true` only for MINOR releases: players then see a
   one-time "What's new" note. Small fixes stay quiet.
-- `tools/deploy.py live --approved` refuses a version number that already went live with different code, and tags each live
-  release in GitHub (`v0.13.0`). To roll back: publish the tagged commit again (to test first, then live with approval).
+- `tools/deploy.py live --approved` refuses a version number that already went live with different code, and saves each live
+  release as a GitHub branch `release/v0.15.0` (tags can't be pushed from this workspace). To roll back: publish that
+  branch's commit again (to test first, then live with approval).
 - After each live release, update the changelog in the claude.ai project notes (`claude/changelog.md`).
 
 ### Notes
