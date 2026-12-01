@@ -54,8 +54,7 @@ if target == 'live':
         sys.exit(f'LIVE refused: this version ({ver}) is not what is on TEST ({t}). Publish it to test and get it approved first.')
     # every live release has its own number: refuse to reuse one that already went live with different code
     try:
-        run('git', 'fetch', '-q', 'origin', 'tag', f'v{version}', cwd=root)
-        tagged = run('git', 'rev-parse', '--short', f'v{version}^{{commit}}', cwd=root)
+        tagged = run('git', 'ls-remote', 'origin', f'refs/heads/release/v{version}', cwd=root).split()[0][:7] or None
     except subprocess.CalledProcessError:
         tagged = None
     if tagged and tagged != ver:
@@ -102,8 +101,9 @@ try:
     run('git', '-c', 'user.name=Duskzz-design', '-c', 'user.email=shinobirealms.game@gmail.com', 'commit', '-q', '-m', f'Publish v{version} {ver}', cwd=site)
     run('git', 'push', '-q', '-f', cfg['remote'], 'HEAD:refs/heads/gh-pages', cwd=site)
     if target == 'live':
+        # each live release is saved as a branch release/vX.Y.Z (this workspace can't push git tags)
         run('git', 'tag', '-f', '-a', f'v{version}', '-m', f'Shinobi Realms v{version} (live)', cwd=root)
-        run('git', 'push', '-q', '-f', 'origin', f'v{version}', cwd=root)
+        run('git', 'push', '-q', 'origin', f'HEAD:refs/heads/release/v{version}', cwd=root)
     print(f'published v{version} ({ver}) to {target.upper()} (https://{cfg["domain"]})')
 finally:
     run('git', 'worktree', 'remove', '--force', site, cwd=root)
