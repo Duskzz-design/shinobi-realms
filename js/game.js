@@ -344,6 +344,7 @@ export async function enterWorld(app, char, hooks) {
   // free trial (v0.16.0): banner with "Save your ninja", and a notice once the level limit is reached
   function trialBar() {
     let tb = root.querySelector('#trialBar');
+    root.classList.toggle('is-trial', !!char.trial);
     if (!char.trial) { tb?.remove(); return; }
     if (!tb) { tb = h('<div id="trialBar" class="trial-bar"></div>'); root.querySelector('.hud-top').after(tb); }
     tb.innerHTML = trialBannerHTML(char);

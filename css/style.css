@@ -829,7 +829,9 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .trial-try { display: grid; gap: 4px; justify-items: center; margin: 12px 0 4px; padding-top: 10px; border-top: 2px dashed var(--paper2); }
 .trial-try span { font-size: 14px; color: var(--ink2); } .trial-try small { font-size: 13px; color: var(--ink2); text-align: center; }
 .btn.trial { background: #f2c14e; color: var(--ink); }
-.trial-bar { display: flex; justify-content: center; margin: 0 4px; pointer-events: auto; }
+.trial-bar { position: absolute; top: max(96px, calc(env(safe-area-inset-top) + 86px)); left: 50%; transform: translateX(-50%); z-index: 7; display: flex; justify-content: center; max-width: calc(100vw - 20px); }
+.world.is-trial .guide { top: max(136px, calc(env(safe-area-inset-top) + 126px)); }
+@media (max-width: 760px) { .world.is-trial .guide { top: max(150px, calc(env(safe-area-inset-top) + 142px)); } .trial-banner { font-size: 13px; gap: 6px; } }
 .trial-banner { display: flex; gap: 10px; align-items: center; font: inherit; font-size: 14px; background: #fff4dc; color: var(--ink); border: 0; padding: 4px 10px; box-shadow: 0 0 0 3px var(--ink); cursor: pointer; }
 .trial-banner b { background: #f2c14e; padding: 2px 8px; box-shadow: 0 0 0 2px var(--ink); }
 .trial-banner.urgent { background: #ffe1d6; }
