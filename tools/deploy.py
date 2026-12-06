@@ -54,7 +54,8 @@ if target == 'live':
         sys.exit(f'LIVE refused: this version ({ver}) is not what is on TEST ({t}). Publish it to test and get it approved first.')
     # every live release has its own number: refuse to reuse one that already went live with different code
     try:
-        tagged = run('git', 'ls-remote', 'origin', f'refs/heads/release/v{version}', cwd=root).split()[0][:7] or None
+        found = run('git', 'ls-remote', 'origin', f'refs/heads/release/v{version}', cwd=root).split()
+        tagged = found[0][:7] if found else None
     except subprocess.CalledProcessError:
         tagged = None
     if tagged and tagged != ver:
