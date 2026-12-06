@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.15.0';
+export const VERSION = '0.16.0';
 
 export const CHANGES = [
+  { v: '0.16.0', date: '6 Dec 2026', notice: true, title: 'Free trial', items: [
+    'New players can now <b>try the game free, without an account</b>, up to level 3.',
+    'Trial players can <b>save their ninja</b> at any time with Google, Discord or email, and keep everything.',
+  ] },
   { v: '0.15.0', date: '23 Nov 2026', notice: true, title: 'Lasting health and the Ramen Shop', items: [
     '<b>Your health now carries over</b> from fight to fight. Watch the ❤ bar under your name.',
     'Health <b>refills on its own</b>, fully in 15 minutes. Levelling up fills it too.',
