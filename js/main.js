@@ -61,10 +61,12 @@ function titleScreen() {
         <li><i>🏯</i><span><b>Fight for your village</b> in quests, boss raids and wars, and maybe become its Kage.</span></li>
       </ul>
       ${net.IS_TEST ? '<p class="fine test-note">🧪 This is the private <b>test server</b>. Ninjas here are for testing only. To play the real game, go to <a href="https://shinobirealms.com/play/">shinobirealms.com</a>.</p>' : ''}
+      ${net.isOffline() ? '' : '<div class="trial-try"><span>New here?</span><button class="btn trial" id="trial">🎮 Try it free, no account</button><small>Play up to level 3, then save your ninja with a free account.</small></div>'}
+      <p class="or-sign">${net.isOffline() ? 'Sign in' : 'or create a free account'}</p>
       <div class="gsi" id="gsi" hidden></div>
       <button class="btn google" id="g"><span class="gicon"></span>Sign in with Google</button>
       <button class="btn discord" id="dc"><span class="dicon"></span>Sign in with Discord</button>
-      <button type="button" class="linkbtn em-open" id="emOpen" aria-expanded="false" aria-controls="emailBox">or use email</button>
+      <button type="button" class="btn email-btn" id="emOpen" aria-expanded="false" aria-controls="emailBox">✉️ Sign up with email</button>
       <div class="em-box" id="emailBox" hidden></div>
       <div class="ts" id="ts" data-need="One quick check: tick the box to show you're human"></div>
       <div class="safe-note">
@@ -72,7 +74,6 @@ function titleScreen() {
         <span>You sign in on <b>Google's or Discord's own page</b>. We never see your password, and we can't read your emails, messages, contacts or files. They only share your <b>name, email address and profile picture</b> with us.</span>
         <a href="../privacy.html" target="_blank" rel="noopener">How we protect your data</a>
       </div>
-      ${net.isOffline() ? '' : '<div class="trial-try"><span>New here?</span><button class="btn trial" id="trial">🎮 Try it free, no account</button><small>Play up to level 3, then save your ninja with a free account.</small></div>'}
       <p class="fine">Free to play. Your ninja is saved on our game server, linked to your sign-in.</p>
       ${net.isTester() ? '<button class="btn ghost small" id="guest">Tester: play as guest</button>' : ''}
     </div>

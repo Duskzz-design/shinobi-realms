@@ -140,7 +140,7 @@ export function mountEmail(el, check, toast) {
   open.onclick = () => {
     const showing = box.hidden;
     box.hidden = !showing; open.setAttribute('aria-expanded', String(showing));
-    open.textContent = showing ? 'Hide email sign-in' : 'or use email';
+    open.textContent = showing ? 'Hide email sign-up' : '✉️ Sign up with email';
     if (showing) { render(); const f = box.querySelector('[name=email]'); if (f) f.focus(); }
   };
 }
