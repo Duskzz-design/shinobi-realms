@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.16.0';
+export const VERSION = '0.17.0';
 
 export const CHANGES = [
+  { v: '0.17.0', date: '6 Dec 2026', notice: true, title: 'Missions match your rank', items: [
+    'Each rank now has its own missions: <b>Academy D-rank, Genin C-rank, Chunin B-rank, Jonin A-rank</b>.',
+    '<b>Six new missions</b>: Pirates of Gull Bay, The Haunted Lumber Camp, The Iron Pass Siege, Web of the Spider Queen, Shadow over the Capital and The Storm Peak Serpent.',
+    '<b>S-rank</b> is now the top Jonin challenge from level 45: much harder, and the best pay on the board.',
+    'You can still take easier missions from lower grades. Ranking up takes about as long as before.',
+  ] },
   { v: '0.16.0', date: '6 Dec 2026', notice: true, title: 'Free trial', items: [
     'New players can now <b>try the game free, without an account</b>, up to level 3.',
     'Trial players can <b>save their ninja</b> at any time with Google, Discord or email, and keep everything.',
