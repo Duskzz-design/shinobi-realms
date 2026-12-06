@@ -99,6 +99,16 @@ export async function sendPasswordReset(email, captchaToken) {
   if (error) throw error;
 }
 // the links in our emails carry a one-time token; this signs the player in on whatever device they open it
+// free trial: save the guest ninja by linking a real sign-in to the SAME account (keeps everything)
+export async function linkGoogle() {
+  const { error } = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: backHere() } }); if (error) throw error;
+}
+export async function linkDiscord() {
+  const { error } = await sb.auth.linkIdentity({ provider: 'discord', options: { redirectTo: backHere(), scopes: 'identify email' } }); if (error) throw error;
+}
+export async function linkEmail(email) {
+  const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: backHere() }); if (error) throw error;
+}
 export async function verifyEmailLink(token_hash, type) {
   const { error } = await sb.auth.verifyOtp({ token_hash, type });
   if (error) throw error;

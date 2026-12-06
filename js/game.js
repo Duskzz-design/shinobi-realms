@@ -24,6 +24,7 @@ import { setupDuels } from './duelui.js';
 import { setupGuide } from './guide.js';
 import { openHandbook } from './handbook.js';
 import { VERSION, CHANGES, isNewer } from './version.js';
+import { trialBannerHTML, openSaveNinja, maybeCapNotice, confirmTrialSignOut } from './trial.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -70,7 +71,7 @@ export async function enterWorld(app, char, hooks) {
     <div class="chat" id="chat">
       <div class="chat-tabs"><button data-ch="village" class="on">Village</button><button data-ch="world">World</button><button class="chat-close" id="chatClose" aria-label="Close chat">✕</button></div>
       <div class="chat-log" id="log"></div>
-      <form class="chat-form" id="chatForm"><input id="chatIn" maxlength="120" placeholder="${isTouch ? 'Say something…' : 'Press Enter to chat'}" autocomplete="off"><button class="btn small primary" type="submit">Send</button></form>
+      <form class="chat-form" id="chatForm"><input id="chatIn" maxlength="120" placeholder="${char.trial ? 'Save your ninja to chat' : isTouch ? 'Say something…' : 'Press Enter to chat'}" autocomplete="off" ${char.trial ? 'readonly' : ''}><button class="btn small primary" type="submit">${char.trial ? 'Save' : 'Send'}</button></form>
     </div>
     <button class="chat-toggle btn icon" id="chatToggle" aria-label="Open chat">💬<i id="unread" hidden></i></button>
     <div class="menu scroll" id="menu" hidden>
@@ -251,6 +252,7 @@ export async function enterWorld(app, char, hooks) {
   }
   async function announce(text, ch) { try { onChat('msg', await net.say(text, ch)); } catch {} }
   root.querySelector('#chatForm').onsubmit = (e) => {
+    if (char.trial) { e.preventDefault(); openSaveNinja(root, char); return; }
     e.preventDefault();
     const text = chatIn.value.replace(/\s+/g, ' ').trim().slice(0, 120);
     if (!text) { chatIn.blur(); return; }
@@ -268,7 +270,10 @@ export async function enterWorld(app, char, hooks) {
   const menu = root.querySelector('#menu'), modal = root.querySelector('#modal');
   root.querySelector('#menuBtn').onclick = () => (menu.hidden = !menu.hidden);
   root.querySelector('#mClose').onclick = () => (menu.hidden = true);
-  root.querySelector('#mOut').onclick = async () => { await leave(); net.signOut(); };
+  root.querySelector('#mOut').onclick = async () => {
+    const out = async () => { await leave(); net.signOut(); };
+    if (char.trial) confirmTrialSignOut(root, char, out); else out();
+  };
   root.querySelector('#mPlayer').onclick = () => { menu.hidden = true; openProfile(root); };
   const plateEl = root.querySelector('.plate'); plateEl.style.cursor = 'pointer'; plateEl.title = 'My profile';
   plateEl.addEventListener('click', () => openProfile(root));
@@ -333,7 +338,17 @@ export async function enterWorld(app, char, hooks) {
     me.level = char.level; me.rank = char.rank;
     const nl = lookOf(char.appearance, char.gear); if (JSON.stringify(nl) !== JSON.stringify(me.look)) { me.look = nl; drawFace(); room?.track(meta()); }
     const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini');
+    trialBar();
     guide?.update();
+  }
+  // free trial (v0.16.0): banner with "Save your ninja", and a notice once the level limit is reached
+  function trialBar() {
+    let tb = root.querySelector('#trialBar');
+    if (!char.trial) { tb?.remove(); return; }
+    if (!tb) { tb = h('<div id="trialBar" class="trial-bar"></div>'); root.querySelector('.hud-top').after(tb); }
+    tb.innerHTML = trialBannerHTML(char);
+    tb.querySelector('#trialSave').onclick = () => openSaveNinja(root, char);
+    maybeCapNotice(root, char);
   }
   setInterval(() => { const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini'); }, 5000);
   if (net.isOffline()) window.__game = { startBattle: (m) => startBattle(m), board: () => openMissionBoard(root, char, startBattle), char, exam: () => startExam(), hall: () => openExamHall(root, char, startExam, startLesson), map: (f) => worldMap(f), shop: (t) => shop(t), library: () => openLibrary(root, char, () => refreshPlate()), market: () => openMarket(root, char, () => refreshPlate()), hospital: () => openHospital(root, char, () => refreshPlate()), ramen: () => openRamen(root, char, () => refreshPlate()), gear: () => gear(), tower: (t) => kageTower(t), war: (id) => warAt(id), lesson: (id) => startLesson(id), guide: () => guide, handbook: (p) => handbook(p), click: (x, y) => { const sp = spotAt(x, y); sp ? goTo(sp.x, sp.y, sp) : goTo(x, y); }, me };

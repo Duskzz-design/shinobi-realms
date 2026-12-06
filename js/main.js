@@ -72,6 +72,7 @@ function titleScreen() {
         <span>You sign in on <b>Google's or Discord's own page</b>. We never see your password, and we can't read your emails, messages, contacts or files. They only share your <b>name, email address and profile picture</b> with us.</span>
         <a href="../privacy.html" target="_blank" rel="noopener">How we protect your data</a>
       </div>
+      ${net.isOffline() ? '' : '<div class="trial-try"><span>New here?</span><button class="btn trial" id="trial">🎮 Try it free, no account</button><small>Play up to level 3, then save your ninja with a free account.</small></div>'}
       <p class="fine">Free to play. Your ninja is saved on our game server, linked to your sign-in.</p>
       ${net.isTester() ? '<button class="btn ghost small" id="guest">Tester: play as guest</button>' : ''}
     </div>
@@ -89,6 +90,8 @@ function titleScreen() {
     dc.disabled = true; dc.lastChild.textContent = 'Opening Discord…';
     try { await net.signInDiscord(); } catch (err) { toast(friendly(err)); dc.disabled = false; dc.lastChild.textContent = 'Sign in with Discord'; }
   };
+  const tr = el.querySelector('#trial');
+  if (tr) tr.onclick = async () => { tr.disabled = true; tr.textContent = 'Starting your trial…'; try { await net.signInGuest(await check.token()); location.reload(); } catch (err) { toast(authMessage(err)); tr.disabled = false; tr.textContent = '🎮 Try it free, no account'; check.reset(); } };
   const gb = el.querySelector('#guest');
   if (gb) gb.onclick = async () => { gb.disabled = true; try { await net.signInGuest(await check.token()); location.reload(); } catch (err) { toast(authMessage(err)); gb.disabled = false; check.reset(); } };
   show(el);
@@ -305,6 +308,12 @@ async function boot() {
     try { await net.verifyEmailLink(link.token, link.type); }
     catch (e) { titleScreen(); toast(authMessage(e)); return; }
     if (link.type === 'recovery') { show(newPasswordCard(h, toast, async () => route(await net.getUser()))); return; }
+    // a trial player confirmed their email: their ninja is saved; now they choose a password for next time
+    if (link.type === 'email_change') {
+      try { localStorage.removeItem('sr_trial_email'); } catch {}
+      toast('Email confirmed. Your ninja is saved! Now choose a password.', 'ok');
+      show(newPasswordCard(h, toast, async () => route(await net.getUser()))); return;
+    }
     toast('Email confirmed. Welcome to Shinobi Realms!', 'ok');
   }
   let routed = false;

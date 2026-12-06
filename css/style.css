@@ -825,3 +825,16 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .rm-list { display: grid; gap: 8px; margin: 8px 0; }
 .rm-bowl { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff7e0; box-shadow: 0 0 0 3px var(--wood); }
 .rm-ic { font-size: 28px; } .rm-txt { flex: 1; min-width: 0; } .rm-txt b { display: block; } .rm-txt small { color: var(--ink2); font-size: 13px; }
+/* Free trial (v0.16.0) */
+.trial-try { display: grid; gap: 4px; justify-items: center; margin: 12px 0 4px; padding-top: 10px; border-top: 2px dashed var(--paper2); }
+.trial-try span { font-size: 14px; color: var(--ink2); } .trial-try small { font-size: 13px; color: var(--ink2); text-align: center; }
+.btn.trial { background: #f2c14e; color: var(--ink); }
+.trial-bar { display: flex; justify-content: center; margin: 0 4px; pointer-events: auto; }
+.trial-banner { display: flex; gap: 10px; align-items: center; font: inherit; font-size: 14px; background: #fff4dc; color: var(--ink); border: 0; padding: 4px 10px; box-shadow: 0 0 0 3px var(--ink); cursor: pointer; }
+.trial-banner b { background: #f2c14e; padding: 2px 8px; box-shadow: 0 0 0 2px var(--ink); }
+.trial-banner.urgent { background: #ffe1d6; }
+.trial-save .trial-opts { display: grid; gap: 8px; margin: 10px 0; }
+.trial-save .trial-cap { background: #eaf6e4; padding: 8px; box-shadow: 0 0 0 2px #3a8a4a; }
+.trial-save .trial-warn { background: #ffe9c2; padding: 6px 8px; font-size: 14px; }
+.trial-save .em-form { display: grid; gap: 6px; } .trial-save .em-form input { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; }
+.btn.google-link { background: #fff; color: #1f1f1f; }
