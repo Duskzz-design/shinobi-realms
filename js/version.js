@@ -12,6 +12,7 @@ export const CHANGES = [
     '<b>Six new missions</b>: Pirates of Gull Bay, The Haunted Lumber Camp, The Iron Pass Siege, Web of the Spider Queen, Shadow over the Capital and The Storm Peak Serpent.',
     '<b>S-rank</b> is now the top Jonin challenge from level 45: much harder, and the best pay on the board.',
     'You can still take easier missions from lower grades. Ranking up takes about as long as before.',
+    '<b>Steadier battle screen</b>: the board and buttons stay in place while you pick jutsu and turns pass, and the board now fills big PC screens. Phones held sideways get the side-by-side layout too.',
   ] },
   { v: '0.16.0', date: '6 Dec 2026', notice: true, title: 'Free trial', items: [
     'New players can now <b>try the game free, without an account</b>, up to level 3.',

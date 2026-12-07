@@ -791,15 +791,43 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 
 /* Tablets held sideways (e.g. 11" iPad Pro, 1194x834): the stacked battle layout is taller than the screen,
    which hid End turn and the jutsu list. Board on the left, controls on the right, nothing below the fold. */
-@media (orientation: landscape) and (min-width: 900px) and (max-height: 960px) {
-  .battle.hexb { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-auto-rows: min-content; align-content: start; padding-inline: max(0px, calc((100vw - 1400px) / 2)); }
-  .hexb > .b-top { grid-column: 1 / -1; }
-  .hexb > .hx-arena { grid-column: 1; grid-row: 2 / span 20; align-self: stretch; align-items: center; }
+/* v0.17.0 (CEO, 7 Dec 2026: "constantly changes size" on PC): every part of the battle now has a fixed place.
+   The board fills the left side at a size set only by the screen, the hint box has a fixed height (long hints
+   scroll inside it), the jutsu list takes the space that is left (and scrolls), and the buttons stay at the bottom.
+   Nothing moves when you hover an enemy, pick a jutsu or a turn passes. Used on every landscape screen 640px+ wide (PCs, sideways tablets and phones). */
+@media (orientation: landscape) and (min-width: 640px) {
+  .battle.hexb { display: grid; height: 100%; overflow: hidden; grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 420px);
+    grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr) auto; padding-inline: max(0px, calc((100vw - 2200px) / 2)); }
+  .hexb > .b-top { grid-column: 1 / -1; grid-row: 1; }
+  .hexb > .hx-arena { grid-column: 1; grid-row: 2 / -1; min-height: 0; align-items: center; justify-content: center; container-type: size; }
   .hexb > :not(.b-top):not(.hx-arena) { grid-column: 2; }
-  .hexb .hx-arena canvas { max-width: none; max-height: calc(100dvh - 60px); }
+  .hexb > .hx-cards { grid-row: 2; } .hexb > .hx-allies { grid-row: 3; } .hexb > .hx-info { grid-row: 4; } .hexb > .hx-logbox { grid-row: 5; }
+  .hexb > .b-tabs { grid-row: 6; } .hexb > .hx-moves { grid-row: 7; min-height: 0; overflow-y: auto; } .hexb > .hx-bar { grid-row: 8; }
+  .hexb .hx-arena canvas { width: min(100cqw, 160cqh); height: auto; max-width: none; max-height: none; }
+  .hexb .hx-info { height: clamp(150px, 26vh, 220px); min-height: 0; overflow-y: auto; }
+  .hexb .hx-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   /* result popups cover the whole battle, not just the right-hand column */
   .hexb > .b-result { position: fixed; inset: 0; grid-column: auto; grid-row: auto; z-index: 30; }
 }
+/* Phones and tablets held upright: the hint box keeps one height, so the jutsu and buttons below it stay put */
+@media not ((orientation: landscape) and (min-width: 640px)) {
+  .hexb .hx-info { height: 132px; min-height: 0; overflow-y: auto; }
+}
+/* phones held sideways: a narrower side column, icon-only jutsu tabs and a shorter hint box (the battle log is hidden) */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 520px) {
+  .battle.hexb { grid-template-columns: minmax(0, 1fr) 300px; }
+  .hexb > .b-top { padding-block: 3px; font-size: 14px; }
+  .hexb .hx-info { height: 62px; font-size: 12px; padding: 3px 8px; }
+  .hexb > .hx-logbox { display: none; }
+  .hexb .hx-cards { padding: 4px; gap: 4px; } .hexb .hx-card { padding: 3px 5px; } .hexb .hx-card .nm { font-size: 12px; } .hexb .hx-card .aprow { margin-top: 2px; }
+  .hexb .b-tabs button span { display: none; } .hexb .b-tabs button { font-size: 16px; padding: 4px; }
+  .hexb .hx-moves { grid-template-columns: 1fr; padding: 4px; gap: 4px; }
+  .hexb .hx-bar { padding: 4px; gap: 4px; } .hexb .hx-bar .btn { padding: 5px 4px; font-size: 10px; }
+}
+/* every fighter card keeps a line ready for status effects, so cards don't grow when someone gets burned */
+.hx-card .sts { min-height: 20px; }
+.hx-card .nm { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.hx-card .aprow { height: 16px; white-space: nowrap; overflow: hidden; }
 /* while a menu is open, stop the glowing guide highlight blinking behind it */
 .world:has(.ov) .guide-glow, .world:has(.ov) .train-btn i { animation: none; }
 /* version line in the Menu, and the "What's new" note */
