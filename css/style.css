@@ -890,3 +890,4 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .craft-chip { margin-top: 3px; font-size: 13px; background: #fff1e0; box-shadow: 0 0 0 2px #e8742c; padding: 0 5px; width: fit-content; white-space: nowrap; }
 .b-result .drops { background: #f3ead6; box-shadow: 0 0 0 3px #8a7a5a; padding: 5px 8px; margin: 6px 0; font-size: 15px; }
 @media (max-width: 480px) { .cr-lvl { grid-template-columns: 1fr auto; } .cr-lvl i { grid-column: 1 / -1; grid-row: 2; } .cr-bag { grid-template-columns: 1fr 1fr; } .cr-b { grid-template-columns: 28px auto 1fr; } .cr-b small { display: none; } }
+@media (max-width: 520px) { .board.craft .ttabs button { font-size: 14px; padding: 7px 4px; } .board.craft .sub { font-size: 14px; } .board.craft .sh-it .nm small { font-size: 12px; } }
