@@ -8,6 +8,10 @@ import { numbersInHeadingFont } from './numfont.js';
 import * as G from './engine.js';
 import { ninjaSprite, beastSprite, lookOf } from './sprites.js';
 import { enemyLook, beastVariant } from './enemylooks.js';
+import { MATERIALS } from './crafting.js';
+import { gearIconHTML as matIcon } from './itemicons.js';
+// materials found in a won fight (v0.18.0)
+const dropsHTML = (d) => { const e = Object.entries(d || {}).filter(([, q]) => q > 0); return e.length ? `<p class="drops">🎒 Found: ${e.map(([id, q]) => `${matIcon(id, 18, '')} ${q} ${MATERIALS[id]?.name || id}`).join(', ')}</p>` : ''; };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -488,7 +492,7 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     else if (exam) body = `<h3 class="lose">Exam failed…</h3><p>The proctors send you home to recover. You can try again after a 5-minute rest.</p>${ups}
       <p class="sub">Tip: use elements your opponent is weak to, and debuff them before big attacks.</p><div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;
     else body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Mission complete!' : 'Defeated…'}</h3>
-      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>
+      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${dropsHTML(r.drops)}
         ${r.daily_limit ? (r.reduced ? `<p class="daily over">📋 Daily full rewards used (${r.daily_limit}). This mission paid 20%. Full rewards return tomorrow.</p>` : r.daily >= r.daily_limit - 5 ? `<p class="daily">📋 Full-reward missions today: ${r.daily} / ${r.daily_limit}</p>` : '') : ''}
         ${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.<br>Your HP, stamina and chakra grew, and your energy is full!</p>` : ''}
         ${r.capped ? `<p class="cap">You've reached the highest level for your rank. Take the rank exam at the Academy to keep growing.</p>` : ''}
@@ -560,7 +564,7 @@ export function runRaid(root, char, raid, bossName, onEnd, lineId = null) {
       const won = res.status === 'won', r = (res.result || {}).rewards || {};
       const rw = !won ? '<p>The team was defeated. Train, regroup and try again. Defeat costs nothing.</p>'
         : r.capped ? '<p class="sub">You have already claimed this boss\'s rewards 3 times today. Thanks for helping your team!</p>'
-        : `<p class="big">+${r.xp || 0} XP &nbsp; +${r.ryo || 0} ryo</p>${r.scroll ? `<div class="blood"><div class="bico">📜</div><h4>Rare drop: ${esc(G.MOVES[r.scroll]?.name || r.scroll)} scroll!</h4><p>You learned a boss-only technique. Find it in your Bukijutsu tab.</p></div>` : ''}${r.gear && G.GEAR[r.gear] ? `<div class="blood"><div class="bico">${gearIconHTML(r.gear, 54, G.GEAR[r.gear].icon)}</div><h4>Rare drop: ${esc(G.GEAR[r.gear].name)}!</h4><p>${esc(G.GEAR[r.gear].note || '')}. Equip it from the menu: Equipment.</p></div>` : ''}
+        : `<p class="big">+${r.xp || 0} XP &nbsp; +${r.ryo || 0} ryo</p>${dropsHTML(r.drops)}${r.scroll ? `<div class="blood"><div class="bico">📜</div><h4>Rare drop: ${esc(G.MOVES[r.scroll]?.name || r.scroll)} scroll!</h4><p>You learned a boss-only technique. Find it in your Bukijutsu tab.</p></div>` : ''}${r.gear && G.GEAR[r.gear] ? `<div class="blood"><div class="bico">${gearIconHTML(r.gear, 54, G.GEAR[r.gear].icon)}</div><h4>Rare drop: ${esc(G.GEAR[r.gear].name)}!</h4><p>${esc(G.GEAR[r.gear].note || '')}. Equip it from the menu: Equipment.</p></div>` : ''}
            ${r.title ? `<div class="blood"><div class="bico">🏆</div><h4>New title: "${esc(r.title)}"</h4><p>It now shows under your name.</p></div>` : ''}${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}
            <p class="sub">Rewarded wins left today for this boss: ${r.claims_left ?? 0}</p>`;
       const box = h(`<div class="b-result"><div class="scroll"><h3 class="${won ? 'win' : 'lose'}">${won ? `${esc(bossName)} is defeated!` : 'Your team fell…'}</h3>${rw}

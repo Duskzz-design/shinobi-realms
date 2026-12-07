@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.17.0';
+export const VERSION = '0.18.0';
 
 export const CHANGES = [
+  { v: '0.18.0', date: '7 Dec 2026', notice: true, title: 'Gathering and crafting', items: [
+    'New <b>⛏️ Mine, 🏹 Hunting Grounds and 🌿 Herb Garden</b> in every village: 2-minute trips bring back iron, leather, herbs and more.',
+    'Won missions, quests and boss raids now <b>drop materials</b> too.',
+    'New <b>🔨 Forge</b>: make kunai, shuriken and pills cheaply, and craft new <b>Studded Leather, Black Steel and Chakra-Forged</b> gear sets and weapons.',
+    'Jonin can craft <b>Greater Healing</b> and <b>Greater Chakra Pills</b>. Sell materials and crafted gear at the Auction House.',
+  ] },
   { v: '0.17.0', date: '6 Dec 2026', notice: true, title: 'Missions match your rank', items: [
     'Each rank now has its own missions: <b>Academy D-rank, Genin C-rank, Chunin B-rank, Jonin A-rank</b>.',
     '<b>Six new missions</b>: Pirates of Gull Bay, The Haunted Lumber Camp, The Iron Pass Siege, Web of the Spider Queen, Shadow over the Capital and The Storm Peak Serpent.',

@@ -33,8 +33,8 @@ export function openShop(root, char, onChange, startTab = 'items') {
   }
   function itemsTab() {
     const owned = char.items || {};
-    return `<p class="sub">Pack up to <b>${G.ITEM_SLOTS}</b> kinds before each fight. Carry up to ${G.ITEM_STACK} of each.</p>
-      <div class="sh-list">${Object.entries(G.ITEMS).map(([id, it]) => { const have = owned[id] || 0, full = have >= G.ITEM_STACK, lock = (it.rank || 0) > ri();
+    return `<p class="sub">Pack up to <b>${G.ITEM_SLOTS}</b> kinds before each fight. Carry up to ${G.ITEM_STACK} of each. Cheaper to make your own at the 🔨 Forge.</p>
+      <div class="sh-list">${Object.entries(G.ITEMS).filter(([, it]) => !it.crafted).map(([id, it]) => { const have = owned[id] || 0, full = have >= G.ITEM_STACK, lock = (it.rank || 0) > ri();
         return `<div class="sh-it ${lock ? 'lock' : ''}"><span class="ic">${itemIconHTML(id, 36, it.icon)}</span><span class="nm"><b>${esc(it.name)}${it.rank ? ' <em class="tag adv">Advanced</em>' : it.power ? ' <em class="tag">Basic</em>' : ''}</b><small>${esc(it.desc)} · ${it.ap} AP</small><small>You have <b>${have}</b>/${G.ITEM_STACK}</small></span>
           <span class="buy">${lock ? `<small>🔒 ${RANKS[it.rank]} and above</small>` : `<button class="btn small primary" data-b="${id}" data-q="1" ${full || char.ryo < it.price || busy ? 'disabled' : ''}>Buy ${it.price} 💰</button>
           <button class="btn small ghost" data-b="${id}" data-q="5" ${G.ITEM_STACK - have < 5 || char.ryo < it.price * 5 || busy ? 'disabled' : ''}>×5 · ${it.price * 5}</button>`}</span></div>`; }).join('')}</div>`;
@@ -48,7 +48,7 @@ export function openShop(root, char, onChange, startTab = 'items') {
     const tag = g.tier === 'adv' ? '<em class="tag adv">Advanced</em>' : g.tier === 'anbu' ? '<em class="tag anbu">ANBU</em>' : '<em class="tag">Basic</em>';
     return `<div class="sh-it ${lock && !have ? 'lock' : ''} ${on ? 'worn' : ''}"><span class="ic">${gearIconHTML(id, 36, g.icon)}</span><span class="nm"><b>${esc(g.name)} ${tag}${on ? ' <em class="tag on">Equipped</em>' : have ? ' <em class="tag own">Owned</em>' : ''}</b><small>${SLOT_LABEL[g.slot]} · ${esc(gearLine(g))}</small></span><span class="buy">${act}</span></div>`;
   }
-  const sold = (pred) => Object.keys(G.GEAR).filter((id) => G.GEAR[id].tier !== 'boss' && pred(G.GEAR[id]));
+  const sold = (pred) => Object.keys(G.GEAR).filter((id) => G.GEAR[id].tier !== 'boss' && G.GEAR[id].tier !== 'crafted' && pred(G.GEAR[id]));
   function weaponsTab() {
     return `<p class="sub">A sword makes every weapon technique hit harder and adds <b>Sword Slash</b> (2 AP, range 1) to your fights. Bought once, kept forever.</p>
       <div class="sh-list">${sold((g) => g.slot === 'weapon' && g.tier !== 'anbu').map(gearRow).join('')}</div>`;

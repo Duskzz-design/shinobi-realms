@@ -18,6 +18,7 @@ import { openMarket } from './market.js';
 import { openHospital, injuredLeft, mmss } from './hospital.js';
 import { openRamen, hpBarHTML } from './ramen.js';
 import { openGear } from './gear.js';
+import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
 import { setupDuels } from './duelui.js';
@@ -55,7 +56,7 @@ export async function enterWorld(app, char, hooks) {
     <div class="hud-top">
       <div class="plate">
         <canvas class="face" width="36" height="36"></canvas>
-        <div><b>${esc(char.name)}</b><small id="plateSub">Lv ${char.level} · ${esc(char.rank)}</small><div id="plateHp"></div></div>
+        <div><b>${esc(char.name)}</b><small id="plateSub">Lv ${char.level} · ${esc(char.rank)}</small><div id="plateHp"></div><div id="craftChip" class="craft-chip" hidden></div></div>
       </div>
       <div class="hud-right">
         <div class="online" title="Ninja in this village right now">👥 <span id="count">1</span><span class="ow"> here</span></div>
@@ -353,6 +354,8 @@ export async function enterWorld(app, char, hooks) {
     maybeCapNotice(root, char);
   }
   setInterval(() => { const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini'); }, 5000);
+  // crafting (v0.18.0): trips and gear on the anvil count down under your name and are collected when done
+  const watcher = craftWatcher(char, { onChange: () => refreshPlate(), chip: root.querySelector('#craftChip') });
   if (net.isOffline()) window.__game = { startBattle: (m) => startBattle(m), board: () => openMissionBoard(root, char, startBattle), char, exam: () => startExam(), hall: () => openExamHall(root, char, startExam, startLesson), map: (f) => worldMap(f), shop: (t) => shop(t), library: () => openLibrary(root, char, () => refreshPlate()), market: () => openMarket(root, char, () => refreshPlate()), hospital: () => openHospital(root, char, () => refreshPlate()), ramen: () => openRamen(root, char, () => refreshPlate()), gear: () => gear(), tower: (t) => kageTower(t), war: (id) => warAt(id), lesson: (id) => startLesson(id), guide: () => guide, handbook: (p) => handbook(p), click: (x, y) => { const sp = spotAt(x, y); sp ? goTo(sp.x, sp.y, sp) : goTo(x, y); }, me };
   function startExam() { startBattle(null, () => net.startExam()); }
   function startLesson(id) { startBattle(null, () => net.startLesson(id)); }
@@ -458,6 +461,8 @@ export async function enterWorld(app, char, hooks) {
     if (s.id === 'ramen') { openRamen(root, char, () => refreshPlate()); return; }
     if (s.id === 'market') { openMarket(root, char, () => refreshPlate()); return; }
     if (s.id === 'library') { openLibrary(root, char, () => refreshPlate()); return; }
+    if (s.id === 'forge') { openForge(root, char, { onChange: () => { refreshPlate(); watcher.tick(); } }); return; }
+    if (s.id === 'mine' || s.id === 'hunt' || s.id === 'garden') { openGather(root, char, s.id, { onChange: () => { refreshPlate(); watcher.tick(); } }); return; }
     const [title, text] = SPOT_TEXT[s.id] || [s.name, ''];
     showModal(`<h3>${title}</h3><p>${text}</p>`);
   }
@@ -668,7 +673,7 @@ export async function enterWorld(app, char, hooks) {
 
   async function leave() {
     alive = false;
-    removeEventListener('keydown', onKey); removeEventListener('resize', resize);
+    removeEventListener('keydown', onKey); removeEventListener('resize', resize); watcher.stop();
     document.body.classList.remove('in-world');
     try { await net.savePosition(me.x, me.y); } catch {}
     room?.leave(); chatRooms.forEach((r) => r.leave()); duels.stop(); clearInterval(champTimer); clearInterval(injTick);
