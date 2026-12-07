@@ -228,7 +228,74 @@ function kunai(c, tag) {
   }
 }
 
-const DRAW = { ...WEAPONS, ...ARMOUR, ...ARMS, ...LEGS, ...ITEMS };
+// ---------- crafting (v0.18.0): materials, crafted-only pills and crafted gear ----------
+function ore(c, rock, fleck, glow) { // a lump of rock with bright veins
+  const { rows, pts } = kit(c);
+  rows({ r: rock, l: sh(rock, 35), d: sh(rock, -40) }, 1, 3, [
+    '.....lrrr.....', '...llrrrrrr...', '..lrrrrrrrrd..', '.lrrrrrrrrrrd.', 'lrrrrrrrrrrrrd', 'lrrrrrrrrrrrdd', 'lrrrrrrrrrrddd', '.drrrrrrrrddd.', '..ddddddddd...']);
+  pts(fleck, [[5, 6], [6, 6], [9, 7], [4, 9], [10, 9], [11, 10], [7, 10]]); if (glow) pts(glow, [[5, 5], [9, 6], [10, 8]]);
+}
+function skin(c, col, edge, mark) { // a folded hide
+  const { rows, pts } = kit(c);
+  rows({ h: col, l: sh(col, 30), d: sh(col, -40), e: edge }, 1, 2, [
+    '..e.e.e.e.e...', '.eeeeeeeeeeee.', 'elhhhhhhhhhhde', '.lhhhhhhhhhhd.', 'elhhhhhhhhhhde', '.lhhhhhhhhhhd.', 'elhhhhhhhhhhde', '.lhhhhhhhhhhd.', 'elhhhhhhhhhhde', '.ddddddddddddd', '..e.e.e.e.e...']);
+  if (mark) pts(mark, [[8, 4], [7, 5], [6, 6], [7, 6], [8, 6], [7, 7], [6, 8]]);
+  else pts(sh(col, -25), [[4, 5], [5, 5], [9, 8], [10, 8], [6, 10]]);
+}
+function plant(c, leaf, flower, centre) {
+  const { P, rows } = kit(c);
+  P('#3a6a2a', 7, 8, 2, 7); P('#5a9a3a', 7, 8, 1, 7);
+  rows({ g: leaf, l: sh(leaf, 35), d: sh(leaf, -40) }, 1, 7, ['lgg.....ggd...', '.lggg.gggdd...', '..dggggdd.....', '...ddd........']);
+  rows({ g: leaf, l: sh(leaf, 35), d: sh(leaf, -40) }, 8, 9, ['..ggggd', '.lgggdd', 'lggdd..']);
+  if (flower) { rows({ f: flower, l: sh(flower, 40), d: sh(flower, -45) }, 4, 1, ['..lff...', '.lfffff.', 'lfffffff', '.ffffdd.', '..fdd...']); P(centre, 7, 3, 2, 2); }
+  else rows({ g: leaf, l: sh(leaf, 35), d: sh(leaf, -40) }, 5, 1, ['..lg..', '.lggd.', 'lgggdd', '.lgdd.', '..d...']);
+}
+const CRAFT_ICONS = {
+  iron_ore: (c) => ore(c, '#7a7068', '#d6dae2'),
+  steel_ore: (c) => ore(c, '#3a3e48', '#6a8ab4'),
+  chakra_ore: (c) => ore(c, '#4a4f68', '#7cc4ff', '#e8f6ff'),
+  leather: (c) => skin(c, '#a8703a', '#7a4a22'),
+  hide: (c) => skin(c, '#6a4a2a', '#c8a070'),
+  thunder_hide: (c) => skin(c, '#5a5a6a', '#8a8a9a', '#ffe07a'),
+  herb: (c) => plant(c, '#4aa84a'),
+  blossom: (c) => plant(c, '#3a8a5a', '#3a7fd4', '#e8f6ff'),
+  moonpetal: (c) => plant(c, '#5a7a8a', '#d8d0f0', '#fff6c8'),
+  blast_powder: (c) => { // a tied sack with black powder spilling out and a red seal
+    const { rows, P } = kit(c);
+    rows({ s: '#c8a070', l: '#e8c890', d: '#8a6a3a', t: '#5a3a1a' }, 2, 1, ['...tttt.....', '....tt......', '..lsssssd...', '.lsssssssd..', 'lsssssssssd.', 'lsssssssssd.', 'lsssssssssdd', 'lsssssssssdd', '.dsssssssdd.', '..ddddddd...']);
+    P('#c43c32', 5, 6, 3, 3); P('#ffffff', 6, 7); P('#24242a', 2, 12, 11, 2); P('#4a4a52', 4, 12, 2, 1); P('#24242a', 13, 13, 2, 1);
+  },
+  pill_heal2: (c) => { // big gold-banded red capsule
+    const { rows } = kit(c);
+    rows({ r: '#d8402e', R: '#ff7a5a', d: '#8a2418', g: '#f2c14a', G: '#fff1a8', w: '#f4f0e6', W: '#ffffff' }, 1, 1, [
+      '........rrr...', '.......rRRrr..', '......rRrrrrd.', '.....gGgrrrrd.', '....gGggrrrd..', '...wWwgggrd...', '..wWwwwggd....', '.wWwwwwwg.....', 'wWwwwwwwd.....', 'wwwwwwwd......', 'wwwwwdd.......', '.dddd.........']);
+  },
+  pill_chakra2: (c) => { // purple glowing chakra pill with a halo
+    const { rows, pts } = kit(c);
+    rows({ b: '#7a4ad4', l: '#b48cff', w: '#f2e8ff', d: '#45247a' }, 2, 2, [
+      '....bbbb....', '...bllbbb...', '..blwlbbbb..', '.blwlbbbbbd.', '.bllbbbbbbd.', '.bbbbbbbbbd.', '.bbbbbbbbdd.', '..bbbbbbdd..', '...dbbbdd...', '....dddd....']);
+    pts('#7cc4ff', [[1, 1], [14, 2], [0, 9], [15, 10], [7, 14]]);
+  },
+  kodachi: (c) => sword(c, { blade: '#c9ccd4', guard: '#6a4024', hilt: '#a8703a', wrap: '#5a3a1a', len: 8 }),
+  steel_katana: (c) => sword(c, { blade: '#5a6478', spine: '#2b2f3a', edge: '#b4c4e0', guard: '#8a8f9c', hilt: '#2b2b38', wrap: '#6a8ab4', len: 10, curve: 1, tsuba: true, pommel: '#2b2b38' }),
+  chakra_blade: (c) => sword(c, { blade: '#7cc4ff', spine: '#3a7fd4', edge: '#e8f6ff', guard: '#e8ecf0', hilt: '#2b2f4a', wrap: '#7cc4ff', len: 10, solidEdge: true, pommel: '#e8f6ff' }),
+  leather_head: (c) => headband(c, '#8a5a2a', true),
+  steel_head: (c) => { const { rows, P } = kit(c); rows({ c: '#4a4e5a', l: '#7a8090', w: '#b4c4e0', d: '#2b2f3a', r: '#1d1d24' }, 1, 2, [
+    '....lcccccd....', '...lwccccccd...', '..lwcccccccdd..', '..lccccccccdd..', '.rrrrrrrrrrrrr.', 'lccc.cdddc.cccd', 'lccc..dd...cccd', '.lcc..dd...ccd.', '.lcc........cd.', '..dd........dd.']); P('#6a8ab4', 7, 3, 2, 2); },
+  chakra_head: (c) => { const { rows, pts } = kit(c); rows({ c: '#3a5a8a', l: '#6a9ad4', w: '#e8f6ff', d: '#1d2f4a', g: '#7cc4ff' }, 1, 1, [
+    '......gg.......', '.....gwwg......', '....lcggcd.....', '...lwccccccd...', '..lwcccccccdd..', '..lccccccccdd..', '.ggggggggggggg.', 'lccc..cdc..cccd', 'lccc...d....ccd', '.lcc........cd.', '..dd........dd.']); pts('#e8f6ff', [[6, 7], [10, 7]]); },
+  leather_chest: (c) => { torso(c, '#8a5a2a', { skinNeck: true }); const { P, pts } = kit(c); P('#5a3a1a', 3, 6, 10, 1); P('#c8a070', 7, 6, 2, 1); pts('#d6dae2', [[4, 3], [11, 3], [4, 9], [11, 9], [6, 11], [9, 11]]); },
+  steel_chest: (c) => { torso(c, '#2b2f3a'); const { P } = kit(c); P('#4a4e5a', 3, 3, 10, 8); P('#7a8090', 3, 3, 10, 1); P('#7a8090', 3, 3, 1, 7); P('#1d1d24', 12, 4, 1, 7); P('#1d1d24', 3, 7, 10, 1); P('#6a8ab4', 7, 4, 2, 2); },
+  chakra_chest: (c) => { torso(c, '#1d2f4a'); const { P, pts } = kit(c); P('#3a5a8a', 3, 3, 10, 9); P('#6a9ad4', 3, 3, 10, 1); P('#6a9ad4', 3, 3, 1, 8); P('#16243a', 12, 4, 1, 8);
+    pts('#7cc4ff', [[8, 5], [7, 6], [8, 6], [9, 6], [8, 7], [8, 9]]); pts('#e8f6ff', [[8, 6]]); },
+  leather_arms: (c) => bracer(c, '#8a5a2a', '#b47a42', '#5a3a1a', (P) => { for (let j = 1; j < 11; j += 3) { const xo = 9 - Math.round(j * 0.45); P('#d6dae2', xo, 3 + j, 1, 1); P('#d6dae2', xo + 2, 3 + j, 1, 1); } }),
+  steel_arms: (c) => bracer(c, '#4a4e5a', '#7a8090', '#2b2f3a', (P) => { P('#6a8ab4', 7, 6, 3, 2); P('#1d1d24', 4, 10, 5, 1); P('#1d1d24', 7, 4, 5, 1); }),
+  chakra_arms: (c) => bracer(c, '#3a5a8a', '#6a9ad4', '#1d2f4a', (P) => { P('#7cc4ff', 7, 5, 2, 4); P('#e8f6ff', 7, 6, 1, 1); P('#7cc4ff', 4, 11, 4, 1); }),
+  leather_legs: (c) => greave(c, '#8a5a2a', '#b47a42', '#5a3a1a', (P) => { for (let j = 1; j < 10; j += 3) { P('#d6dae2', 6, j, 1, 1); P('#d6dae2', 9, j, 1, 1); } }),
+  steel_legs: (c) => greave(c, '#4a4e5a', '#7a8090', '#2b2f3a', (P) => { P('#7a8090', 5, 2, 5, 4); P('#b4c4e0', 5, 2, 5, 1); P('#6a8ab4', 7, 3, 1, 2); P('#1d1d24', 5, 7, 6, 1); }, false),
+  chakra_legs: (c) => greave(c, '#3a5a8a', '#6a9ad4', '#1d2f4a', (P) => { for (const [a, b] of [[7, 2], [6, 3], [7, 4], [8, 4], [7, 5], [6, 6]]) P('#7cc4ff', a, b); P('#e8f6ff', 7, 4); }, false),
+};
+const DRAW = { ...WEAPONS, ...ARMOUR, ...ARMS, ...LEGS, ...ITEMS, ...CRAFT_ICONS };
 // faint silhouettes for empty equipment slots
 const EMPTY = { weapon: 'katana', head: 'genin_head', chest: 'flak_chest', arms: 'flak_arms', legs: 'flak_legs' };
 

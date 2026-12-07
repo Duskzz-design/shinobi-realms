@@ -18,9 +18,12 @@ export const BUILDINGS = [
   { id: 'missions', name: 'Mission Hall', x: 33, y: 12, w: 8, h: 5 },
   { id: 'shop', name: 'Tool Shop', x: 7, y: 12, w: 8, h: 5 },
   { id: 'arena', name: 'Arena', x: 6, y: 24, w: 10, h: 7, arena: true },
-  { id: 'house', x: 6, y: 4, w: 5, h: 4 }, { id: 'library', name: 'Library', x: 12, y: 4, w: 5, h: 4 },
-  { id: 'house', x: 32, y: 4, w: 5, h: 4 }, { id: 'kage', name: 'Kage Tower', x: 38, y: 4, w: 8, h: 6, big: true, tower: true },
+  { id: 'forge', name: 'Forge', x: 6, y: 4, w: 5, h: 4, chimney: true }, { id: 'library', name: 'Library', x: 12, y: 4, w: 5, h: 4 },
+  { id: 'hunt', name: 'Hunting Grounds', sign: 'Hunters', x: 32, y: 4, w: 5, h: 4 }, { id: 'kage', name: 'Kage Tower', x: 38, y: 4, w: 8, h: 6, big: true, tower: true },
   { id: 'hospital', name: 'Hospital', x: 32, y: 24, w: 5, h: 4 }, { id: 'ramen', name: 'Ramen', x: 26, y: 24, w: 5, h: 4 }, { id: 'market', name: 'Auction House', x: 39, y: 22, w: 6, h: 5 },
+  // crafting (v0.18.0): the Forge and Hunting Grounds replace the two plain houses above; the Mine and Herb Garden sit in open ground
+  { id: 'mine', name: 'Mine', x: 2, y: 12, w: 4, h: 3, noPath: true, mine: true },
+  { id: 'garden', name: 'Herb Garden', x: 29, y: 29, w: 5, h: 3, noPath: true, garden: true },
 ];
 
 // deterministic RNG
@@ -43,6 +46,7 @@ export function buildWorld(village) {
   // paths to doors
   for (const b of BUILDINGS) {
     const dx = b.x + (b.w >> 1), dy = b.y + b.h;
+    if (b.noPath) { G(dx - 1, dy, 1); G(dx, dy, 1); continue; } // just a doorstep (keeps trees off the spot)
     for (let y = dy; y < MH - 2; y++) { if (isRoad(dx, y)) break; G(dx, y, 1); if (b.big) G(dx - 1, y, 1); }
     for (let y = dy; y > 1; y--) { if (isRoad(dx, y) && y !== dy) break; }
   }
@@ -275,7 +279,7 @@ function propSprite(p, th, village) {
 }
 
 // door curtain (noren) colour per building
-const NOREN = { academy: '#c43c32', missions: '#2f5fa8', shop: '#3a8a4a', library: '#7a3ea0', kage: '#6a3a8a', hospital: '#e8e0cf', market: '#c8892f', ramen: '#d8402a' };
+const NOREN = { forge: '#3a3e48', hunt: '#5a7a2a', academy: '#c43c32', missions: '#2f5fa8', shop: '#3a8a4a', library: '#7a3ea0', kage: '#6a3a8a', hospital: '#e8e0cf', market: '#c8892f', ramen: '#d8402a' };
 function shadeHex(hex, amt) {
   const n = parseInt(hex.slice(1), 16);
   const f = (v) => Math.max(0, Math.min(255, v + amt));
@@ -293,6 +297,8 @@ function signBoard(x, cx, y, text) {
   drawText(x, text, x0 + 4, y + 3, '#fff1c8');
 }
 function buildingSprite(b, th, village) {
+  if (b.mine) return mineSprite(b, th);
+  if (b.garden) return gardenSprite(b, th);
   const W = b.w * T, H = b.h * T, roofH = b.tower ? 66 : b.big ? 40 : 30;
   const [c, x] = canvas(W + 8, H + roofH);
   const R = (col, a, bb, w, h) => { x.fillStyle = col; x.fillRect(a, bb, w, h); };
@@ -350,7 +356,7 @@ function buildingSprite(b, th, village) {
     if (b.id === 'ramen') { R('#fff4dc', cx - 3, dy + 3, 6, 1); R('#fff4dc', cx - 2, dy + 4, 4, 2); R('#3e2410', cx - 2, dy + 1, 1, 2); R('#3e2410', cx + 1, dy + 1, 1, 2); } // a white bowl and chopsticks on the red curtain
     R(th.stone, dx - 4, base - 2, dw + 8, 2); R(shadeHex(th.stone, 22), dx - 4, base - 2, dw + 8, 1);
     // name board above the door
-    if (b.name) signBoard(x, cx, dy - 15, b.name.toUpperCase());
+    if (b.name) signBoard(x, cx, dy - 15, (b.sign || b.name).toUpperCase());
     // roof: tiled, with seams, highlights, an eave lip and ridge
     const roofCol = b.id === 'academy' ? '#c43c32' : b.id === 'kage' ? '#6a3a8a' : th.roof;
     const roofD = b.id === 'academy' ? '#8a2a22' : b.id === 'kage' ? '#45245c' : th.roofD;
@@ -379,6 +385,15 @@ function buildingSprite(b, th, village) {
     }
     // clan banners for houses
     if (b.id === 'house') { R(th.accent, ox + 6, roofH + 8, 5, 12); R(shadeHex(th.accent, -40), ox + 10, roofH + 8, 1, 12); R('#fff4dc', ox + 8, roofH + 11, 1, 5); }
+    if (b.chimney) { // stone chimney with a glow and a puff of smoke; an anvil by the door
+      R('#5a5f6a', ox + W - 22, 0, 10, roofH - 6); R('#7a808a', ox + W - 22, 0, 3, roofH - 6); R('#3a3e48', ox + W - 13, 0, 1, roofH - 6); R('#2b2f3a', ox + W - 23, 0, 12, 3);
+      R('#e8742c', ox + W - 20, 1, 6, 1); R('#c9ccd4', ox + W - 21, -0, 2, 1);
+      R('#3a3e48', ox + 6, base - 9, 12, 3); R('#5a5f6a', ox + 6, base - 9, 12, 1); R('#3a3e48', ox + 9, base - 6, 6, 4); R('#2b2f3a', ox + 8, base - 2, 8, 2);
+    }
+    if (b.id === 'hunt') { // antlers over the door and a pelt drying on the wall
+      R('#e8d8b0', cx - 9, roofH + 2, 1, 6); R('#e8d8b0', cx + 8, roofH + 2, 1, 6); R('#e8d8b0', cx - 9, roofH + 2, 4, 1); R('#e8d8b0', cx + 5, roofH + 2, 4, 1);
+      R('#e8d8b0', cx - 7, roofH, 1, 3); R('#e8d8b0', cx + 6, roofH, 1, 3); R('#a8703a', ox + W - 14, roofH + 12, 10, 12); R('#7a4a22', ox + W - 14, roofH + 23, 10, 1); R('#c8945a', ox + W - 13, roofH + 13, 2, 2);
+    }
   }
   const img = outline(c, '#24160e');
   // soft ground shadow along the front of the building, painted after the outline so it stays see-through
@@ -386,6 +401,46 @@ function buildingSprite(b, th, village) {
   const o = out.getContext('2d'); o.fillStyle = 'rgba(30,20,10,.22)'; o.fillRect(3, img.height - 2, img.width - 2, 4); o.fillRect(img.width - 1, roofH + 2, 4, img.height - roofH);
   o.drawImage(img, 0, 0);
   return { img: out, ox: -ox - 1, oy: -(roofH + H) - 1 + 1 };
+}
+
+// the Mine: a rocky outcrop with a timber-framed tunnel, a cart of ore and a lantern
+function mineSprite(b, th) {
+  const W = b.w * T, H = b.h * T, top = 18, [c, x] = canvas(W + 8, H + top), ox = 4, base = top + H;
+  const R = (col, a, bb, w, h) => { x.fillStyle = col; x.fillRect(a, bb, w, h); };
+  const rock = th.edge === 'rock' ? '#b8805a' : '#8a8078', rl = shadeHex(rock, 30), rd = shadeHex(rock, -35);
+  for (const [cx0, cy0, r] of [[ox + 14, top + 10, 16], [ox + 34, top + 4, 20], [ox + 52, top + 12, 14], [ox + 24, top + 26, 16], [ox + 46, top + 28, 14]]) {
+    x.fillStyle = rd; circle(x, cx0 + 1, cy0 + 1, r); x.fillStyle = rock; circle(x, cx0, cy0, r); x.fillStyle = rl; circle(x, cx0 - r / 3, cy0 - r / 3, Math.round(r / 3));
+  }
+  R(rock, ox, top + 20, W, H - 20); R(rd, ox, base - 3, W, 3);
+  const dw = 22, dh = 26, dx = ox + W / 2 - dw / 2, dy = base - dh; // tunnel
+  R('#120e16', dx, dy, dw, dh); R('#24160e', dx + 2, dy + 2, dw - 4, 6);
+  R('#8a5a32', dx - 3, dy - 3, 3, dh + 3); R('#8a5a32', dx + dw, dy - 3, 3, dh + 3); R('#8a5a32', dx - 4, dy - 5, dw + 8, 4); R('#a87444', dx - 4, dy - 5, dw + 8, 1); R('#5a3418', dx - 4, dy - 2, dw + 8, 1);
+  R('#6a5040', dx + 4, base - 2, 2, 2); R('#6a5040', dx + 14, base - 2, 2, 2); R('#9aa0aa', dx + 2, base - 1, dw - 4, 1); // rails
+  R('#4a4e5a', ox + W - 16, base - 9, 13, 7); R('#7a808a', ox + W - 16, base - 9, 13, 1); R('#24262e', ox + W - 14, base - 2, 3, 2); R('#24262e', ox + W - 8, base - 2, 3, 2); // cart
+  R('#d6dae2', ox + W - 14, base - 11, 3, 2); R('#a8a098', ox + W - 10, base - 12, 4, 3); R('#d6dae2', ox + W - 8, base - 11, 2, 1);
+  R('#c43c32', ox + 6, base - 18, 5, 6); R('#ffd36b', ox + 7, base - 17, 3, 4); R('#4e2c12', ox + 8, base - 12, 1, 12); // lantern
+  signBoard(x, ox + W / 2, dy - 18, (b.sign || b.name).toUpperCase());
+  return { img: outline(c, '#24160e'), ox: -ox - 1, oy: -(top + H) };
+}
+// the Herb Garden: fenced beds of herbs and flowers with a name board on a post
+function gardenSprite(b, th) {
+  const W = b.w * T, H = b.h * T, top = 14, [c, x] = canvas(W + 8, H + top), ox = 4, base = top + H;
+  const R = (col, a, bb, w, h) => { x.fillStyle = col; x.fillRect(a, bb, w, h); };
+  R('#7a5a3a', ox + 2, top + 6, W - 4, H - 10); // soil
+  for (let row = 0; row < 3; row++) {
+    const y0 = top + 9 + row * 11; R('#5a3e26', ox + 6, y0 + 7, W - 12, 2);
+    for (let i = 0; i < 9; i++) {
+      const px = ox + 8 + i * 9 + (row % 2) * 4, flower = (i + row) % 3 === 0;
+      R('#3a8a3a', px, y0 + 2, 4, 5); R('#5ab04a', px + 1, y0 + 1, 2, 3); R('#2a6a2a', px + 3, y0 + 4, 1, 3);
+      if (flower) { R(row === 1 ? '#7cc4ff' : row === 2 ? '#d8d0f0' : '#ffd36b', px, y0, 3, 2); R('#ffffff', px + 1, y0, 1, 1); }
+    }
+  }
+  for (let px = ox; px < ox + W; px += 6) { R('#a87444', px, top + 2, 2, 8); R('#a87444', px, base - 8, 2, 8); } // fence posts
+  R('#c8945a', ox, top + 4, W, 2); R('#c8945a', ox, base - 6, W, 2); R('#a87444', ox, top + 4, 2, H - 8); R('#a87444', ox + W - 2, top + 4, 2, H - 8);
+  R(th.path || '#c99a5e', ox + W / 2 - 6, base - 8, 12, 8); // gap in the front fence
+  R('#4e2c12', ox + W / 2 - 1, top - 2, 2, 12);
+  signBoard(x, ox + W / 2, 0, (b.sign || b.name).toUpperCase());
+  return { img: outline(c, '#24160e'), ox: -ox - 1, oy: -(top + H) };
 }
 
 // building collision footprint already covers walls; roofs overhang visually only.

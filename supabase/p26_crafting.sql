@@ -314,3 +314,7 @@ end $$;
 
 revoke all on function public.gather_start(text), public.gather_collect(), public.craft_item(text, int), public.forge_start(text), public.forge_collect() from public, anon;
 grant execute on function public.gather_start(text), public.gather_collect(), public.craft_item(text, int), public.forge_start(text), public.forge_collect() to authenticated;
+
+-- the Auction House accepts materials as a listing kind
+alter table public.market_listings drop constraint if exists market_listings_kind_check;
+alter table public.market_listings add constraint market_listings_kind_check check (kind in ('item', 'gear', 'material'));

@@ -37,6 +37,9 @@ const WEAPON_LOOK = {
   mistcutter: { len: 'long', blade: '#c8ecf6', hilt: '#3a5a7a', wrap: '#e8f4ff', guard: '#e8f4ff', sheath: '#4a6a8a' },
   stingblade: { len: 'long', blade: '#f0a848', hilt: '#5a2a1a', wrap: '#c43c32', guard: '#c43c32', sheath: '#7a3a1a' },
   duskfang: { len: 'long', blade: '#c49af0', hilt: '#2a1a3a', wrap: '#9a5ad0', guard: '#f2c14a', sheath: '#3a2a5a' },
+  kodachi: { len: 'short', blade: '#c9ccd4', hilt: '#a8703a', guard: '#6a4024', sheath: '#5a3a1a' },
+  steel_katana: { len: 'long', blade: '#5a6478', hilt: '#2b2b38', wrap: '#6a8ab4', guard: '#8a8f9c', sheath: '#2b2f3a' },
+  chakra_blade: { len: 'long', blade: '#7cc4ff', hilt: '#2b2f4a', wrap: '#7cc4ff', guard: '#e8ecf0', sheath: '#3a5a8a' },
 };
 // armour: main colour, light, dark, and an optional accent
 const ARMOUR_LOOK = {
@@ -50,6 +53,11 @@ const ARMOUR_LOOK = {
   scale_bracers: { c: '#3a8a5a', d: '#245c3a', l: '#6ac08a' }, sandshell_bracers: { c: '#d8b070', d: '#a8803e', l: '#f0d49a' },
   genin_legs: { c: '#e8e0cf', d: '#c2b8a4' }, flak_legs: { c: '#7a8088', d: '#5a5f68', l: '#a0a6ae' }, anbu_legs: { c: '#3a3e48', d: '#24262e', l: '#6a707c' },
   tidewalker_greaves: { c: '#2f6fb4', d: '#1d4f80', l: '#6aa8e8' }, moonshadow_greaves: { c: '#4a2a6a', d: '#2e1a44', l: '#8a6ac8' },
+  // crafted at the Forge (v0.18.0)
+  leather_head: { c: '#8a5a2a', big: true }, steel_head: { helm: true, c: '#4a4e5a', l: '#7a8090', d: '#2b2f3a' }, chakra_head: { helm: true, c: '#3a5a8a', l: '#6a9ad4', d: '#1d2f4a' },
+  leather_chest: { vest: true, c: '#8a5a2a', l: '#b47a42', d: '#5a3a1a' }, steel_chest: { plate: true, c: '#4a4e5a', l: '#7a8090', d: '#2b2f3a', a: '#6a8ab4' }, chakra_chest: { plate: true, c: '#3a5a8a', l: '#6a9ad4', d: '#1d2f4a', a: '#7cc4ff' },
+  leather_arms: { c: '#8a5a2a', d: '#5a3a1a', l: '#b47a42' }, steel_arms: { c: '#4a4e5a', d: '#2b2f3a', l: '#7a8090' }, chakra_arms: { c: '#3a5a8a', d: '#1d2f4a', l: '#6a9ad4' },
+  leather_legs: { c: '#8a5a2a', d: '#5a3a1a', l: '#b47a42' }, steel_legs: { c: '#4a4e5a', d: '#2b2f3a', l: '#7a8090' }, chakra_legs: { c: '#3a5a8a', d: '#1d2f4a', l: '#6a9ad4' },
 };
 
 // dir: 0 down, 1 left, 2 right, 3 up. frame: 0 idle, 1/2 walk, 3 attack

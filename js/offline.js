@@ -1,3 +1,4 @@
+import * as CR from './crafting.js';
 import * as G from './engine.js';
 // Offline test mode only (?offline): local copy of the server's rules and catalogue.
 export const MOVES = Object.entries(G.MOVES).map(([id, m], i) => ({ id, name: m.name, style: m.style, tier: m.tier, power: m.power, stamina: m.stamina, chakra: m.chakra,
@@ -61,6 +62,7 @@ export function enrich(c) {
   const bonus = new URLSearchParams(location.search).has('bonus') ? { place: 1, mult: 1.5 } : null;
   return { ...c, energy, energy_max: 100, energy_regen_sec: bonus ? 6 : 9, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
     stamina_max: 40 + c.level * 3 + c.strength * 2 + c.agility * 2, chakra_max: 40 + c.level * 3 + c.intelligence * 2 + c.willpower * 2,
+    craft: CR.craftLevel(c.craft_xp || 0), materials: c.materials || {}, gather_today: c.gather_day === new Date().toDateString() ? c.gather_trips || 0 : 0, gather_limit: CR.TRIPS_PER_DAY,
     stat_cap: SCAP[ri], level_cap: LCAP[ri], rank_index: ri, train_energy: 10, train_prog: c.train_prog || {}, injured_secs: Math.max(0, Math.ceil(((c.injured_until || 0) - Date.now()) / 1000)), _loadedAt: Date.now(),
     point_cost: { strength: pointCost(c.strength), agility: pointCost(c.agility), intelligence: pointCost(c.intelligence), willpower: pointCost(c.willpower) } };
 }
@@ -484,4 +486,48 @@ export function mockMarket(c) {
     },
     cancel(id) { const l = MK.list.find((x) => x.id === id && x.seller === me && x.status === 'active'); if (!l) throw new Error('Listing not found.'); giveBack(l); l.status = 'cancelled'; },
   };
+}
+
+// offline crafting, mirroring supabase/p26_crafting.sql (add ?fast to the address for 5-second trips and forging)
+export function mockCraft(c) {
+  const fast = new URLSearchParams(location.search).has('fast'), ri = Math.max(0, RANKS.indexOf(c.rank));
+  const lv = () => CR.craftLevel(c.craft_xp || 0).level;
+  const addXp = (x) => { const before = lv(); c.craft_xp = (c.craft_xp || 0) + x; return lv() > before; };
+  const add = (id, n) => { c.materials = { ...(c.materials || {}), [id]: Math.min(CR.MAT_CAP, ((c.materials || {})[id] || 0) + n) }; };
+  const pay = (mats, t) => { for (const [k, n] of Object.entries(mats)) if (((c.materials || {})[k] || 0) < n * t) throw new Error(`Not enough ${CR.MATERIALS[k].name}: you have ${(c.materials || {})[k] || 0}, need ${n * t}.`); for (const [k, n] of Object.entries(mats)) add(k, -n * t); };
+  const check = (r) => { if (ri < r.rank) throw new Error(`That recipe is for ${RANKS[r.rank]} and above.`); if (lv() < r.lv) throw new Error(`You need crafting level ${r.lv} for that.`); };
+  const api = {
+    gatherCollect() {
+      if (!c.gather) throw new Error('You are not on a gathering trip.');
+      if (new Date(c.gather.ends_at) > new Date()) throw new Error('Still out gathering.');
+      const a = CR.AREAS[c.gather.area], today = new Date().toDateString();
+      if (c.gather_day !== today) c.gather_trips = 0; c.gather_trips = (c.gather_trips || 0) + 1; c.gather_day = today;
+      const reduced = c.gather_trips > CR.TRIPS_PER_DAY; let n = a.lo + Math.floor(Math.random() * (a.hi - a.lo + 1)); if (reduced) n = Math.max(1, Math.round(n * 0.2));
+      const got = { [a.mat]: n }; add(a.mat, n); if (a.extra && !reduced && Math.random() < a.chance) { got[a.extra] = 1; add(a.extra, 1); }
+      const x = reduced ? Math.max(1, Math.round(a.xp * 0.2)) : a.xp; c.gather = null;
+      return { gathered: got, craft_xp: x, area: a.name, reduced, craft_up: addXp(x) };
+    },
+    gatherStart(area) {
+      const a = CR.AREAS[area]; if (!a) throw new Error('Unknown place.'); if (ri < a.rank) throw new Error(`Only a ${RANKS[a.rank]} or higher may gather at the ${a.name}.`);
+      let back = {}; if (c.gather) { if (new Date(c.gather.ends_at) > new Date()) throw new Error('You are already out gathering.'); back = api.gatherCollect(); }
+      c.gather = { area, ends_at: new Date(Date.now() + (fast ? 5 : CR.TRIP_SECS) * 1000).toISOString() }; return back;
+    },
+    craftItem(id, times = 1) {
+      const r = CR.RECIPE[id], t = Math.min(10, Math.max(1, times)); check(r);
+      const have = (c.items || {})[r.out] || 0; if (have + r.qty * t > 10) throw new Error(`Your pouch holds 10 of each item (you have ${have}).`);
+      pay(r.mats, t); c.items = { ...(c.items || {}), [r.out]: have + r.qty * t };
+      return { made: { id: r.out, qty: r.qty * t }, craft_xp: r.xp * t, craft_up: addXp(r.xp * t) };
+    },
+    forgeStart(id) {
+      const r = CR.RECIPE[id]; if (c.forge) throw new Error('The anvil is busy. Collect what is on it first.'); check(r);
+      if (c.ryo < r.fee) throw new Error(`The smith's fee is ${r.fee} ryo.`); pay(r.mats, 1); c.ryo -= r.fee;
+      c.forge = { recipe: id, out: r.out, ready_at: new Date(Date.now() + (fast ? 5 : r.mins * 60) * 1000).toISOString() }; return {};
+    },
+    forgeCollect() {
+      if (!c.forge) throw new Error('Nothing is on the anvil.'); if (new Date(c.forge.ready_at) > new Date()) throw new Error('Not ready yet.');
+      const r = CR.RECIPE[c.forge.recipe]; c.owned_gear = [...(c.owned_gear || []), r.out]; c.forge = null;
+      return { forged: r.out, craft_xp: r.xp, craft_up: addXp(r.xp) };
+    },
+  };
+  return api;
 }

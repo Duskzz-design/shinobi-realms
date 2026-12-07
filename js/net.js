@@ -549,6 +549,16 @@ export async function marketBrowse() { if (OFFLINE) return (await import('./offl
 export async function marketList(kind, item, qty, price) { if (OFFLINE) { const c = mockChar(); const r = (await import('./offline.js')).mockMarket(c).list(kind, item, qty, price); saveMock(c); return loadCharacter(); } return rpcOk('market_list', { p_kind: kind, p_item: item, p_qty: qty, p_price: price }); }
 export async function marketBuy(id) { if (OFFLINE) { const c = mockChar(); (await import('./offline.js')).mockMarket(c).buy(id); saveMock(c); return loadCharacter(); } return rpcOk('market_buy', { p_id: id }); }
 export async function marketCancel(id) { if (OFFLINE) { const c = mockChar(); (await import('./offline.js')).mockMarket(c).cancel(id); saveMock(c); return loadCharacter(); } return rpcOk('market_cancel', { p_id: id }); }
+// crafting (v0.18.0): gathering trips, instant crafts and the Forge. Each returns the character plus what happened.
+const craftCall = async (fn, args, mockFn) => {
+  if (OFFLINE) { const c = mockChar(); const r = (await import('./offline.js')).mockCraft(c)[mockFn](...Object.values(args)); saveMock(c); return { ...(await loadCharacter()), ...r }; }
+  return rpcOk(fn, args);
+};
+export const gatherStart = (area) => craftCall('gather_start', { p_area: area }, 'gatherStart');
+export const gatherCollect = () => craftCall('gather_collect', {}, 'gatherCollect');
+export const craftItem = (recipe, times = 1) => craftCall('craft_item', { p_recipe: recipe, p_times: times }, 'craftItem');
+export const forgeStart = (recipe) => craftCall('forge_start', { p_recipe: recipe }, 'forgeStart');
+export const forgeCollect = () => craftCall('forge_collect', {}, 'forgeCollect');
 export async function buyRamen(bowl) {
   if (OFFLINE) throw new Error('The Ramen Shop needs the online game.');
   const { data, error } = await sb.rpc('buy_ramen', { p_bowl: bowl }); if (error) throw rpcErr(error); return data;
