@@ -108,6 +108,9 @@ export const ITEMS = {
   pill_chakra: { name: 'Chakra Pill', icon: '🔷', ap: 1, price: 100, desc: 'Restore 40% of your chakra and stamina.' },
   smoke: { name: 'Smoke Bomb', icon: '💨', ap: 2, price: 150, desc: 'Confuse every enemy next to you for 2 turns.' },
   antidote: { name: 'Antidote', icon: '🧪', ap: 1, price: 80, desc: 'Cure burning, poison, slow, root, weaken and confusion.' },
+  // crafted only (Forge, Jonin): no shop price
+  pill_heal2: { name: 'Greater Healing Pill', icon: '❤️‍🩹', ap: 2, crafted: true, rank: 3, desc: 'Heal 50% of your health. Crafted at the Forge.' },
+  pill_chakra2: { name: 'Greater Chakra Pill', icon: '💠', ap: 1, crafted: true, rank: 3, desc: 'Restore 70% of your chakra and stamina. Crafted at the Forge.' },
   // thrown weapons: aimed like a weapon technique, then used up
   kunai: { name: 'Kunai', icon: '🔪', ap: 1, price: 40, rank: 0, range: [1, 3], power: 12, acc: 0.95, crit: 0.1, effects: [], desc: 'A thrown blade. Range 1-3.' },
   shuriken: { name: 'Shuriken', icon: '✴️', ap: 1, price: 30, rank: 0, range: [2, 4], power: 10, acc: 0.95, crit: 0.25, effects: [], desc: 'A throwing star that often lands a critical hit. Range 2-4.' },
@@ -142,12 +145,22 @@ Object.assign(GEAR, {
   eclipse_crown: GP({ slot: 'head', name: 'Eclipse Crown', icon: '👑', tier: 'boss', boss: 'eclipse', def: 20, immune: ['confuse'], note: 'Cannot be confused' }),
   moonshadow_greaves: GP({ slot: 'legs', name: 'Moonshadow Greaves', icon: '🌙', tier: 'boss', boss: 'eclipse', def: 20, dodge: 0.04, note: '+4% dodge' }),
 });
-export const GEAR_SETS = { genin: { name: 'Genin Uniform', hp: 0.05 }, flak: { name: 'Flak Uniform', hp: 0.08 }, anbu: { name: 'ANBU Uniform', hp: 0.1, dodge: 0.05 } };
+// crafted at the Forge (v0.18.0): a step above the shop gear of the same rank, below boss drops. minRank: who may wear it.
+for (const [set, label, def, minRank] of [['leather', 'Studded Leather', 6, 1], ['steel', 'Black Steel', 10, 2], ['chakra', 'Chakra-Forged', 14, 3]])
+  for (const [slot, nm, icon] of [['head', 'Helm', '🪖'], ['chest', 'Armour', '🦺'], ['arms', 'Bracers', '🧤'], ['legs', 'Greaves', '👖']])
+    GEAR[`${set}_${slot}`] = GP({ slot, set, name: `${label} ${nm}`, icon, tier: 'crafted', minRank, def });
+Object.assign(GEAR, {
+  kodachi: GP({ slot: 'weapon', name: 'Iron Kodachi', icon: '🗡️', tier: 'crafted', minRank: 1, boost: 0.14, slash: 28 }),
+  steel_katana: GP({ slot: 'weapon', name: 'Black Steel Katana', icon: '⚔️', tier: 'crafted', minRank: 2, boost: 0.24, slash: 50 }),
+  chakra_blade: GP({ slot: 'weapon', name: 'Chakra Blade', icon: '🔷', tier: 'crafted', minRank: 3, boost: 0.3, slash: 64 }),
+});
+export const GEAR_SETS = { genin: { name: 'Genin Uniform', hp: 0.05 }, flak: { name: 'Flak Uniform', hp: 0.08 }, anbu: { name: 'ANBU Uniform', hp: 0.1, dodge: 0.05 },
+  leather: { name: 'Studded Leather set', hp: 0.06 }, steel: { name: 'Black Steel set', hp: 0.09 }, chakra: { name: 'Chakra-Forged set', hp: 0.1, dodge: 0.03 } };
 export const GEAR_SLOTS = ['weapon', 'head', 'chest', 'arms', 'legs'];
 export const BOSS_DROPS = { iron: ['cleaver', 'iron_helm'], serpent: ['fangblade', 'scale_bracers'], shrine: ['thunderclap', 'hollow_plate'],
   mist: ['mistcutter', 'reaper_hood', 'tidewalker_greaves'], sands: ['stingblade', 'sandshell_bracers', 'kings_mantle'], eclipse: ['duskfang', 'eclipse_crown', 'moonshadow_greaves'] };
 // who may wear a piece: basic for everyone, advanced from Chunin, ANBU for squad members, boss drops for whoever owns them
-export function canWear(id, rankIndex, anbu) { const g = GEAR[id]; if (!g) return false; return g.tier === 'anbu' ? !!anbu : g.tier === 'adv' ? rankIndex >= 2 : true; }
+export function canWear(id, rankIndex, anbu) { const g = GEAR[id]; if (!g) return false; return g.tier === 'anbu' ? !!anbu : g.tier === 'adv' ? rankIndex >= 2 : g.minRank ? rankIndex >= g.minRank : true; }
 // combined bonuses of what a character is wearing
 export function gearStats(c) {
   const eq = c.gear || {}, ri = Math.max(0, RANKS.indexOf(c.rank)), out = { def: 0, hp: 0, dodge: 0, boost: 0, slash: 0, slashFx: [], weapon: null, sets: {} };
@@ -443,8 +456,8 @@ export function act(s, side, a) {
     }
     u.ap -= it.ap; u.items[a.item]--; u.usedItems = u.usedItems || {}; u.usedItems[a.item] = (u.usedItems[a.item] || 0) + 1;
     const e = { t: 'item', who: side, item: a.item, name: it.name, hits: [] };
-    if (a.item === 'pill_heal') { const h = Math.round(u.hpmax * 0.3); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
-    if (a.item === 'pill_chakra') { const g = Math.round(u.chmax * 0.4), g2 = Math.round(u.stmax * 0.4); u.ch = Math.min(u.chmax, u.ch + g); u.st = Math.min(u.stmax, u.st + g2); e.focus = g; }
+    if (a.item === 'pill_heal' || a.item === 'pill_heal2') { const h = Math.round(u.hpmax * (a.item === 'pill_heal2' ? 0.5 : 0.3)); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
+    if (a.item === 'pill_chakra' || a.item === 'pill_chakra2') { const f = a.item === 'pill_chakra2' ? 0.7 : 0.4, g = Math.round(u.chmax * f), g2 = Math.round(u.stmax * f); u.ch = Math.min(u.chmax, u.ch + g); u.st = Math.min(u.stmax, u.st + g2); e.focus = g; }
     if (a.item === 'antidote') { const bad = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse']; e.cured = u.effects.filter((x) => bad.includes(x.k)).map((x) => x.k); u.effects = u.effects.filter((x) => !bad.includes(x.k)); }
     if (a.item === 'smoke') for (const f of foesOf(s, u)) if (dist([u.c, u.r], [f.c, f.r]) <= 1) { if (!(f.boss && rand(s) < 0.5)) { addStatus(f, 'confuse', 2); e.hits.push({ who: f.id, effects: ['confuse'] }); } }
     ev.push(e);

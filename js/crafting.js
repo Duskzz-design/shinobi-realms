@@ -1,0 +1,75 @@
+// Crafting (v0.18.0, CEO 7 Dec 2026): gather materials at the Mine, Hunting Grounds and Herb Garden (and from fights),
+// then make consumables (instant) and weapons and armour (timed) at the Forge. Crafting level 1-20 rises as you gather and craft.
+// The server (supabase/p26_crafting.sql) holds the same numbers in its own tables; keep the two in step.
+
+export const MATERIALS = {
+  iron_ore: { name: 'Iron Ore', tier: 1, spot: 'mine', desc: 'Common ore from the village mine.' },
+  leather: { name: 'Leather', tier: 1, spot: 'hunt', desc: 'Tanned hide from forest game.' },
+  herb: { name: 'Healing Herb', tier: 1, spot: 'garden', desc: 'A bitter leaf used in pills.' },
+  steel_ore: { name: 'Black Steel Ore', tier: 2, spot: 'mine', desc: 'Dark, heavy ore from the deep mine.' },
+  hide: { name: 'Tough Hide', tier: 2, spot: 'hunt', desc: 'Thick boar hide that turns a blade.' },
+  blossom: { name: 'Chakra Blossom', tier: 2, spot: 'garden', desc: 'A blue flower that hums with chakra.' },
+  chakra_ore: { name: 'Chakra Ore', tier: 3, spot: 'mine', desc: 'Glowing crystal ore. Holds chakra like a battery.' },
+  thunder_hide: { name: 'Thunder Hide', tier: 3, spot: 'hunt', desc: 'Crackling hide from the storm beasts of the peaks.' },
+  moonpetal: { name: 'Moonpetal', tier: 3, spot: 'garden', desc: 'A silver petal that only opens at night.' },
+  blast_powder: { name: 'Blast Powder', tier: 2, spot: null, desc: 'Explosive powder. Dropped by enemy ninja, sometimes found in the deep mine.' },
+};
+export const MAT_CAP = 999;
+
+export const SPOTS = {
+  mine: { name: 'Mine', icon: '⛏️', verb: 'Mine' },
+  hunt: { name: 'Hunting Grounds', icon: '🏹', verb: 'Hunt' },
+  garden: { name: 'Herb Garden', icon: '🌿', verb: 'Pick herbs' },
+};
+// gathering areas: one trip takes TRIP_SECS; yields lo-hi of the material (+ a chance of an extra)
+export const TRIP_SECS = 120, TRIPS_PER_DAY = 12;
+export const AREAS = {
+  mine1: { spot: 'mine', name: 'Village Mine', rank: 0, mat: 'iron_ore', lo: 2, hi: 4, xp: 5 },
+  mine2: { spot: 'mine', name: 'Deep Mine', rank: 2, mat: 'steel_ore', lo: 2, hi: 3, extra: 'blast_powder', chance: 0.25, xp: 8 },
+  mine3: { spot: 'mine', name: 'Chakra Caverns', rank: 3, mat: 'chakra_ore', lo: 2, hi: 3, xp: 12 },
+  hunt1: { spot: 'hunt', name: 'Forest Edge', rank: 0, mat: 'leather', lo: 2, hi: 4, xp: 5 },
+  hunt2: { spot: 'hunt', name: 'Boar Ridge', rank: 2, mat: 'hide', lo: 2, hi: 3, xp: 8 },
+  hunt3: { spot: 'hunt', name: 'Storm Peaks', rank: 3, mat: 'thunder_hide', lo: 2, hi: 3, xp: 12 },
+  garden1: { spot: 'garden', name: 'Herb Beds', rank: 0, mat: 'herb', lo: 3, hi: 5, xp: 5 },
+  garden2: { spot: 'garden', name: 'Blossom Terrace', rank: 2, mat: 'blossom', lo: 2, hi: 3, xp: 8 },
+  garden3: { spot: 'garden', name: 'Moon Garden', rank: 3, mat: 'moonpetal', lo: 2, hi: 3, xp: 12 },
+};
+
+// crafting level: xp needed to go from level n to n+1 is 40 * n; level 20 is the top
+export const CRAFT_MAX = 20;
+export const craftNeed = (lv) => 40 * lv;
+export function craftLevel(xp) { let lv = 1, left = xp || 0; while (lv < CRAFT_MAX && left >= craftNeed(lv)) { left -= craftNeed(lv); lv++; } return { level: lv, into: left, need: lv < CRAFT_MAX ? craftNeed(lv) : 0 }; }
+
+// recipes. kind 'item': made at once, `qty` of item `out`. kind 'gear': takes `mins` at the Forge, plus a ryo fee.
+const R = (id, o) => ({ id, rank: 0, fee: 0, mins: 0, qty: 1, ...o });
+export const RECIPES = [
+  R('r_kunai', { kind: 'item', out: 'kunai', qty: 5, mats: { iron_ore: 2 }, lv: 1, xp: 6 }),
+  R('r_shuriken', { kind: 'item', out: 'shuriken', qty: 5, mats: { iron_ore: 2 }, lv: 1, xp: 6 }),
+  R('r_pill_heal', { kind: 'item', out: 'pill_heal', qty: 2, mats: { herb: 3 }, lv: 2, xp: 8 }),
+  R('r_antidote', { kind: 'item', out: 'antidote', qty: 2, mats: { herb: 2, leather: 1 }, lv: 2, xp: 8 }),
+  R('r_pill_chakra', { kind: 'item', out: 'pill_chakra', qty: 2, mats: { herb: 4 }, lv: 3, xp: 8 }),
+  R('r_smoke', { kind: 'item', out: 'smoke', qty: 2, mats: { herb: 2, blast_powder: 1 }, lv: 4, xp: 10 }),
+  R('r_kunai_x', { kind: 'item', out: 'kunai_x', qty: 3, mats: { steel_ore: 2, blast_powder: 2 }, lv: 8, rank: 2, xp: 18 }),
+  R('r_shuriken_w', { kind: 'item', out: 'shuriken_w', qty: 2, mats: { steel_ore: 3 }, lv: 8, rank: 2, xp: 18 }),
+  R('r_pill_heal2', { kind: 'item', out: 'pill_heal2', qty: 2, mats: { moonpetal: 2, blossom: 2 }, lv: 15, rank: 3, xp: 30 }),
+  R('r_pill_chakra2', { kind: 'item', out: 'pill_chakra2', qty: 2, mats: { moonpetal: 2, blossom: 3 }, lv: 15, rank: 3, xp: 30 }),
+];
+// gear: three crafted sets with a weapon each
+for (const [set, rank, lv, wlv, mins, ore, skin, extra, fee, xp, wname, wmats, wfee, wxp] of [
+  ['leather', 1, 3, 5, 5, 'iron_ore', 'leather', null, 60, 30, 'Iron Kodachi', { iron_ore: 10, leather: 2 }, 150, 50],
+  ['steel', 2, 10, 12, 15, 'steel_ore', 'hide', null, 250, 90, 'Black Steel Katana', { steel_ore: 12, hide: 3 }, 800, 150],
+  ['chakra', 3, 16, 18, 30, 'chakra_ore', 'thunder_hide', 'moonpetal', 800, 220, 'Chakra Blade', { chakra_ore: 14, thunder_hide: 3, moonpetal: 2 }, 2500, 400],
+]) {
+  for (const slot of ['head', 'chest', 'arms', 'legs']) {
+    const big = slot === 'chest';
+    // leather is mostly hide with a little metal; the metal sets are mostly ore
+    const mats = set === 'leather' ? { [skin]: big ? 8 : 5, [ore]: big ? 4 : 2 } : { [ore]: big ? 8 : 5, [skin]: big ? 5 : 3, ...(extra ? { [extra]: big ? 2 : 1 } : {}) };
+    RECIPES.push(R(`r_${set}_${slot}`, { kind: 'gear', out: `${set}_${slot}`, mats, lv, rank, mins, fee: big ? fee * 2 : fee, xp: big ? Math.round(xp * 1.6) : xp }));
+  }
+  RECIPES.push(R(`r_${set}_weapon`, { kind: 'gear', out: { leather: 'kodachi', steel: 'steel_katana', chakra: 'chakra_blade' }[set], mats: wmats, lv: wlv, rank, mins, fee: wfee, xp: wxp, name: wname }));
+}
+export const RECIPE = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
+
+// what a won fight can drop: material family by enemy kind, tier by enemy level
+export function dropTier(enemyLevel) { return enemyLevel < 16 ? 1 : enemyLevel < 30 ? 2 : 3; }
+export const TIER_MATS = { mine: ['iron_ore', 'steel_ore', 'chakra_ore'], hunt: ['leather', 'hide', 'thunder_hide'], garden: ['herb', 'blossom', 'moonpetal'] };
