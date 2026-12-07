@@ -110,7 +110,8 @@ export async function enterWorld(app, char, hooks) {
     vw = innerWidth; vh = innerHeight;
     view.width = w; view.height = h; stillDrawn = false;
     view.style.width = vw + 'px'; view.style.height = vh + 'px';
-    scale = Math.max(2, Math.floor(Math.min(vw, vh) / (T * 12))) * dpr;
+    // whole screen pixels per art pixel, so the village stays crisp and doesn't shimmer on PCs set to 125% or 150%
+    scale = Math.max(Math.round(2 * dpr), Math.floor(Math.min(w, h) / (T * 12)));
   }
   resize(); addEventListener('resize', resize);
 
