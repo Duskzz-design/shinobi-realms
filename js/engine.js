@@ -21,11 +21,13 @@ export const STATUS = {
   burn: { label: 'Burning', icon: '🔥' }, poison: { label: 'Poisoned', icon: '☠️' }, slow: { label: 'Slowed', icon: '🐌' }, root: { label: 'Rooted', icon: '🌿' },
   stun: { label: 'Stunned', icon: '💫' }, confuse: { label: 'Confused', icon: '🌀' }, weaken: { label: 'Weakened', icon: '⬇️' }, armor_break: { label: 'Armour broken', icon: '💔' },
   sub: { label: 'Substitution ready', icon: '🪵', good: true }, steady: { label: 'Steadfast (cannot be stunned)', icon: '🧘', good: true },
+  // v0.19.0
+  silence: { label: 'Silenced (no chakra jutsu)', icon: '🤐' }, mark: { label: 'Marked (takes 20% more damage)', icon: '🎯' }, shield: { label: 'Water Barrier', icon: '🫧', good: true },
 };
 // PvP fairness: no debuff lands more than 75% of the time, and a stunned ninja can't be stunned again straight away
 export const DEBUFF_CAP = 0.75;
-export const DEBUFFS = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse', 'armor_break'];
-export const BUFFS = ['atk_up', 'def_up', 'speed_up', 'focus_up', 'regen', 'sub'];
+export const DEBUFFS = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse', 'armor_break', 'silence', 'mark'];
+export const BUFFS = ['atk_up', 'def_up', 'speed_up', 'focus_up', 'regen', 'sub', 'shield'];
 const E = (k, turns, chance = 1, on = 'target') => ({ k, turns, chance, on });
 const J = (o) => ({ ap: 3, stamina: 0, chakra: 0, range: [1, 1], aoe: 0, power: 0, acc: 0.92, crit: 0.05, target: 'enemy', effects: [], heal: 0, element: null, bloodline: null, ...o });
 // style: taijutsu | bukijutsu | ninjutsu | genjutsu | bloodline | none ; tier 0..3 = Academy..Jonin
@@ -66,6 +68,22 @@ export const MOVES = {
   tide: J({ name: 'Healing Tide', style: 'ninjutsu', element: 'water', tier: 1, ap: 3, chakra: 16, target: 'self', heal: 0.22, effects: [E('regen', 2)], desc: 'Heal 22% now, then a little each turn.' }),
   prison: J({ name: 'Water Prison', style: 'ninjutsu', element: 'water', tier: 2, ap: 3, chakra: 18, range: [1, 3], power: 22, effects: [E('root', 2), E('stun', 1, 0.5)], desc: 'Trap them in a sphere of water.' }),
   wave: J({ name: 'Great Wave', style: 'ninjutsu', element: 'water', tier: 3, ap: 4, chakra: 26, range: [1, 4], aoe: 1, target: 'hex', power: 50, effects: [E('weaken', 2, 0.7)], desc: 'A crashing wave that weakens all it hits.' }),
+  // ---- v0.19.0 (8 Dec 2026): new techniques with new mechanics ----
+  dynamic: J({ name: 'Dynamic Entry', style: 'taijutsu', tier: 1, ap: 3, stamina: 8, range: [1, 4], power: 18, dash: true, effects: [E('slow', 1, 0.3)], desc: 'Leap up to 4 hexes to an enemy and kick them as you land. May slow.' }),
+  lotus: J({ name: 'Hidden Lotus', style: 'taijutsu', tier: 3, ap: 4, stamina: 22, chakra: 6, power: 16, hits: 4, crit: 0.12, recoil: 0.05, desc: 'Four lightning-fast blows (power 16 each). The strain costs you 5% of your health.' }),
+  markshot: J({ name: "Hunter's Mark", style: 'bukijutsu', tier: 1, ap: 2, stamina: 5, range: [1, 5], power: 14, acc: 0.98, effects: [E('mark', 3, 1)], desc: 'A tagged needle marks the target: they take 20% more damage for 3 turns.' }),
+  chainsickle: J({ name: 'Chain Sickle', style: 'bukijutsu', tier: 2, ap: 3, stamina: 8, range: [2, 4], power: 32, pull: 2, effects: [E('slow', 1, 0.4)], desc: 'Hook them with a chain and drag them up to 2 hexes towards you.' }),
+  nightmare: J({ name: 'Nightmare Seal', style: 'genjutsu', tier: 2, ap: 3, chakra: 16, range: [1, 4], power: 18, acc: 0.95, effects: [E('silence', 2, 0.7)], desc: 'A waking nightmare seals their chakra: no chakra jutsu for 2 turns.' }),
+  phoenix: J({ name: 'Phoenix Flowers', style: 'ninjutsu', element: 'fire', tier: 1, ap: 3, chakra: 12, range: [1, 4], power: 8, hits: 3, effects: [E('burn', 2, 0.15)], desc: 'Three small fireballs (power 8 each). Each one may burn.' }),
+  cyclone: J({ name: 'Cyclone Push', style: 'ninjutsu', element: 'wind', tier: 2, ap: 3, chakra: 16, range: [1, 3], power: 32, push: 2, desc: 'A blast of wind hurls them 2 hexes away. Slamming into a rock or a ninja hurts extra.' }),
+  static: J({ name: 'Static Field', style: 'ninjutsu', element: 'lightning', tier: 2, ap: 3, chakra: 16, range: [1, 4], aoe: 1, target: 'hex', power: 26, effects: [E('silence', 1, 0.45)], desc: 'Crackling static over an area. May seal their chakra for a turn.' }),
+  earthwall: J({ name: 'Earth Wall', style: 'ninjutsu', element: 'earth', tier: 2, ap: 2, chakra: 14, range: [1, 3], target: 'hex', wall: 3, desc: 'Raise a wall of up to three rocks for 3 turns. Blocks movement and ranged attacks.' }),
+  watershield: J({ name: 'Water Barrier', style: 'ninjutsu', element: 'water', tier: 2, ap: 2, chakra: 16, target: 'self', shield: 0.18, effects: [E('shield', 3)], desc: 'A swirling barrier soaks up damage worth 18% of your health for 3 turns.' }),
+  // summoning contracts (signed at the Library after the Summoning Trials quest line): call a beast that fights beside you
+  summon_hound: J({ name: 'Summon: Ninja Hound', style: 'summon', scroll: true, summon: 'hound', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A swift tracker hound. Pounces from 2 hexes and slows its prey. Stays 4 turns.' }),
+  summon_boar: J({ name: 'Summon: War Boar', style: 'summon', scroll: true, summon: 'boar', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A huge armoured boar that soaks up hits and can stun with its tusks. Stays 4 turns.' }),
+  summon_serpent: J({ name: 'Summon: Great Serpent', style: 'summon', scroll: true, summon: 'serpent', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A giant snake that coils around enemies to slow them or pin them in place. Stays 4 turns.' }),
+  summon_cat: J({ name: 'Summon: Shadow Cat', style: 'summon', scroll: true, summon: 'cat', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A sleek shadow cat that hits hard, often critically, and breaks armour. Stays 4 turns.' }),
   // Bloodlines (main/secondary set per bloodline below): one jutsu per rank, as strong as normal jutsu of that rank,
   // special in what they do rather than how hard they hit. Cooldown is one turn longer than normal (see cooldownOf).
   thornbind: J({ name: 'Thorn Bind', style: 'bloodline', bloodline: 'verdant', tier: 0, ap: 3, chakra: 10, range: [1, 4], power: 14, effects: [E('root', 1, 0.4), E('poison', 2, 0.25)], desc: 'Living roots may seize and poison.' }),
@@ -207,8 +225,34 @@ export const ENEMY_MOVES = {
   drain: EM({ name: 'Soul Drain', ap: 3, range: [1, 2], f: 1, drain: 0.5 }),
   howl: EM({ name: 'Moon Howl', ap: 2, target: 'self', effects: [E('atk_up', 2), E('speed_up', 1)] }),
   eclipse: EM({ name: 'Black Eclipse', ap: 5, range: [0, 0], aoe: 2, target: 'hex', f: 1.2, effects: [E('weaken', 2, 0.4)] }),
+  // summoned beasts and new bosses (v0.19.0)
+  pounce: EM({ name: 'Pounce', ap: 3, range: [1, 2], f: 1.1, effects: [E('slow', 1, 0.4)] }),
+  gore: EM({ name: 'Gore', ap: 3, f: 1.25, effects: [E('stun', 1, 0.2)] }),
+  constrict: EM({ name: 'Constrict', ap: 3, f: 1, effects: [E('root', 1, 0.3), E('slow', 1, 0.4)] }),
+  shadowclaw: EM({ name: 'Shadow Claw', ap: 3, f: 1.2, crit: 0.2, effects: [E('armor_break', 2, 0.35)] }),
+  hamstring: EM({ name: 'Hamstring', ap: 2, f: 0.9, effects: [E('slow', 2, 0.5)] }),
+  smokebomb: EM({ name: 'Smoke Bomb', ap: 3, range: [1, 3], aoe: 1, target: 'hex', f: 0.6, effects: [E('confuse', 1, 0.5)] }),
+  seal: EM({ name: 'Chakra Seal', ap: 3, range: [1, 3], f: 0.8, effects: [E('silence', 2, 0.5)] }),
 };
-export const BOSS_KITS = { warlord: ['heavy', 'slam', 'throw', 'roar'], wyrm: ['bite', 'venom', 'slam', 'rain'], shogun: ['strike', 'elem', 'slam', 'rain', 'roar'],
+// NPC techniques that need chakra (blocked by Silence)
+export const NPC_CHAKRA = ['elem', 'ice', 'mend', 'mist', 'hex', 'illusion', 'drain', 'eclipse', 'seal'];
+// summoned beasts: hp/def are fractions of the summoner's, atk scales with level; they act right after their summoner each turn
+export const SUMMONS = {
+  hound: { name: 'Ninja Hound', kind: 'beast_wolf', tint: '#a8946a', hp: 0.3, atk: 0.62, def: 0.9, ap: 5, moves: ['claw', 'pounce', 'hamstring'] },
+  boar: { name: 'War Boar', kind: 'beast_boar', tint: '#7a5a3a', hp: 0.5, atk: 0.72, def: 1.5, ap: 4, moves: ['gore', 'claw'] },
+  serpent: { name: 'Great Serpent', kind: 'beast_snake', tint: '#6a4a9a', hp: 0.34, atk: 0.75, def: 1, ap: 4, moves: ['constrict', 'claw'] },
+  cat: { name: 'Shadow Cat', kind: 'beast_cat', tint: '#3a3a5a', hp: 0.26, atk: 0.58, def: 0.7, ap: 5, moves: ['shadowclaw', 'claw'] },
+};
+export const SUMMON_TURNS = 4;
+const avgStat = (u) => { const t = u.stats || {}; return ((t.strength || 0) + (t.agility || 0) + (t.intelligence || 0) + (t.willpower || 0)) / 4; };
+export function summonSpec(owner, which, jl = 1) {
+  const S = SUMMONS[which], L = owner.level || 1;
+  return { name: S.name, kind: S.kind, look: { tint: S.tint }, level: L, npc: true, summon: true, apBase: S.ap, moves: S.moves, ai: 'melee',
+    // hits like a summoner's basic jutsu (same formula as player damage), so it is fair against monsters and ninja alike
+    hpmax: Math.max(20, Math.round(owner.hpmax * S.hp)), atk: Math.round(20 * S.atk * (1 + jl * 0.08) * (1 + (avgStat(owner) * 1.5) / 40) * (1 + L * 0.02)), def: Math.round((3 + L * 1.2) * S.def) };
+}
+export const BOSS_KITS = { alpha: ['bite', 'pounce', 'howl', 'slam'], banditqueen: ['throw', 'smokebomb', 'heavy', 'roar'], elderbeast: ['gore', 'quake', 'seal', 'roar', 'slam'],
+  warlord: ['heavy', 'slam', 'throw', 'roar'], wyrm: ['bite', 'venom', 'slam', 'rain'], shogun: ['strike', 'elem', 'slam', 'rain', 'roar'],
   reaper: ['sever', 'ice', 'mist', 'rain', 'strike'], scorpionking: ['sting', 'quake', 'puppet', 'rain', 'roar'], eclipse: ['illusion', 'hex', 'eclipse', 'drain', 'elem'] };
 const ELEM_RIDER = { fire: E('burn', 2, 0.3), wind: E('armor_break', 2, 0.3), lightning: E('stun', 1, 0.15), earth: E('slow', 1, 0.4), water: E('weaken', 1, 0.3) };
 
@@ -286,7 +330,7 @@ export function hasStatus(u, k) { return u.effects.some((e) => e.k === k && e.tu
 function addStatus(u, k, turns) { const e = u.effects.find((x) => x.k === k); if (e) e.turns = Math.max(e.turns, turns); else u.effects.push({ k, turns }); }
 
 export const foesOf = (s, u) => Object.values(s.units).filter((x) => x.team !== u.team && x.hp > 0);
-const teamAlive = (s, team) => Object.values(s.units).some((x) => x.team === team && x.hp > 0);
+const teamAlive = (s, team) => Object.values(s.units).some((x) => x.team === team && x.hp > 0 && !x.summon); // summons never keep a team in the fight
 function finishTeam(s, team, ev) { s.status = 'over'; s.winner = s.raid ? team : team === 'A' ? 'a' : 'b'; ev.push({ t: 'end', winner: s.winner }); return ev; }
 function checkWipe(s, ev) {
   if (!teamAlive(s, 'B')) { finishTeam(s, 'A', ev); return true; }
@@ -308,6 +352,8 @@ function startTurn(s, side, ev) {
   ev.push({ t: 'turn', who: side, ap: u.ap });
 }
 function endTurn(s, ev) {
+  summonActs(s, s.side, ev); if (s.status !== 'active') return;
+  tickWalls(s, s.side, ev);
   const u = s.units[s.side];
   for (const e of u.effects) e.turns--;
   if (u.cd) for (const k of Object.keys(u.cd)) if (--u.cd[k] <= 0) delete u.cd[k];
@@ -319,6 +365,37 @@ function endTurn(s, ev) {
   if (s.status === 'active' && s.units[s.side].ap <= 0 && hasStatus(s.units[s.side], 'stun')) { ev.push({ t: 'skip', who: s.side }); endTurn(s, ev); }
 }
 function finish(s, winner, ev) { return finishTeam(s, s.units[winner].team, ev); }
+// a summoner's beast acts on its own right after its summoner's turn, then counts down its stay
+function summonActs(s, side, ev) {
+  const sid = side + '_s', m = s.units[sid], owner = s.units[side];
+  if (!m || m.hp <= 0 || !m.summon) return;
+  if (!owner || owner.hp <= 0) { m.hp = 0; ev.push({ t: 'unsummon', who: sid }); return; }
+  m.ap = apMax(m) + (hasStatus(m, 'speed_up') ? 2 : 0) - (hasStatus(m, 'slow') ? 2 : 0);
+  for (const k of ['burn', 'poison']) if (hasStatus(m, k)) { const d = Math.max(1, Math.round(m.hpmax * (k === 'burn' ? 0.06 : 0.05))); m.hp = Math.max(0, m.hp - d); ev.push({ t: 'dot', who: sid, k, dmg: d }); }
+  if (m.hp > 0 && !hasStatus(m, 'stun')) {
+    const real = s.side; s.side = sid; ev.push({ t: 'sturn', who: sid });
+    for (let i = 0; i < 8 && s.status === 'active' && m.hp > 0; i++) {
+      let a; try { a = aiChoose(s, sid); } catch { break; }
+      if (!a || a.t === 'end') break;
+      try { ev.push(...act(s, sid, a)); } catch { break; }
+    }
+    s.side = real;
+  } else if (m.hp > 0) ev.push({ t: 'stunned', who: sid });
+  if (s.status !== 'active') return;
+  for (const e of m.effects) e.turns--; m.effects = m.effects.filter((e) => e.turns > 0);
+  if (m.hp <= 0) { ev.push({ t: 'down', who: sid }); return; }
+  if (--m.ttl <= 0) { m.hp = 0; ev.push({ t: 'unsummon', who: sid }); }
+}
+// Earth Walls crumble after their caster's turns run out
+function tickWalls(s, side, ev) {
+  if (!s.walls || !s.walls.length) return;
+  const gone = [];
+  for (const w of s.walls) if (w.owner === side && --w.ttl <= 0) gone.push(...w.keys);
+  if (!gone.length) return;
+  s.walls = s.walls.filter((w) => w.ttl > 0); s.rocks = s.rocks.filter((k) => !gone.includes(k));
+  ev.push({ t: 'wallgone', keys: gone });
+}
+const liveSummon = (s, side) => { const m = s.units[side + '_s']; return m && m.hp > 0 ? m : null; };
 
 // ---------- move helpers ----------
 export function moveDef(u, id) { return u.npc ? ENEMY_MOVES[id] : MOVES[id]; }
@@ -329,6 +406,8 @@ export function canUse(s, u, id) {
   if (u.ap < m.ap) return 'Not enough AP.';
   if (!u.npc && u.st < (m.stamina || 0)) return 'Not enough stamina.';
   if (!u.npc && u.ch < (m.chakra || 0)) return 'Not enough chakra.';
+  if (hasStatus(u, 'silence') && (u.npc ? NPC_CHAKRA.includes(id) : (m.chakra || 0) > 0)) return 'You are silenced: chakra jutsu are sealed for now.';
+  if (m.summon && liveSummon(s, u.id)) return 'Your summon is already here.';
   return null;
 }
 // own turns still to wait before a technique can be used again
@@ -375,11 +454,12 @@ export function damage(s, u, t, m, roll = true) {
   if (hasStatus(u, 'weaken')) mult *= 0.75;
   if (hasStatus(t, 'armor_break')) mult *= 1.25;
   if (hasStatus(t, 'def_up')) mult *= 0.65;
+  if (hasStatus(t, 'mark')) mult *= 1.2;
   if (el === 'lightning' && t.gear && t.gear.lightningResist) mult *= 1 - t.gear.lightningResist;
   if (el && t.gear && t.gear.resist && t.gear.resist[el]) mult *= 1 - t.gear.resist[el];
   if (!u.npc && u.bloodline === 'magma') mult *= 1.04;
   if (!t.npc && t.bloodline === 'steel') mult *= 0.96;
-  if (s.pvp && !u.npc && !t.npc) mult *= pvpScale(u.level); // ninja vs ninja: longer, more tactical duels
+  if (s.pvp && (!u.npc || u.summon) && (!t.npc || t.summon)) mult *= pvpScale(u.level); // ninja vs ninja (and their summons): longer, more tactical duels
   return { dmg: Math.max(1, Math.round(base * mult - defenceOf(t) * 0.5)), mult: elementMult(el, t.elements[0]) };
 }
 
@@ -388,42 +468,77 @@ export function damage(s, u, t, m, roll = true) {
 // roll every hit of a technique (or thrown weapon) on its targets; returns true if someone went down
 function strike(s, u, m, moveId, targets, e) {
   let downed = false;
+  const n = m.hits || 1; // multi-hit techniques roll every blow separately
+  const mAll = n > 1 ? { ...m, power: m.power * n } : m; // ...but armour counts once for the whole flurry, so many small hits are not wasted on tough targets
   for (const foe of targets) {
-    const acc = m.acc + (!u.npc && u.bloodline === 'frost' ? 0.04 : 0) + (hasStatus(u, 'focus_up') ? 0.1 : 0) - (hasStatus(u, 'confuse') ? 0.4 : 0) - dodgeOf(foe);
-    let hit = rand(s) < acc;
-    const h = { who: foe.id, hit, dodge: !hit && rand(s) < 0.5 };
-    if (hit && hasStatus(foe, 'sub')) { // the log takes the hit; the ninja reappears away from the attacker
-      foe.effects = foe.effects.filter((x) => x.k !== 'sub'); h.hit = false; h.dodge = false; h.sub = true;
-      let best = null;
-      for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) {
-        if (blockedHex(s, c, r, foe) || dist([c, r], [foe.c, foe.r]) > 3) continue;
-        const sc = dist([c, r], [u.c, u.r]) * 2 - dist([c, r], [foe.c, foe.r]);
-        if (!best || sc > best.sc) best = { sc, c, r };
+    let landed = false;
+    for (let i = 0; i < n && foe.hp > 0; i++) {
+      const acc = m.acc + (!u.npc && u.bloodline === 'frost' ? 0.04 : 0) + (hasStatus(u, 'focus_up') ? 0.1 : 0) - (hasStatus(u, 'confuse') ? 0.4 : 0) - dodgeOf(foe);
+      let hit = rand(s) < acc;
+      const h = { who: foe.id, hit, dodge: !hit && rand(s) < 0.5 };
+      if (hit && hasStatus(foe, 'sub')) { // the log takes the hit; the ninja reappears away from the attacker
+        foe.effects = foe.effects.filter((x) => x.k !== 'sub'); h.hit = false; h.dodge = false; h.sub = true;
+        let best = null;
+        for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) {
+          if (blockedHex(s, c, r, foe) || dist([c, r], [foe.c, foe.r]) > 3) continue;
+          const sc = dist([c, r], [u.c, u.r]) * 2 - dist([c, r], [foe.c, foe.r]);
+          if (!best || sc > best.sc) best = { sc, c, r };
+        }
+        if (best) { foe.c = best.c; foe.r = best.r; h.to = [best.c, best.r]; }
+        e.hits.push(h); break;
       }
-      if (best) { foe.c = best.c; foe.r = best.r; h.to = [best.c, best.r]; }
-      e.hits.push(h); continue;
-    }
-    if (hit) {
-      const critC = (m.crit || 0) + (u.npc ? 0 : (u.stats.agility || 0) * 0.002) + (hasStatus(u, 'focus_up') ? 0.15 : 0);
-      const { dmg, mult } = damage(s, u, foe, m);
-      const crit = rand(s) < critC, d = crit ? Math.round(dmg * 1.6) : dmg;
-      foe.hp = Math.max(0, foe.hp - d); Object.assign(h, { dmg: d, crit, mult });
-      if (m.drain) { const g = Math.round(d * m.drain); u.hp = Math.min(u.hpmax, u.hp + g); h.drain = g; }
-      const effs = [...(m.effects || [])]; if (u.npc && moveId === 'elem' && ELEM_RIDER[u.elements[0]]) effs.push(ELEM_RIDER[u.elements[0]]);
-      h.effects = [];
-      for (const x of effs) {
-        if (foe.boss && (x.k === 'stun' || x.k === 'root') && rand(s) < 0.5) continue; // bosses shrug off half of all stuns and roots
-        if (foe.gear && foe.gear.poisonImmune && x.k === 'poison') continue;
-        if (foe.gear && foe.gear.immune && foe.gear.immune.includes(x.k)) continue;
-        if (foe.gear && foe.gear.stunResist && x.k === 'stun' && rand(s) < foe.gear.stunResist) continue;
-        if (x.k === 'stun' && hasStatus(foe, 'steady')) continue;
-        const chance = Math.min(DEBUFF_CAP, x.chance + (!u.npc && x.chance < 1 ? (u.stats.willpower || 0) * 0.003 : 0));
-        if (rand(s) < chance) { addStatus(foe, x.k, x.turns); h.effects.push(x.k); }
+      if (hit) {
+        const critC = (m.crit || 0) + (u.npc ? 0 : (u.stats.agility || 0) * 0.002) + (hasStatus(u, 'focus_up') ? 0.15 : 0);
+        const { dmg: d0, mult } = damage(s, u, foe, mAll), dmg = n > 1 ? Math.max(1, Math.round(d0 / n)) : d0;
+        const crit = rand(s) < critC; let d = crit ? Math.round(dmg * 1.6) : dmg;
+        if (hasStatus(foe, 'shield') && foe.shieldHp > 0) { // Water Barrier soaks the blow first
+          const ab = Math.min(d, foe.shieldHp); foe.shieldHp -= ab; d -= ab; h.absorbed = ab;
+          if (foe.shieldHp <= 0) { foe.effects = foe.effects.filter((x) => x.k !== 'shield'); h.shieldBroken = true; }
+        }
+        foe.hp = Math.max(0, foe.hp - d); Object.assign(h, { dmg: d, crit, mult });
+        if (m.drain) { const g = Math.round(d * m.drain); u.hp = Math.min(u.hpmax, u.hp + g); h.drain = g; }
+        const effs = landed ? [] : [...(m.effects || [])]; if (!landed && u.npc && moveId === 'elem' && ELEM_RIDER[u.elements[0]]) effs.push(ELEM_RIDER[u.elements[0]]);
+        if (n > 1 && landed) for (const x of m.effects || []) if (x.chance < 1) effs.push(x); // multi-hit: each blow may add its effect
+        h.effects = [];
+        for (const x of effs) {
+          if (foe.boss && (x.k === 'stun' || x.k === 'root' || x.k === 'silence') && rand(s) < 0.5) continue; // bosses shrug off half of all stuns, roots and seals
+          if (foe.gear && foe.gear.poisonImmune && x.k === 'poison') continue;
+          if (foe.gear && foe.gear.immune && foe.gear.immune.includes(x.k)) continue;
+          if (foe.gear && foe.gear.stunResist && x.k === 'stun' && rand(s) < foe.gear.stunResist) continue;
+          if (x.k === 'stun' && hasStatus(foe, 'steady')) continue;
+          if (hasStatus(foe, x.k) && h.effects.includes(x.k)) continue;
+          const chance = Math.min(DEBUFF_CAP, x.chance + (!u.npc && x.chance < 1 ? (u.stats.willpower || 0) * 0.003 : 0));
+          if (rand(s) < chance) { addStatus(foe, x.k, x.turns); h.effects.push(x.k); }
+        }
+        landed = true;
+        if (foe.boss && !foe.enraged && foe.hp > 0 && foe.hp < foe.hpmax / 2) { foe.enraged = true; addStatus(foe, 'atk_up', 99); h.enrage = true; }
+        if (foe.hp <= 0) downed = true;
       }
-      if (foe.boss && !foe.enraged && foe.hp > 0 && foe.hp < foe.hpmax / 2) { foe.enraged = true; addStatus(foe, 'atk_up', 99); h.enrage = true; }
-      if (foe.hp <= 0) downed = true;
+      e.hits.push(h);
     }
-    e.hits.push(h);
+    // push / pull: bosses are too heavy to move
+    if (landed && foe.hp > 0 && (m.push || m.pull)) {
+      const last = e.hits[e.hits.length - 1];
+      if (foe.boss) last.resisted = true;
+      else {
+        const steps = m.push || m.pull; let moved = false, slam = false;
+        for (let k = 0; k < steps; k++) {
+          const here = dist([u.c, u.r], [foe.c, foe.r]);
+          if (m.pull && here <= 1) break;
+          let best = null;
+          for (const [nc, nr] of neighbors(foe.c, foe.r)) {
+            const d = dist([u.c, u.r], [nc, nr]);
+            if (m.push ? d <= here : d >= here) continue;
+            if (blockedHex(s, nc, nr, foe)) { if (m.push) slam = true; continue; }
+            if (!best || (m.push ? d > best.d : d < best.d)) best = { c: nc, r: nr, d };
+          }
+          if (!best) { if (m.push && !neighbors(foe.c, foe.r).some(([nc, nr]) => dist([u.c, u.r], [nc, nr]) > here)) slam = true; break; }
+          foe.c = best.c; foe.r = best.r; moved = true; slam = false;
+        }
+        if (moved) last.moved = [foe.c, foe.r];
+        if (m.push && slam && foe.hp > 0) { const x = Math.max(1, Math.round((last.dmg || 0) * 0.4)); foe.hp = Math.max(0, foe.hp - x); last.slam = x; last.dmg = (last.dmg || 0) + x; if (foe.hp <= 0) downed = true; }
+      }
+    }
   }
   return downed;
 }
@@ -451,7 +566,7 @@ export function act(s, side, a) {
       u.ap -= it.ap; u.items[a.item]--; u.usedItems = u.usedItems || {}; u.usedItems[a.item] = (u.usedItems[a.item] || 0) + 1;
       const e = { t: 'use', who: side, move: 'it:' + a.item, item: a.item, name: it.name, style: 'bukijutsu', element: null, at: target, aoe: it.aoe || 0, hits: [] };
       ev.push(e);
-      if (strike(s, u, m, m.id, it.aoe ? foes.filter((f) => dist(target, [f.c, f.r]) <= it.aoe) : [tgt], e)) { for (const h of e.hits) if (s.units[h.who].hp <= 0) ev.push({ t: 'down', who: h.who }); checkWipe(s, ev); }
+      if (strike(s, u, m, m.id, it.aoe ? foes.filter((f) => dist(target, [f.c, f.r]) <= it.aoe) : [tgt], e)) { pushDowns(s, e, ev); checkWipe(s, ev); }
       return ev;
     }
     u.ap -= it.ap; u.items[a.item]--; u.usedItems = u.usedItems || {}; u.usedItems[a.item] = (u.usedItems[a.item] || 0) + 1;
@@ -481,25 +596,61 @@ export function act(s, side, a) {
     if (m.target === 'hex' && m.range[1] === 0) target = [u.c, u.r];
     if (!target) throw new Error('Choose a target.');
     if (m.target !== 'self' && !(m.range[1] === 0) && !inRange(m, [u.c, u.r], target)) throw new Error('Out of range.');
-    if (m.target !== 'self' && !(m.range[1] === 0) && !canHitFrom(s, m, [u.c, u.r], target)) throw new Error('A rock is in the way.');
+    if (m.target !== 'self' && !(m.range[1] === 0) && !m.dash && !canHitFrom(s, m, [u.c, u.r], target)) throw new Error('A rock is in the way.');
     const foes = foesOf(s, u), tgt = m.target === 'enemy' ? foes.find((f) => f.c === target[0] && f.r === target[1]) : null;
     if (m.target === 'enemy' && !tgt) throw new Error('No enemy there.');
+    // v0.19.0 mechanics: work out where a leap lands, where a wall goes, where a summon appears
+    let dashPath = null, wallKeys = null, spot = null;
+    if (m.dash && dist([u.c, u.r], target) > 1) {
+      if (hasStatus(u, 'root')) throw new Error('You are rooted and cannot leap.');
+      const map = reachable(s, u, m.range[1]); let best = null;
+      for (const [, h] of map) if (dist([h.c, h.r], target) === 1 && (!best || h.cost < best.cost)) best = h;
+      if (!best) throw new Error('There is no way to reach them.');
+      dashPath = pathTo(map, best.c, best.r);
+    }
+    if (m.wall) {
+      if (blockedHex(s, target[0], target[1])) throw new Error('Choose an empty hex for the wall.');
+      const d0 = dist([u.c, u.r], target);
+      wallKeys = [key(target[0], target[1]), ...neighbors(target[0], target[1]).filter(([c, r]) => dist([u.c, u.r], [c, r]) === d0 && !blockedHex(s, c, r)).slice(0, 2).map(([c, r]) => key(c, r))];
+    }
+    if (m.summon) {
+      const near = foes.reduce((acc, f) => (!acc || dist([u.c, u.r], [f.c, f.r]) < dist([u.c, u.r], [acc.c, acc.r]) ? f : acc), null);
+      for (const [c, r] of neighbors(u.c, u.r)) { if (blockedHex(s, c, r)) continue; const d = near ? dist([c, r], [near.c, near.r]) : 0; if (!spot || d < spot.d) spot = { c, r, d }; }
+      if (!spot) throw new Error('There is no room next to you to summon.');
+    }
     u.ap -= m.ap; if (!u.npc) { u.st -= m.stamina || 0; u.ch -= m.chakra || 0; const n = cooldownOf(a.move); if (n) { u.cd = u.cd || {}; u.cd[a.move] = n + 1; } }
     const e = { t: 'use', who: side, move: a.move, name: u.npc ? enemyMoveName(u, a.move) : m.name, style: m.style, element: m.element || (u.npc && a.move === 'elem' ? u.elements[0] : null), at: target, aoe: m.aoe, hits: [] };
+    if (dashPath && dashPath.length) { const [lc, lr] = dashPath[dashPath.length - 1]; u.c = lc; u.r = lr; ev.push({ t: 'move', who: side, path: dashPath, dash: true }); }
     ev.push(e);
+    if (m.summon) {
+      const sid = side + '_s', su = mkUnit(sid, summonSpec(u, m.summon, u.jl[a.move] || 1), spot.c, spot.r, u.team);
+      su.summon = true; su.owner = side; su.ttl = SUMMON_TURNS; s.units[sid] = su;
+      ev.push({ t: 'summon', who: side, unit: JSON.parse(JSON.stringify(su)) });
+      return ev;
+    }
+    if (wallKeys) { s.rocks.push(...wallKeys); s.walls = s.walls || []; s.walls.push({ owner: side, ttl: m.wall + 1, keys: wallKeys }); ev.push({ t: 'wall', who: side, keys: wallKeys }); return ev; }
     if (a.move === 'focus') { const g = 12 + u.level; u.st = Math.min(u.stmax, u.st + g); u.ch = Math.min(u.chmax, u.ch + g); e.focus = g; }
     if (m.heal) { const h = Math.round(u.hpmax * m.heal); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
     if (m.cleanse) { e.cured = u.effects.filter((x) => DEBUFFS.includes(x.k)).map((x) => x.k); u.effects = u.effects.filter((x) => !DEBUFFS.includes(x.k)); }
     if (m.dispel) { const gone = tgt.effects.filter((x) => BUFFS.includes(x.k)).map((x) => x.k); tgt.effects = tgt.effects.filter((x) => !BUFFS.includes(x.k)); e.hits.push({ who: tgt.id, hit: true, dmg: 0, dispelled: gone, effects: [] }); return ev; }
-    if (m.target === 'self') { for (const x of m.effects) addStatus(u, x.k, x.turns + 1); e.self = m.effects.map((x) => x.k); }
+    if (m.target === 'self') { for (const x of m.effects) addStatus(u, x.k, x.turns + 1); e.self = m.effects.map((x) => x.k); if (m.shield) { u.shieldHp = Math.round(u.hpmax * m.shield); e.shield = u.shieldHp; } }
     else {
       const downed = strike(s, u, m, a.move, m.aoe ? foes.filter((f) => dist(target, [f.c, f.r]) <= m.aoe) : [tgt], e);
-      if (downed) { for (const h of e.hits) if (s.units[h.who].hp <= 0) ev.push({ t: 'down', who: h.who }); if (checkWipe(s, ev)) return ev; }
+      if (m.recoil && u.hp > 0) { const r = Math.round(u.hpmax * m.recoil); u.hp = Math.max(1, u.hp - r); e.recoil = r; }
+      if (downed) { pushDowns(s, e, ev); if (checkWipe(s, ev)) return ev; }
     }
     return ev;
   }
   throw new Error('Unknown action.');
 }
+
+function dashLanding(s, u, m, target) {
+  if (hasStatus(u, 'root')) return null;
+  const map = reachable(s, u, m.range[1]); let best = null;
+  for (const [, h] of map) if (dist([h.c, h.r], target) === 1 && (!best || h.cost < best.cost)) best = h;
+  return best;
+}
+function pushDowns(s, e, ev) { const seen = new Set(); for (const h of e.hits) if (!seen.has(h.who) && s.units[h.who] && s.units[h.who].hp <= 0) { seen.add(h.who); ev.push({ t: 'down', who: h.who }); } }
 
 // ---------- AI (used for enemies, and for simulations) ----------
 export function aiTurn(s, side, maxSteps = 12) {
@@ -517,8 +668,9 @@ function aiChoose(s, side) {
   for (const id of u.moves) {
     const m0 = moveDef(u, id); if (!m0) continue;
     const m = { ...m0, id };
-    if (u.ap < m.ap || (u.cd && u.cd[id] > 0) || (!u.npc && (u.st < (m.stamina || 0) || u.ch < (m.chakra || 0)))) continue;
-    if (m.dispel || m.cleanse) continue; // left to human players
+    if (canUse(s, u, id)) continue;
+    if (m.dispel || m.cleanse || m.wall) continue; // left to human players
+    if (m.summon) { if (neighbors(u.c, u.r).some(([c, r]) => !blockedHex(s, c, r))) best = pick(best, { score: 36, a: { t: 'use', move: id } }); continue; }
     if (m.target === 'self') {
       if (id === 'focus') { if (!u.npc && (u.ch < u.chmax * 0.25 || u.st < u.stmax * 0.2)) best = pick(best, { score: 30, a: { t: 'use', move: id } }); continue; }
       const useful = m.heal ? (u.hp < u.hpmax * 0.5 ? 40 : 0) : m.effects.every((x) => hasStatus(u, x.k)) ? 0 : (s.turn <= 3 || u.hp > u.hpmax * 0.4 ? 18 : 6);
@@ -529,9 +681,11 @@ function aiChoose(s, side) {
     for (const foe of foes) {
       const fpos = [foe.c, foe.r];
       let opt = null;
+      if (m.dash && dist([u.c, u.r], fpos) > 1 && !dashLanding(s, u, m, fpos)) continue;
       for (const [k, h] of map) {
         const from = [h.c, h.r];
         if (u.ap - h.cost < m.ap) continue;
+        if (m.dash && h.cost > 0) continue; // a leap is taken from where you stand
         const ok = m.range[1] === 0 ? dist(from, fpos) <= m.aoe : canHitFrom(s, m, from, fpos);
         if (!ok) continue;
         const keepAway = u.ai === 'ranged' || m.range[1] >= 3 ? dist(from, fpos) * 0.6 : 0;
@@ -542,7 +696,7 @@ function aiChoose(s, side) {
       const from = [opt.h.c, opt.h.r], center = m.range[1] === 0 ? from : fpos;
       const n = m.aoe ? foes.filter((f) => dist(center, [f.c, f.r]) <= m.aoe).length : 1;
       const exp = damage(s, u, foe, m, false).dmg * (m.acc || 0.9) * n + (m.effects.length ? 6 : 0) + (1 - foe.hp / foe.hpmax) * 8;
-      const score = exp - opt.h.cost * 0.5;
+      const score = (exp - opt.h.cost * 0.5) * (foe.summon && foe.hp > exp ? 0.6 : 1); // go for the summoner, not the beast (unless it can be finished off)
       const act = opt.h.cost > 0 ? { t: 'move', to: [opt.h.c, opt.h.r] } : { t: 'use', move: id, at: m.range[1] === 0 ? null : fpos };
       best = pick(best, { score, a: act });
     }
@@ -646,6 +800,10 @@ export function missionXpMult(lv) { return lv < 5 ? 3 : lv < 15 ? 13.66 : lv < 3
 
 // boss for a team of n players (1-3): smaller teams face a weaker boss
 export const BOSSES = {
+  // v0.19.0
+  caravan: { name: 'Bandit Queen Akane', kind: 'ninja', kit: 'banditqueen', hp: 2200, atk: 41, def: 11, element: 'wind', level: 13, look: { hairStyle: 2, hair: 3, skin: 1, outfit: 3, band: 0, bandSpot: 2 } },
+  wolves: { name: 'Greyfang the Alpha', kind: 'beast_wolf', kit: 'alpha', hp: 2500, atk: 50, def: 14, element: null, level: 16, look: { tint: '#5a5a62' } },
+  summon: { name: 'Kurogane, Elder of Beasts', kind: 'beast_boar', kit: 'elderbeast', hp: 13000, atk: 118, def: 28, element: 'earth', level: 28, look: { tint: '#3a3a3a' } },
   iron: { name: 'Warlord Gorou', kind: 'ninja', kit: 'warlord', hp: 7600, atk: 85, def: 22, element: 'earth', level: 26, look: { hairStyle: 0, hair: 0, skin: 3, outfit: 6, band: 1, bandSpot: 1 } },
   serpent: { name: 'Venomfang', kind: 'beast_snake', kit: 'wyrm', hp: 8000, atk: 86, def: 22, element: null, level: 26, look: { tint: '#3a6a3a' } },
   shrine: { name: 'The Hollow Shogun', kind: 'ninja', kit: 'shogun', hp: 14600, atk: 188, def: 36, element: 'lightning', level: 40, look: { hairStyle: 3, hair: 0, skin: 5, outfit: 4, band: 2, bandSpot: 0 } },

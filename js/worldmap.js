@@ -31,11 +31,23 @@ export const LOCATIONS = {
   frost_pass: { name: 'Frost Pass', x: 104, y: 18, icon: '❄️', kind: 'quest', desc: 'A knife-thin path across the frozen peaks.' },
   eclipse_gate: { name: 'Eclipse Gate', x: 272, y: 36, icon: '🌘', kind: 'quest', desc: 'A black stone arch that swallows the light.' },
   moon_temple: { name: 'Moon Temple', x: 302, y: 14, icon: '🌕', kind: 'lair', line: 'eclipse', desc: 'A temple on the highest peak. The Eclipse Sage waits for the dark.' },
+  // v0.19.0: Genin quest lands near home, and the Summoning Trials in the eastern valley
+  rice_fields: { name: 'Rice Fields', x: 98, y: 134, icon: '🌾', kind: 'quest', desc: 'Flooded paddies south-east of the village. The rice caravans leave from here.' },
+  old_mill: { name: 'Old Mill', x: 132, y: 98, icon: '🏚️', kind: 'quest', desc: 'A creaking watermill nobody has used in years. Lately its lamps are lit at night.' },
+  bandit_hideout: { name: 'Bandit Hideout', x: 150, y: 80, icon: '⛺', kind: 'lair', line: 'caravan', desc: 'A camp of stolen tents behind the mill, ruled by the Bandit Queen.' },
+  pine_ridge: { name: 'Pine Ridge', x: 46, y: 84, icon: '🌲', kind: 'quest', desc: 'A windy ridge of old pines above the village. Wolves howl here at dusk.' },
+  moon_hollow: { name: 'Moon Hollow', x: 34, y: 60, icon: '🌙', kind: 'quest', desc: 'A hollow where the moonlight pools. The shadow pack gathers here.' },
+  greyfang_den: { name: 'Greyfang Den', x: 20, y: 38, icon: '🐺', kind: 'lair', line: 'wolves', desc: 'A cave in the mountainside, littered with bones. The alpha waits inside.' },
+  beast_valley: { name: 'Beast Valley', x: 190, y: 142, icon: '🦌', kind: 'quest', desc: 'A green valley where wild beasts gather to test travellers.' },
+  coiled_falls: { name: 'Coiled Falls', x: 222, y: 122, icon: '💧', kind: 'quest', desc: 'A waterfall that twists like a snake. Something watches from the mist.' },
+  beast_shrine: { name: 'Beast Shrine', x: 228, y: 150, icon: '🐾', kind: 'lair', line: 'summon', desc: 'An ancient shrine of carved animals. The Elder of Beasts guards the summoning scrolls.' },
 };
 const ROADS = [['pine', 'bandit_road'], ['bandit_road', 'dune'], ['bandit_road', 'watchtower'], ['watchtower', 'stronghold'], ['pine', 'tide'], ['pine', 'whispering_woods'],
   ['whispering_woods', 'ruined_shrine'], ['whispering_woods', 'ashen_peak'], ['ashen_peak', 'shadow_fortress'], ['bandit_road', 'misty_marsh'], ['misty_marsh', 'serpent_cave'],
   ['tide', 'drowned_pier'], ['drowned_pier', 'misty_marsh'], ['tide', 'ice_cove'], ['ice_cove', 'mist_isle'], ['dune', 'glass_dunes'], ['dune', 'red_canyon'], ['glass_dunes', 'scorpion_tomb'],
-  ['ruined_shrine', 'frost_pass'], ['frost_pass', 'ashen_peak'], ['shadow_fortress', 'eclipse_gate'], ['eclipse_gate', 'moon_temple']];
+  ['ruined_shrine', 'frost_pass'], ['frost_pass', 'ashen_peak'], ['shadow_fortress', 'eclipse_gate'], ['eclipse_gate', 'moon_temple'],
+  ['pine', 'rice_fields'], ['rice_fields', 'old_mill'], ['old_mill', 'bandit_hideout'], ['pine', 'pine_ridge'], ['pine_ridge', 'moon_hollow'], ['moon_hollow', 'greyfang_den'],
+  ['bandit_road', 'beast_valley'], ['beast_valley', 'coiled_falls'], ['coiled_falls', 'beast_shrine']];
 
 // painted once
 let mapCanvas = null;
@@ -112,7 +124,7 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
   function stepLine(l) {
     const s = states[l.id];
     if (s.locked) return `<div class="wm-q locked"><b>🔒 ${esc(l.name)}</b><small>${lockMsg(l)}</small></div>`;
-    if (s.done) return `<div class="wm-q done"><b>✅ ${esc(l.name)}</b><small>Complete. ${esc(LOCATIONS[l.lair].name)} is open to you.</small></div>`;
+    if (s.done) return `<div class="wm-q done"><b>✅ ${esc(l.name)}</b><small>Complete. ${esc(LOCATIONS[l.lair].name)} is open to you.${l.id === 'summon' ? ' You may now sign summoning contracts at the 📚 Library.' : ''}</small></div>`;
     const c = s.cur, at = LOCATIONS[c.location];
     return `<div class="wm-q"><b>${esc(l.name)}</b><small>Step ${s.step}/${s.steps.length}: <b>${esc(c.title)}</b>${c.need > 1 ? ` (${s.count}/${c.need})` : ''} at ${esc(at.name)}</small>
       <button class="btn small ghost" data-go="${c.location}">Go there</button></div>`;
@@ -132,7 +144,7 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
     } else if (L.kind === 'lair') {
       const line = data.lines.find((l) => l.id === L.line), s = states[L.line];
       const drops = (G.BOSS_DROPS[line.id] || []).filter((id) => G.GEAR[id]).map((id) => ({ ...G.GEAR[id], id }));
-      const reward = { riches: '💰 Huge XP and ryo', scroll: '📜 Chance of a rare boss-only jutsu scroll', title: '🏆 Titles and trophies', gear: '💰 Big XP and ryo, plus a title for your first kill' }[line.reward];
+      const reward = line.id === 'summon' ? '💰 Huge XP and ryo. Finishing the trials also lets you sign summoning contracts at the Library.' : { riches: '💰 Huge XP and ryo', scroll: '📜 Chance of a rare boss-only jutsu scroll', title: '🏆 Titles and trophies', gear: '💰 Big XP and ryo, plus a title for your first kill' }[line.reward];
       body = `<div class="wm-boss"><b>Boss: ${esc(line.boss_name)}</b><small>Reward: ${reward}</small>${drops.length ? `<small class="wm-drops">Rare drops: ${drops.map((g) => `<span title="${esc(g.note || '')}">${gearIconHTML(g.id, 18, g.icon)} ${esc(g.name)}</span>`).join(' ')}</small>` : ''}</div>` +
         (s.locked ? `<p class="sub">🔒 ${lockMsg(line)}</p>`
           : !s.done ? `<p class="sub">🔒 Finish the quest line <b>${esc(line.name)}</b> to find the way in.</p>`
@@ -143,7 +155,7 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
         return `<div class="wm-step"><small>${esc(l.name)} · Step ${s.step}/${s.steps.length}</small><b>${c.kind === 'hunt' ? '🎯' : '⚔️'} ${esc(c.title)}</b><p>${esc(c.story)}</p>
           ${c.need > 1 ? `<div class="mini"><i style="width:${(100 * s.count) / c.need}%"></i></div><small>${s.count} / ${c.need} done</small>` : ''}
           <button class="btn primary" data-q="${l.id}">${c.kind === 'hunt' ? 'Hunt' : 'Fight'}</button></div>`; }).join('')
-        : terr[id] ? '' : `<p class="sub">Nothing to do here right now.${['Academy Student', 'Genin'].includes(char.rank) ? ' Quests out here are for Chunin and above.' : ' Check your quest log.'}</p>`;
+        : terr[id] ? '' : `<p class="sub">Nothing to do here right now.${char.rank === 'Academy Student' ? ' Quests out here are for Genin and above.' : ' Check your quest log.'}</p>`;
     }
     const t = terr[id];
     if (t) {

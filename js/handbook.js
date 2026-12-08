@@ -52,8 +52,12 @@ export const PAGES = [
     <p>Earn ryo from missions, quests and bosses. Spend it at:</p>
     <ul><li><b>Tool Shop</b>: weapons, armour and battle items.</li><li><b>Library</b>: counter scrolls.</li><li><b>Ramen Shop</b>: bowls that restore health.</li><li><b>Hospital</b>: instant heals after an injury.</li><li><b>Auction House</b>: buy from other players.</li></ul>
     <p>At the Auction House you set a fixed price. Listings last <b>48 hours</b>, you can have up to <b>10</b> at once, and a <b>10% sales tax</b> is taken when an item sells.</p>` },
+  { id: 'summons', icon: '🐾', title: 'Summoning & new techniques', body: `
+    <p>Chunin from level 18 can take <b>The Summoning Trials</b> on the World Map. Pass all four trials and the 📚 <b>Library</b> will let you sign <b>summoning contracts</b>: the 🐺 Ninja Hound, 🐗 War Boar, 🐍 Great Serpent and 🐈‍⬛ Shadow Cat.</p>
+    <p>A contract is a jutsu that takes a loadout slot. In battle it calls your beast next to you. It acts on its own right after each of your turns for <b>4 turns</b>, then vanishes. Enemies can attack it, and it grows stronger as you train the jutsu.</p>
+    <p>New techniques bring new tricks: <b>Dynamic Entry</b> leaps to an enemy, <b>Cyclone Push</b> and <b>Chain Sickle</b> shove and drag enemies around, <b>Earth Wall</b> raises rocks that block movement and ranged attacks, <b>Water Barrier</b> soaks up damage, <b>Hunter's Mark</b> makes a target take 20% more damage, and <b>Nightmare Seal</b> and <b>Static Field</b> can 🤐 <b>silence</b> enemies so they can't use chakra jutsu. <b>Phoenix Flowers</b> and <b>Hidden Lotus</b> strike several times in a row.</p>` },
   { id: 'world', icon: '🗺️', title: 'Quests, bosses & villages', body: `
-    <p>Leave through the <b>Village Gate</b> to open the <b>World Map</b>. Quest lines tell a story over several fights and end with a <b>boss</b>, which can drop rare gear. Jonin quest lines open at levels 30, 40 and 50.</p>
+    <p>Leave through the <b>Village Gate</b> to open the <b>World Map</b>. Quest lines tell a story over several fights and end with a <b>boss</b>, which can drop rare gear. <b>Genin</b> can take <b>The Missing Caravan</b> from level 6 and <b>Wolves of the Old Forest</b> from level 10. Chunin quest lines start at level 15, and Jonin lines open at levels 30, 40 and 50.</p>
     <p>Everything you do earns points for your <b>village</b>. In the <b>Kage Tower</b> you can see your village's standing, its <b>Kage</b>, its upgrades, and its wars over territory.</p>` },
 ];
 
