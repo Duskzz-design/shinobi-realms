@@ -891,3 +891,21 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .b-result .drops { background: #f3ead6; box-shadow: 0 0 0 3px #8a7a5a; padding: 5px 8px; margin: 6px 0; font-size: 15px; }
 @media (max-width: 480px) { .cr-lvl { grid-template-columns: 1fr auto; } .cr-lvl i { grid-column: 1 / -1; grid-row: 2; } .cr-bag { grid-template-columns: 1fr 1fr; } .cr-b { grid-template-columns: 28px auto 1fr; } .cr-b small { display: none; } }
 @media (max-width: 520px) { .board.craft .ttabs button { font-size: 14px; padding: 7px 4px; } .board.craft .sub { font-size: 14px; } .board.craft .sh-it .nm small { font-size: 12px; } }
+/* v0.20.0 bloodline tiers */
+.btier { display: inline-block; background: var(--bt, #c43c8a); color: #fff; font-weight: bold; padding: 1px 6px; margin: 0 0 4px; box-shadow: 0 0 0 2px #1a0f08; text-shadow: 1px 1px 0 #1a0f08; }
+.btier.sm { padding: 0 4px; margin: 0 2px; font-size: .85em; vertical-align: 1px; }
+.blood[class*="tier-"] { box-shadow: 0 0 0 3px var(--bt); }
+.blood.tier-S { background: linear-gradient(110deg, #fff4dc 30%, #ffe9a8 45%, #fff4dc 60%); background-size: 300% 100%; animation: bshine 2.4s steps(24) infinite; }
+@keyframes bshine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .blood.tier-S { animation: none; } }
+.hb-tiers { border-collapse: collapse; margin: 6px 0; font-size: 14px; } .hb-tiers td, .hb-tiers th { padding: 3px 6px; border-bottom: 2px solid #e2d3b0; text-align: left; vertical-align: top; }
+/* v0.20.0 daily reward week and achievements */
+.dw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
+.dwd { background: #f3ead6; box-shadow: 0 0 0 2px #8a7a5a; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.dwd b { font-size: 13px; } .dwd small { font-size: 10.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.dwd.past { opacity: .55; } .dwd.now { background: #fff4c0; box-shadow: 0 0 0 3px #e8b030; } .dwd.big b { color: #a0522d; }
+@media (max-width: 520px) { .dw { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.achl { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; max-height: 50vh; overflow: auto; }
+.ach { display: flex; align-items: center; gap: 8px; background: #fff4dc; box-shadow: 0 0 0 2px #c8945a; padding: 6px 8px; text-align: left; }
+.ach > span { font-size: 28px; } .ach div { flex: 1; display: flex; flex-direction: column; } .ach small { font-size: 13px; } .ach i { font-style: normal; color: #2a7a2a; font-weight: bold; white-space: nowrap; }
+.bry { font-style: normal; color: #2a7a2a; }

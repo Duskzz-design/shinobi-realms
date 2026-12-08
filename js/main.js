@@ -121,7 +121,7 @@ function creatorScreen(existing) {
         </label>
         <div class="field"><span class="lbl">Village</span><div class="villages" id="villages"></div>
           <small class="hint vhint">🏯 Your village is your team for life: you share its chat, earn points for it, join its wars and can rise to become its Kage. All villages are equally strong, so pick the one you like.</small>
-          <small class="hint vhint">🎲 You'll be born with a random <b>element</b> (Fire, Wind, Lightning, Earth or Water). A lucky few awaken a rare <b>bloodline</b> at the Genin exam.</small></div>
+          <small class="hint vhint">🎲 You'll be born with a random <b>element</b> (Fire, Wind, Lightning, Earth or Water). About 1 ninja in 5 awakens a <b>bloodline</b> at the Genin exam, from common C-tier to legendary S-tier.</small></div>
         <div class="field"><span class="lbl">Hair style</span><div class="stepper" id="hs"></div></div>
         <div class="field"><span class="lbl">Hair colour</span><div class="swatches" id="hair"></div></div>
         <div class="field"><span class="lbl">Skin tone</span><div class="swatches" id="skin"></div></div>

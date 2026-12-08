@@ -95,7 +95,7 @@ export function battleView(root, char, cfg) {
   function preview(m, t) {
     const p = me(); if (!m || !t || !m.power) return '';
     const nh = m.hits || 1, d = Math.max(1, Math.round(G.damage(eng, p, t, { ...m, id: m.id || m.key, power: m.power * nh }, false).dmg / nh)), lo = Math.max(1, Math.round(d * 0.88)), hi = Math.round(d * 1.12);
-    const acc = Math.max(0, Math.min(1, (m.acc ?? 0.95) + (p.bloodline === 'frost' ? 0.04 : 0) + (G.hasStatus(p, 'focus_up') ? 0.1 : 0) - (G.hasStatus(p, 'confuse') ? 0.4 : 0) - G.dodgeOf(t) - (G.terrainAt(eng, t.c, t.r) === 'grass' ? 0.1 : 0)));
+    const acc = Math.max(0, Math.min(1, (m.acc ?? 0.95) + G.bloodBonus(p, 'acc') + (G.hasStatus(p, 'focus_up') ? 0.1 : 0) - (G.hasStatus(p, 'confuse') ? 0.4 : 0) - G.dodgeOf(t) - (G.terrainAt(eng, t.c, t.r) === 'grass' ? 0.1 : 0)));
     const crit = Math.min(1, (m.crit || 0) + (p.stats.agility || 0) * 0.002 + (G.hasStatus(p, 'focus_up') ? 0.15 : 0));
     const em = m.element ? G.elementMult(m.element, t.elements[0]) : 1;
     const inR = G.canHitFrom(eng, m, [p.c, p.r], [t.c, t.r]);
@@ -108,13 +108,13 @@ export function battleView(root, char, cfg) {
   const sideOf = (id) => (eng.units[id] && eng.units[id].team === team() ? 'me' : 'foe');
   function cards() {
     const p = me(), e = foe(), max = G.apMax(p) + 2, myTurn = eng.side === MY;
-    el.querySelector('.hx-card.p').innerHTML = `<div class="nm"><b>${esc(p.name)}</b><small>Lv ${p.level}</small>${p.elements.map(elChip).join('')}${p.bloodline ? `<span class="elc" style="--c:#c43c8a">${G.BLOODLINES[p.bloodline].icon}</span>` : ''}</div>
+    el.querySelector('.hx-card.p').innerHTML = `<div class="nm"><b>${esc(p.name)}</b><small>Lv ${p.level}</small>${p.elements.map(elChip).join('')}${p.bloodline ? `<span class="elc" style="--c:${G.BLOOD_TIERS[G.BLOODLINES[p.bloodline].tier].color}" title="${G.BLOODLINES[p.bloodline].label} (${G.BLOODLINES[p.bloodline].tier}-tier)">${G.BLOODLINES[p.bloodline].icon}</span>` : ''}</div>
       <div class="gbar hp ${p.hp / p.hpmax < 0.3 ? 'low' : ''}"><i style="width:${100 * p.hp / p.hpmax}%"></i><span>❤️ ${p.hp}/${p.hpmax}</span></div>
       <div class="gbar sta"><i style="width:${100 * p.st / p.stmax}%"></i><span>💪 ${p.st}/${p.stmax}</span></div>
       <div class="gbar ch"><i style="width:${100 * p.ch / p.chmax}%"></i><span>💧 ${p.ch}/${p.chmax}</span></div>
       <div class="aprow">${myTurn ? Array.from({ length: Math.max(max, p.ap) }, (_, i) => `<i class="${i < p.ap ? 'on' : ''}"></i>`).join('') + `<b>${p.ap} AP</b>` : `<b class="wait">${p.hp <= 0 ? 'Down' : cfg.duel || cfg.raid ? esc(eng.units[eng.side].name) + "'s turn…" : 'Enemy turn…'}</b>`}</div>
       <div class="sts">${stChips(p)}</div>`;
-    el.querySelector('.hx-card.e').innerHTML = `<div class="nm"><b>${esc(e.name)}</b><small>Lv ${e.level}</small>${e.elements.map(elChip).join('')}${e.bloodline ? `<span class="elc" style="--c:#c43c8a">${G.BLOODLINES[e.bloodline].icon}</span>` : ''}</div>
+    el.querySelector('.hx-card.e').innerHTML = `<div class="nm"><b>${esc(e.name)}</b><small>Lv ${e.level}</small>${e.elements.map(elChip).join('')}${e.bloodline ? `<span class="elc" style="--c:${G.BLOOD_TIERS[G.BLOODLINES[e.bloodline].tier].color}" title="${G.BLOODLINES[e.bloodline].label} (${G.BLOODLINES[e.bloodline].tier}-tier)">${G.BLOODLINES[e.bloodline].icon}</span>` : ''}</div>
       <div class="gbar hp ${e.hp / e.hpmax < 0.3 ? 'low' : ''}"><i style="width:${100 * e.hp / e.hpmax}%"></i><span>${e.hp}/${e.hpmax}</span></div>
       ${cfg.duel ? `<div class="gbar ch"><i style="width:${100 * e.ch / e.chmax}%"></i><span>💧 ${e.ch}/${e.chmax}</span></div>` : ''}
       ${e.boss && e.enraged ? '<small class="enr">😡 Enraged: hits harder</small>' : ''}
@@ -514,8 +514,10 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     const won = res.status === 'won', r = res.result || {}, exam = S0.exam;
     let body;
     const ups = Object.entries(r.jutsu_up || {}).map(([id, lv]) => `<p class="lvl">📜 ${esc(G.MOVES[id]?.name || id)} reached level ${lv}!</p>`).join('');
-    const blood = r.bloodline_test ? (r.bloodline ? `<div class="blood"><div class="bico">${G.BLOODLINES[r.bloodline].icon}</div><h4>Bloodline awakened: ${esc(G.BLOODLINES[r.bloodline].label)}!</h4><p>${esc(G.BLOODLINES[r.bloodline].desc)} Only 1 in 100 ninja are born with this. You gain its passive (${esc(G.BLOODLINES[r.bloodline].passive)}) and one secret technique per rank, from now to Jonin.</p></div>`
-      : `<div class="blood none"><h4>🧬 Bloodline test</h4><p>The Academy tested your blood: no bloodline awakened. Only 1 in 100 carry one. Most legends were made by training and clever tactics.</p></div>`) : '';
+    const BL = r.bloodline && G.BLOODLINES[r.bloodline], BT = BL && G.BLOOD_TIERS[BL.tier];
+    const nJ = BL ? Object.values(G.MOVES).filter((m) => m.bloodline === r.bloodline).length : 0;
+    const blood = r.bloodline_test ? (BL ? `<div class="blood tier-${BL.tier}" style="--bt:${BT.color}"><div class="bico">${BL.icon}</div><span class="btier">${BT.label}</span><h4>Bloodline awakened: ${esc(BL.label)}!</h4><p>${esc(BL.desc)} ${esc(BT.desc)} You gain its passive (${esc(BL.passive)}) and ${nJ} secret techniques that unlock as you rank up.</p></div>`
+      : `<div class="blood none"><h4>🧬 Bloodline test</h4><p>The ${r.promoted === 'Chunin' ? 'Chunin examiners tested your blood again' : 'Academy tested your blood'}: no bloodline awakened. About 1 ninja in 5 carries one.${r.promoted === 'Genin' ? ' You get one more chance at the Chunin exam.' : ''} Most legends were made by training and clever tactics.</p></div>`) : '';
     if (r.lesson) body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Lesson complete!' : 'Sparring lost'}</h3>
       ${won ? (r.first ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p><p>First time clear! Replay any lesson as often as you like for practice.</p>${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}` : '<p>Well sparred! Rewards are only given the first time, but every spar trains your jutsu.</p>')
         : '<p>No penalty in the Academy. Read the lesson tip, change your plan and try again.</p>'}${ups}

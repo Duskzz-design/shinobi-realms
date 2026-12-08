@@ -2,7 +2,8 @@
 // Anyone can open anyone's profile; only the owner can change their picture.
 import * as net from './net.js';
 import { VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
-import { ELEMENT_INFO, BLOODLINES } from './engine.js';
+import { ELEMENT_INFO, BLOODLINES, BLOOD_TIERS } from './engine.js';
+import { ACHIEVEMENTS } from './rewards.js';
 import { numbersInHeadingFont } from './numfont.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,6 +24,7 @@ export const BADGES = [
   { id: 'all_lines', icon: '🗺', name: 'Master of the Five Winds', how: 'Complete every quest line.' },
   { id: 'max_level', icon: '⭐', name: 'Peak of the Path', how: 'Reach level 60.' },
   ...LINES.map(([id, icon, line, boss]) => ({ id: 'legend_' + id, icon, name: `Legend: ${line}`, how: `Complete ${line} and defeat ${boss}.` })),
+  ...ACHIEVEMENTS,
 ];
 
 const day = (iso) => { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; } };
@@ -86,7 +88,7 @@ export async function openProfile(root, { userId = null, name = null, onChange =
       </div>
       <div class="pf-info">
         <div><small>Element</small><b>${els.map((e) => `${e.icon} ${e.label}`).join(' + ') || '?'}</b></div>
-        <div><small>Bloodline</small><b>${bl ? `${bl.icon} ${esc(bl.label)}` : 'None yet'}</b></div>
+        <div><small>Bloodline</small><b>${bl ? `${bl.icon} ${esc(bl.label)} <span class="btier sm" style="--bt:${BLOOD_TIERS[bl.tier].color}">${bl.tier}</span>` : 'None yet'}</b></div>
         <div><small>Ninja since</small><b>${day(p.since)}</b></div>
         <div><small>Missions won</small><b>${p.mission_wins ?? 0}</b></div>
         <div><small>Arena points</small><b>${p.arena_points ?? 0}</b></div>
@@ -96,7 +98,7 @@ export async function openProfile(root, { userId = null, name = null, onChange =
       <h4 class="pf-bh">Badges <small>${have.size} / ${BADGES.length}</small></h4>
       <div class="pf-badges">${BADGES.map((b) => {
         const at = have.get(b.id);
-        return `<div class="bdg ${at ? 'got' : 'locked'}" title="${esc(b.how)}"><span class="bi">${b.icon}${at ? '' : '<i class="lk">🔒</i>'}</span><b>${esc(b.name)}</b><small>${at ? `Earned ${day(at)}` : esc(b.how)}</small></div>`;
+        return `<div class="bdg ${at ? 'got' : 'locked'}" title="${esc(b.how)}"><span class="bi">${b.icon}${at ? '' : '<i class="lk">🔒</i>'}</span><b>${esc(b.name)}</b><small>${at ? `Earned ${day(at)}` : esc(b.how)}${b.ryo && !at ? ` <i class="bry">+${b.ryo.toLocaleString('en-GB')} ryo</i>` : ''}</small></div>`;
       }).join('')}</div>
       ${p.me ? '' : `<div class="pf-rp"><button class="pf-report" data-rp>🚩 Report player</button>
         <form class="rp-form" hidden>

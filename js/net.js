@@ -159,7 +159,7 @@ export async function getProfile({ userId = null, name = null } = {}) {
       look: base.appearance || {}, gear: base.gear || {}, stats: { strength: base.strength || 5, agility: base.agility || 5, intelligence: base.intelligence || 5, willpower: base.willpower || 5 },
       kage: false, anbu: null, quests_done: Object.values(base.quests || {}).filter((q) => q.done).length, quests_total: 9,
       avatar_at: mine ? sessionStorage.getItem('mockAvatarAt') : null, avatar_hidden: false, can_upload: mine ? true : null,
-      badges: mine ? [{ id: 'legend_iron', at: new Date().toISOString() }] : [{ id: 'kage', at: new Date().toISOString() }], me: mine };
+      badges: mine ? [{ id: 'legend_iron', at: new Date().toISOString() }, ...(base.badges || []).map((id) => ({ id, at: new Date().toISOString() }))] : [{ id: 'kage', at: new Date().toISOString() }], me: mine };
   }
   const { data, error } = await sb.rpc('get_profile', { p_user: userId, p_name: name });
   if (error) throw new Error(error.message);
@@ -192,6 +192,15 @@ export async function reportPlayer(userId, reason, note) {
   return data;
 }
 // once a minute while playing: minutes played and active hours, for the weekly fair-play report
+// v0.20.0: daily login reward (once per London day) and achievements
+export async function dailyClaim() {
+  if (OFFLINE) return (await import('./offline.js')).mockDaily();
+  const { data, error } = await sb.rpc('daily_claim'); if (error) throw new Error(error.message); return data;
+}
+export async function checkAchievements() {
+  if (OFFLINE) return (await import('./offline.js')).mockAchievements();
+  const { data, error } = await sb.rpc('check_achievements'); if (error) throw new Error(error.message); return data;
+}
 export async function heartbeat() {
   if (OFFLINE) return;
   try { await sb.rpc('heartbeat'); } catch {}

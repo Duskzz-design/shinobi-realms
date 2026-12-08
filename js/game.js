@@ -19,6 +19,7 @@ import { openHospital, injuredLeft, mmss } from './hospital.js';
 import { openRamen, hpBarHTML } from './ramen.js';
 import { openGear } from './gear.js';
 import { openGather, openForge, craftWatcher } from './craftui.js';
+import { ACH, rewardText } from './rewards.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
 import { setupDuels } from './duelui.js';
@@ -330,8 +331,32 @@ export async function enterWorld(app, char, hooks) {
     if (seen === VERSION || (!seen && char.level < 5)) return; // brand-new ninjas don't need a list of changes
     const news = CHANGES.filter((c) => c.notice && (!seen || isNewer(c.v, seen)) && !isNewer(c.v, VERSION));
     if (!news.length) return;
-    setTimeout(() => showModal(`<div class="dp-ico">📜</div><h3>What's new</h3>${news.map((c) => `<div class="wn"><h4>v${c.v} · ${c.title}</h4><ul>${c.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('')}`), 1200);
+    setTimeout(() => queueModal(`<div class="dp-ico">📜</div><h3>What's new</h3>${news.map((c) => `<div class="wn"><h4>v${c.v} · ${c.title}</h4><ul>${c.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('')}`), 1200);
   })();
+  // v0.20.0: daily login reward, then any newly earned achievements (each waits for the previous popup to close)
+  setTimeout(async () => {
+    try {
+      const d = await net.dailyClaim();
+      if (d && d.claimed) {
+        char.ryo = (char.ryo || 0) + (d.reward.ryo || 0); refreshPlate();
+        queueModal(`<div class="dp-ico">🎁</div><h3>Daily reward: day ${d.day} of 7</h3>
+          ${d.restarted ? '<p class="sub">You missed a day, so your week started again.</p>' : ''}
+          <div class="dw">${d.week.map((w) => `<div class="dwd ${w.day < d.day ? 'past' : w.day === d.day ? 'now' : ''} ${w.day === 7 ? 'big' : ''}"><b>Day ${w.day}</b>${rewardText(w).map((t) => `<small>${t}</small>`).join('')}</div>`).join('')}</div>
+          <p>Today you got <b>${rewardText(d.reward).join(', ')}</b>.</p>
+          <p class="sub">${d.day < 7 ? `Come back tomorrow for day ${d.day + 1}. Missing a day starts the week again.` : 'You finished the week! The cycle starts again tomorrow.'}</p>`);
+      }
+    } catch {}
+    try {
+      const a = await net.checkAchievements();
+      if (a && a.new && a.new.length) {
+        if (typeof a.ryo === 'number') { char.ryo = a.ryo; refreshPlate(); }
+        const total = a.new.reduce((t, x) => t + (x.ryo || 0), 0);
+        queueModal(`<div class="dp-ico">🏅</div><h3>Achievement${a.new.length > 1 ? 's' : ''} unlocked!</h3>
+          <div class="achl">${a.new.map((x) => { const A = ACH[x.id] || { icon: '🏅', name: x.id, how: '' }; return `<div class="ach"><span>${A.icon}</span><div><b>${esc(A.name)}</b><small>${esc(A.how)}</small></div>${x.ryo ? `<i>+${x.ryo.toLocaleString('en-GB')} ryo</i>` : ''}</div>`; }).join('')}</div>
+          ${total ? `<p>You earned <b>${total.toLocaleString('en-GB')} ryo</b>. See all badges on your profile.</p>` : ''}`);
+      }
+    } catch {}
+  }, 1600);
   const guide = setupGuide(root, char, { openHandbook: () => handbook(), goToSpot: (id) => { const sp = world.spots.find((s) => s.id === id); if (!sp) return; if (Math.hypot(sp.x - me.x, sp.y - me.y) < 22) interact(sp); else goTo(sp.x, sp.y, sp); } });
   function train(tab = 'stats') { openTraining(root, () => char, (c) => { Object.assign(char, c); guide.mark('trained'); refreshPlate(); }, tab); }
   function refreshPlate() {
@@ -423,7 +448,11 @@ export async function enterWorld(app, char, hooks) {
     modal.hidden = false; modal.querySelectorAll('[data-close]').forEach((b) => (b.onclick = closeModal));
     onReady && onReady(modal.querySelector('.modal'));
   }
-  function closeModal() { modal.hidden = true; }
+  function closeModal() { modal.hidden = true; setTimeout(pumpModal, 250); }
+  // popups that arrive together (What's new, daily reward, achievements) are shown one after another
+  const modalQ = [];
+  function queueModal(html) { modalQ.push(html); pumpModal(); }
+  function pumpModal() { if (modal.hidden && modalQ.length) showModal(modalQ.shift()); }
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   let champions = {};
   const loadChampions = () => net.arenaChampions().then((c) => (champions = c || {})).catch(() => {});
