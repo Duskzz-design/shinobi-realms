@@ -23,7 +23,7 @@ const CTR_ICON = { substitution: '🪵', release: '✨', dispel: '🚫' };
 export const STYLE_INFO = {
   ninjutsu: { label: 'Ninjutsu', color: '#e8742c', icon: '🔥' }, genjutsu: { label: 'Genjutsu', color: '#9a5ad0', icon: '🌀' },
   taijutsu: { label: 'Taijutsu', color: '#d84a3a', icon: '👊' }, bukijutsu: { label: 'Bukijutsu', color: '#7a8a9a', icon: '🗡️' },
-  bloodline: { label: 'Bloodline', color: '#c43c8a', icon: '🧬' }, none: { label: 'Basic', color: '#8a7a5a', icon: '🧘' },
+  bloodline: { label: 'Bloodline', color: '#c43c8a', icon: '🧬' }, summon: { label: 'Summon', color: '#c8945a', icon: '🐾' }, none: { label: 'Basic', color: '#8a7a5a', icon: '🧘' },
 };
 function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
 
@@ -94,12 +94,12 @@ export function battleView(root, char, cfg) {
   // expected result of using technique/item m on target t
   function preview(m, t) {
     const p = me(); if (!m || !t || !m.power) return '';
-    const d = G.damage(eng, p, t, { ...m, id: m.id || m.key }, false).dmg, lo = Math.max(1, Math.round(d * 0.88)), hi = Math.round(d * 1.12);
+    const nh = m.hits || 1, d = Math.max(1, Math.round(G.damage(eng, p, t, { ...m, id: m.id || m.key, power: m.power * nh }, false).dmg / nh)), lo = Math.max(1, Math.round(d * 0.88)), hi = Math.round(d * 1.12);
     const acc = Math.max(0, Math.min(1, (m.acc ?? 0.95) + (p.bloodline === 'frost' ? 0.04 : 0) + (G.hasStatus(p, 'focus_up') ? 0.1 : 0) - (G.hasStatus(p, 'confuse') ? 0.4 : 0) - G.dodgeOf(t)));
     const crit = Math.min(1, (m.crit || 0) + (p.stats.agility || 0) * 0.002 + (G.hasStatus(p, 'focus_up') ? 0.15 : 0));
     const em = m.element ? G.elementMult(m.element, t.elements[0]) : 1;
     const inR = G.canHitFrom(eng, m, [p.c, p.r], [t.c, t.r]);
-    return `<div class="pv ${inR ? '' : 'far'}"><span>vs <b>${esc(t.name)}</b></span><span class="pvd">${lo}–${hi} dmg</span><span>${Math.round(acc * 100)}% hit</span><span>${Math.round(crit * 100)}% crit</span>${em !== 1 ? `<span class="${em > 1 ? 'good' : 'bad'}">${em > 1 ? 'Strong' : 'Weak'} ${pct(em)}</span>` : ''}${lo >= t.hp ? '<span class="ko">Can finish them!</span>' : ''}${inR ? '' : '<span class="bad">not in reach yet</span>'}</div>`;
+    return `<div class="pv ${inR || m.dash ? '' : 'far'}"><span>vs <b>${esc(t.name)}</b></span><span class="pvd">${lo}–${hi} dmg${nh > 1 ? ` ×${nh}` : ''}</span><span>${Math.round(acc * 100)}% hit</span><span>${Math.round(crit * 100)}% crit</span>${em !== 1 ? `<span class="${em > 1 ? 'good' : 'bad'}">${em > 1 ? 'Strong' : 'Weak'} ${pct(em)}</span>` : ''}${lo >= t.hp ? '<span class="ko">Can finish them!</span>' : ''}${inR ? '' : '<span class="bad">not in reach yet</span>'}</div>`;
   }
   const logEl = el.querySelector('.hx-log'), lastEl = el.querySelector('.hx-last');
   function log(html, cls = '') { const li = document.createElement('li'); li.className = cls; li.innerHTML = html; logEl.prepend(li); while (logEl.children.length > 40) logEl.lastChild.remove(); lastEl.innerHTML = '· ' + html; }
@@ -182,7 +182,7 @@ export function battleView(root, char, cfg) {
     let how = '';
     if (m.target === 'self' || m.range[1] === 0) how = `<b>Tap it again</b> (or tap yourself) to use.`;
     else {
-      const ok = m.target === 'enemy' ? G.canHitFrom(eng, m, [p.c, p.r], [e.c, e.r]) : true;
+      const ok = m.target === 'enemy' ? (m.dash ? G.inRange(m, [p.c, p.r], [e.c, e.r]) : G.canHitFrom(eng, m, [p.c, p.r], [e.c, e.r])) : true;
       how = m.target === 'enemy' ? (ok ? `<b>Tap the enemy</b> to strike.` : G.inRange(m, [p.c, p.r], [e.c, e.r]) ? `<span class="bad">A rock blocks your line.</span> Move to get a clear shot.` : `<span class="bad">Out of range.</span> Move into the orange area first.`) : `<b>Tap a hex</b> in the orange area to aim.`;
     }
     say(`<b>${esc(m.name)}</b> ${m.power ? `· Power ${m.power}` : ''} ${mtxt}<br><small>${esc(m.desc)}${effs ? ' · ' + effs : ''}</small>${m.target !== 'self' ? preview({ ...m, id }, e) : ''}${how}`);
@@ -287,6 +287,7 @@ export function battleView(root, char, cfg) {
           if (ev.aoe) { fx.flash = { at: to, r: ev.aoe, col, life: 22 }; await pause(200); }
         }
         if (ev.focus) { float(ev.who, `+${ev.focus} 💪💧`, '#7cc4ec'); lg.push(`+${ev.focus} stamina and chakra`); }
+        if (ev.shield) lg.push(`a barrier that soaks ${ev.shield} damage`);
         if (ev.heal) { u.hp = Math.min(u.hpmax, u.hp + ev.heal); float(ev.who, `+${ev.heal}`, '#7ce08a', 0, true); lg.push(`healed ${ev.heal}`); }
         if (ev.self) lg.push(ev.self.map((k) => `${G.STATUS[k].icon} ${G.STATUS[k].label}`).join(', '));
         if (ev.cured) { float(ev.who, ev.cured.length ? '✨ Cleansed' : '✨ Nothing to clear', '#9fe0a0', 14); u.effects = (u.effects || []).filter((x) => !ev.cured.includes(x.k)); }
@@ -296,6 +297,10 @@ export function battleView(root, char, cfg) {
           if (hit.dispelled) { float(hit.who, hit.dispelled.length ? '🚫 Dispelled!' : '🚫 Nothing to dispel', '#e0a0ff'); const v = unit(hit.who); v.effects = (v.effects || []).filter((x) => !hit.dispelled.includes(x.k)); continue; }
           if (!hit.hit) { float(hit.who, hit.dodge ? 'DODGE' : 'MISS', hit.dodge ? '#9fe0a0' : '#c9ccd4'); lg.push(hit.dodge ? `${whoN(hit.who)} dodged` : `missed ${hit.who === MY ? 'you' : whoN(hit.who)}`); continue; }
           const v = unit(hit.who); v.hp = Math.max(0, v.hp - hit.dmg); fx.hurt = { who: hit.who, start: t };
+          if (hit.absorbed) { float(hit.who, `🫧 -${hit.absorbed}`, '#7cc4ff', 28); if (hit.shieldBroken) { v.effects = (v.effects || []).filter((x) => x.k !== 'shield'); setTimeout(() => float(hit.who, '🫧 Barrier broken', '#7cc4ff', 40), 250); } }
+          if (hit.moved) { v.c = hit.moved[0]; v.r = hit.moved[1]; fx.anim[hit.who] = t; }
+          if (hit.slam) setTimeout(() => float(hit.who, `💥 Slam! -${hit.slam}`, '#ffb04a', 40), 300);
+          if (hit.resisted) setTimeout(() => float(hit.who, 'Too heavy to move', '#c9ccd4', 40), 300);
           float(hit.who, hit.crit ? `CRIT -${hit.dmg}` : `-${hit.dmg}`, hit.crit ? '#ffe07a' : hit.who === MY ? '#ff8f7a' : '#fff4dc', 0, true);
           if (hit.mult > 1) float(hit.who, 'Super effective!', '#ffb04a', 14); else if (hit.mult < 1) float(hit.who, 'Resisted', '#9ab0c0', 14);
           lg.push(`${hit.who === MY ? 'hit you' : 'hit ' + whoN(hit.who)} for <b class="dmg">${hit.dmg}</b>${hit.crit ? ' <b class="crit">CRIT</b>' : ''}${hit.mult > 1 ? ' · super effective' : hit.mult < 1 ? ' · resisted' : ''}${(hit.effects || []).length ? ' · ' + hit.effects.map((k) => `${G.STATUS[k].icon} ${G.STATUS[k].label}`).join(', ') : ''}${hit.drain ? ` · drained ${hit.drain}` : ''}`);
@@ -303,8 +308,17 @@ export function battleView(root, char, cfg) {
           if (hit.enrage) { float(hit.who, '😡 ENRAGED!', '#ff5a3a', 40); say(`<b>${esc(unit(hit.who).name)}</b> is enraged and hits harder!`); }
           (hit.effects || []).forEach((k, i) => setTimeout(() => float(hit.who, G.STATUS[k].icon + ' ' + G.STATUS[k].label, '#e0a0ff', 26 + i * 10), 200 + i * 160));
         }
+        if (ev.recoil) { u.hp = Math.max(1, u.hp - ev.recoil); setTimeout(() => float(ev.who, `-${ev.recoil} strain`, '#ff8f7a', 20), 300); lg.push(`the strain cost ${ev.recoil} health`); }
         log(`${whoN(ev.who)} used <b>${esc(ev.name)}</b>${lg.length ? ': ' + lg.join('; ') : '.'}`, sideOf(ev.who));
         cards(); await pause(ev.hits?.length ? 620 : 300);
+      } else if (ev.t === 'summon') { // v0.19.0: a summoned beast appears in a puff of smoke
+        eng.units[ev.unit.id] = ev.unit; fx.flash = { at: [ev.unit.c, ev.unit.r], r: 0, col: '#f2e8d0', life: 22 }; fx.anim[ev.unit.id] = t;
+        float(ev.unit.id, '💨 Summoned!', '#ffe07a'); say(`${ev.who === MY ? 'You summon' : esc(name) + ' summons'} <b>${esc(ev.unit.name)}</b>!`);
+        log(`${whoN(ev.who)} summoned <b>${esc(ev.unit.name)}</b>. It fights for ${G.SUMMON_TURNS} turns.`, sideOf(ev.who)); cards(); await pause(650);
+      } else if (ev.t === 'unsummon') { const u = unit(ev.who); if (u) { float(ev.who, '💨 Poof!', '#f2e8d0'); fx.flash = { at: [u.c, u.r], r: 0, col: '#f2e8d0', life: 18 }; log(`<b>${esc(u.name)}</b> vanished in a puff of smoke.`, sideOf(ev.who)); u.hp = 0; } cards(); await pause(450);
+      } else if (ev.t === 'sturn') { const u = unit(ev.who); if (u) { say(`<b>${esc(u.name)}</b> acts!`); await pause(250); }
+      } else if (ev.t === 'wall') { eng.rocks = [...eng.rocks, ...ev.keys]; for (const k of ev.keys) { const [c, r] = k.split(',').map(Number); fx.flash = { at: [c, r], r: 0, col: '#a8946a', life: 18 }; } say(`${ev.who === MY ? 'You raise' : esc(name) + ' raises'} an <b>Earth Wall</b>!`); log(`${whoN(ev.who)} raised an Earth Wall.`, sideOf(ev.who)); await pause(450);
+      } else if (ev.t === 'wallgone') { eng.rocks = eng.rocks.filter((k) => !ev.keys.includes(k)); log('The Earth Wall crumbled.'); await pause(250);
       } else if (ev.t === 'item') {
         const u = unit(ev.who), it = G.ITEMS[ev.item] || { icon: '🎒' };
         say(`${ev.who === MY ? 'You use' : esc(name) + ' uses'} <b>${gearIconHTML(ev.item, 18, it.icon)} ${esc(ev.name)}</b>!`);
@@ -496,7 +510,7 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
         ${r.daily_limit ? (r.reduced ? `<p class="daily over">📋 Daily full rewards used (${r.daily_limit}). This mission paid 20%. Full rewards return tomorrow.</p>` : r.daily >= r.daily_limit - 5 ? `<p class="daily">📋 Full-reward missions today: ${r.daily} / ${r.daily_limit}</p>` : '') : ''}
         ${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.<br>Your HP, stamina and chakra grew, and your energy is full!</p>` : ''}
         ${r.capped ? `<p class="cap">You've reached the highest level for your rank. Take the rank exam at the Academy to keep growing.</p>` : ''}
-        ${r.quest ? (r.quest.done ? `<p class="lvl">🗺️ Quest line complete! The boss lair is now open to you.</p>` : `<p class="lvl">🗺️ Quest progress saved${r.quest.count ? ` (${r.quest.count} done)` : ': next step unlocked'}.</p>`) : ''}`
+        ${r.quest ? (r.quest.done ? `<p class="lvl">🗺️ Quest line complete! The boss lair is now open to you.${r.quest.line === 'summon' ? '<br>🐾 The beasts accept you: sign a summoning contract at the 📚 Library.' : ''}</p>` : `<p class="lvl">🗺️ Quest progress saved${r.quest.count ? ` (${r.quest.count} done)` : ': next step unlocked'}.</p>`) : ''}`
         : `<p>You were carried back to the village to recover.${r.ryo_lost ? ` You dropped ${r.ryo_lost} ryo.` : ''}</p><p class="daily over">🤕 You are injured for 15 minutes. Rest, or visit the 🏥 Hospital to heal now for a fee.</p><p class="sub">Tip: keep out of melee foes' reach, hide behind rocks from ranged foes, and Focus when low on chakra.</p>`}${ups}
       <div class="row"><button class="btn ${won && r.leveled ? 'primary' : 'ghost'}" data-t>Train</button><button class="btn ${won && r.leveled ? 'ghost' : 'primary'}" data-back>Back to village</button></div>`;
     const box = h(`<div class="b-result"><div class="scroll">${body}</div></div>`);

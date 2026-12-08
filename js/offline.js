@@ -268,6 +268,10 @@ export const QUEST_LINES = [
   { id: 'mist', name: 'The Mist Reapers', description: '', min_rank: 3, min_level: 30, lair: 'mist_isle', boss_name: 'Kirishima the Mist Reaper', reward: 'gear', sort: 4 },
   { id: 'sands', name: 'Sands of the Scorpion King', description: '', min_rank: 3, min_level: 40, lair: 'scorpion_tomb', boss_name: 'Sekiryu the Scorpion King', reward: 'gear', sort: 5 },
   { id: 'eclipse', name: 'The Eclipse Covenant', description: '', min_rank: 3, min_level: 50, lair: 'moon_temple', boss_name: 'Mother Yoru, the Eclipse Sage', reward: 'gear', sort: 6 },
+  // v0.19.0 (8 Dec 2026): Genin get quest lines of their own, and Chunin earn the right to summon
+  { id: 'caravan', name: 'The Missing Caravan', description: 'A rice caravan never reached the village. Follow the wagon tracks.', min_rank: 1, min_level: 6, lair: 'bandit_hideout', boss_name: 'Bandit Queen Akane', reward: 'riches', sort: -2 },
+  { id: 'wolves', name: 'Wolves of the Old Forest', description: 'Wolves are coming down from the hills at night, led by something bigger.', min_rank: 1, min_level: 10, lair: 'greyfang_den', boss_name: 'Greyfang the Alpha', reward: 'riches', sort: -1 },
+  { id: 'summon', name: 'The Summoning Trials', description: 'The beasts of the old shrine test any ninja who wants to call on them in battle.', min_rank: 2, min_level: 18, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 0 },
 ];
 const QS = (line, step, kind, title, story, location, mission_id, need) => ({ line, step, kind, title, story, location, mission_id, need });
 export const QUEST_STEPS = [
@@ -297,13 +301,40 @@ export const QUEST_STEPS = [
   QS('eclipse', 4, 'hunt', "Eclipse Hounds", "Black hounds howl at the Eclipse Gate. Defeat 3 of them.", 'eclipse_gate', 'qf4', 3),
   QS('eclipse', 5, 'fight', "Twin Blades of Dusk", "The Covenant's blademaster stands watch at the gate. Her swords are as fast as lightning.", 'eclipse_gate', 'qf5', 1),
   QS('eclipse', 6, 'fight', "High Priest of the Covenant", "The high priest is starting the ritual. Stop him before the moon goes dark.", 'eclipse_gate', 'qf6', 1),
+  QS('caravan', 1, 'fight', 'Broken Wagons', 'Overturned rice wagons lie at the edge of the fields. A robber is still picking through the sacks.', 'rice_fields', 'qg1', 1),
+  QS('caravan', 2, 'hunt', 'Eyes in the Paddies', 'Lookouts hide in the tall rice, whistling warnings to their gang. Silence 3 of them.', 'rice_fields', 'qg2', 3),
+  QS('caravan', 3, 'fight', 'The Mill Fence', 'A crooked trader is selling the stolen rice from the old mill. Make him talk.', 'old_mill', 'qg3', 1),
+  QS('caravan', 4, 'fight', 'Hideout Gatekeeper', 'The trader gave up the hideout. A giant with a cleaver guards the only door.', 'old_mill', 'qg4', 1),
+  QS('wolves', 1, 'hunt', 'Wolf Tracks', 'Grey wolves prowl the ridge above the village. Drive off 3 of them.', 'pine_ridge', 'qh1', 3),
+  QS('wolves', 2, 'fight', "The Woodcutter's Cry", 'A woodcutter is trapped up a tree by a huge dire wolf. Get him down safely.', 'pine_ridge', 'qh2', 1),
+  QS('wolves', 3, 'hunt', 'The Shadow Pack', 'Black-furred wolves gather in the moonlit hollow. Scatter 3 of them.', 'moon_hollow', 'qh3', 3),
+  QS('wolves', 4, 'fight', 'Packmother', 'The silver packmother guards the path to the alpha\'s den. She will not let you pass.', 'moon_hollow', 'qh4', 1),
+  QS('summon', 1, 'fight', 'Trial of the Hound', 'The shrine keeper sets a tracker hound on your trail. Prove you can keep up with it.', 'beast_valley', 'qi1', 1),
+  QS('summon', 2, 'fight', 'Trial of the Boar', 'An armoured boar charges anyone who enters the valley. Stand your ground.', 'beast_valley', 'qi2', 1),
+  QS('summon', 3, 'fight', 'Trial of the Serpent', 'A great serpent coils beneath the falls. Do not let it pin you down.', 'coiled_falls', 'qi3', 1),
+  QS('summon', 4, 'fight', 'Trial of the Cat', 'A shadow cat stalks the mist above the falls. Pass its test and the beasts will answer your call.', 'coiled_falls', 'qi4', 1),
 ];
-const QM = { qa1: ['Bandit Scout', 'ninja', 17, 673, 79, 14, 'ranged', null], qa2: ['Bandit Raider', 'ninja', 16, 331, 80, 14, 'ninja', 'earth'], qa3: ['Lieutenant Senzo', 'ninja', 21, 866, 86, 18, 'ninja', 'wind'],
+// v0.19.0 quest fights: [name, kind, level, hp, atk, def, kit, element, xp, ryo, look]
+export const QM_NEW = {
+  qg1: ['Wagon Robber', 'ninja', 7, 190, 33, 6, 'ninja', null, 90, 70, { band: 0, hair: 2, skin: 2, outfit: 6, bandSpot: 3, hairStyle: 1 }],
+  qg2: ['Bandit Lookout', 'ninja', 8, 200, 40, 8, 'ranged', null, 50, 35, { band: 0, hair: 1, skin: 3, outfit: 6, bandSpot: 2, hairStyle: 2 }],
+  qg3: ['Fence Doro', 'ninja', 10, 280, 37, 8, 'ninja', 'earth', 140, 110, { band: 0, hair: 4, skin: 1, outfit: 5, bandSpot: 1, hairStyle: 0 }],
+  qg4: ['Gatekeeper Ganta', 'ninja', 11, 300, 41, 9, 'swordsman', null, 140, 110, { band: 0, hair: 0, skin: 4, outfit: 7, bandSpot: 0, hairStyle: 4 }],
+  qh1: ['Grey Wolf', 'beast_wolf', 11, 230, 46, 10, 'beast', null, 60, 40, { tint: '#8a8a8a' }],
+  qh2: ['Dire Wolf', 'beast_wolf', 12, 360, 47, 11, 'hound', null, 150, 120, { tint: '#6a5a4a' }],
+  qh3: ['Shadow Pack Wolf', 'beast_wolf', 13, 300, 56, 12, 'beast', null, 70, 45, { tint: '#3a3a4a' }],
+  qh4: ['Packmother Silvermane', 'beast_wolf', 14, 440, 50, 13, 'hound', null, 160, 130, { tint: '#c8ccd4' }],
+  qi1: ['Trial Hound', 'beast_wolf', 19, 900, 95, 18, 'hound', null, 230, 210, { tint: '#a8946a' }],
+  qi2: ['Iron Tusk', 'beast_boar', 21, 1200, 98, 26, 'golem', null, 230, 210, { tint: '#5a5a62' }],
+  qi3: ['Coil Matriarch', 'beast_snake', 23, 1150, 106, 20, 'snake', null, 240, 220, { tint: '#6a4a9a' }],
+  qi4: ['Night Prowler', 'beast_cat', 25, 1250, 112, 22, 'beast', null, 250, 230, { tint: '#3a3a5a' }],
+};
+const QM = { ...Object.fromEntries(Object.entries(QM_NEW).map(([k, v]) => [k, v.slice(0, 8)])), qa1: ['Bandit Scout', 'ninja', 17, 673, 79, 14, 'ranged', null], qa2: ['Bandit Raider', 'ninja', 16, 331, 80, 14, 'ninja', 'earth'], qa3: ['Lieutenant Senzo', 'ninja', 21, 866, 86, 18, 'ninja', 'wind'],
   qb1: ['Marsh Viper', 'beast_snake', 16, 334, 75, 14, 'snake', null], qb2: ['Swamp Witch Mirei', 'ninja', 19, 732, 84, 16, 'ranged', 'water'], qb3: ['Cult Leader Jabami', 'ninja', 23, 955, 92, 20, 'ninja', 'fire'],
   qc1: ['Shrine Wraith', 'ninja', 31, 2152, 154, 28, 'ninja', 'lightning'], qc2: ['Ash Wolf', 'beast_wolf', 31, 1107, 170, 28, 'beast', null], qc3: ['Herald Kurogane', 'ninja', 35, 2995, 174, 32, 'ranged', 'wind'],
   qd1: ["Reaper Scout","ninja",32,3901,210,30,"mistnin","water"], qd2: ["Mist Assassin","ninja",33,2444,173,31,"swordsman","water"], qd3: ["Reaper Alchemist","ninja",35,4429,237,33,"alchemist","water"], qd4: ["Frost Wolf","beast_wolf",36,2767,201,34,"frostbeast","water"], qd5: ["Swordsman Raizo","ninja",38,4986,247,36,"swordsman","water"], qe1: ["Dune Raider","ninja",41,5570,296,39,"ninja","wind"], qe2: ["Sand Wyrm","beast_snake",42,3462,242,40,"scorpion","earth"], qe3: ["Puppet Master Ayatsu","ninja",44,6182,328,42,"puppeteer","wind"], qe4: ["War Puppet","ninja",45,3835,288,43,"puppet","earth"], qe5: ["Stone Guardian","ninja",47,6822,382,45,"golem","earth"], qe6: ["Vizier Kazahana","ninja",49,7264,360,47,"cultist","wind"], qf1: ["Covenant Monk","ninja",51,7719,407,48,"cultist","fire"], qf2: ["Pass Shade","ninja",52,4770,377,49,"shade",null], qf3: ["Oracle Shirayuki","ninja",54,8424,469,51,"oracle","water"], qf4: ["Eclipse Hound","beast_wolf",55,5199,360,52,"hound",null], qf5: ["Dusk Blade Tsubame","ninja",57,9157,447,54,"swordsman","lightning"], qf6: ["High Priest Kagerou","ninja",59,9661,506,56,"cultist","fire"] };
 export function mockStartQuest(c, line) {
-  const x = enrich(c), L = QUEST_LINES.find((l) => l.id === line); if (x.rank_index < L.min_rank) throw new Error('Only Chunin or higher may take this quest.'); if (c.level < (L.min_level || 0)) throw new Error(`Reach level ${L.min_level} to take this quest.`);
+  const x = enrich(c), L = QUEST_LINES.find((l) => l.id === line); if (x.rank_index < L.min_rank) throw new Error(`Only a ${G.RANKS[L.min_rank]} or higher may take this quest.`); if (c.level < (L.min_level || 0)) throw new Error(`Reach level ${L.min_level} to take this quest.`);
   const p = (c.quests || {})[line] || {}, cur = p.step || 1, qs = QUEST_STEPS.find((s) => s.line === line && s.step === cur), [n, kind, lv, hp, atk, def, kit, el] = QM[qs.mission_id];
   const look = kind === 'ninja' ? { hairStyle: lv % 5, hair: lv % 8, skin: lv % 6, outfit: 4, band: 2, bandSpot: 0 } : { tint: '#5a5050' };
   const m = { id: qs.mission_id, xp: 200, ryo: 150, kind: 'quest' };

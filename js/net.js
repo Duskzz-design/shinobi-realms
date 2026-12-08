@@ -156,7 +156,7 @@ export async function getProfile({ userId = null, name = null } = {}) {
     return { user_id: base.user_id, name: base.name, level: base.level || 1, rank: base.rank, village: base.village, title: base.title || null, element: base.element || 'fire', element2: base.element2 || null,
       bloodline: base.bloodline || null, since: (base.created_at || new Date().toISOString()).slice(0, 10), arena_points: base.arena_points || 0, mission_wins: base.mission_wins || 0,
       look: base.appearance || {}, gear: base.gear || {}, stats: { strength: base.strength || 5, agility: base.agility || 5, intelligence: base.intelligence || 5, willpower: base.willpower || 5 },
-      kage: false, anbu: null, quests_done: Object.values(base.quests || {}).filter((q) => q.done).length, quests_total: 6,
+      kage: false, anbu: null, quests_done: Object.values(base.quests || {}).filter((q) => q.done).length, quests_total: 9,
       avatar_at: mine ? sessionStorage.getItem('mockAvatarAt') : null, avatar_hidden: false, can_upload: mine ? true : null,
       badges: mine ? [{ id: 'legend_iron', at: new Date().toISOString() }] : [{ id: 'kage', at: new Date().toISOString() }], me: mine };
   }
@@ -572,9 +572,11 @@ export async function hospitalHeal() {
 export async function buyScroll(id) {
   if (OFFLINE) {
     const G = await import('./engine.js'), c = mockChar(), m = G.MOVES[id]; c.scrolls = c.scrolls || [];
-    if (!m || !m.counter) throw new Error('The Library has no such scroll.'); if (G.RANKS.indexOf(c.rank) < 1) throw new Error('Library scrolls are for Genin and above.');
-    if (c.scrolls.includes(id)) throw new Error('You already know that scroll.'); if (c.ryo < m.price) throw new Error('Not enough ryo.');
-    c.ryo -= m.price; c.scrolls.push(id); saveMock(c); return loadCharacter();
+    const price = m && m.summon ? { summon_hound: 3000, summon_boar: 4000, summon_serpent: 4000, summon_cat: 5000 }[id] : m && m.price;
+    if (!m || !(m.counter || m.summon)) throw new Error('The Library has no such scroll.'); if (G.RANKS.indexOf(c.rank) < (m.summon ? 2 : 1)) throw new Error(m.summon ? 'Contracts are for Chunin and above.' : 'Library scrolls are for Genin and above.');
+    if (m.summon && !((c.quests || {}).summon || {}).done) throw new Error('Finish the Summoning Trials quest line first.');
+    if (c.scrolls.includes(id)) throw new Error('You already know that scroll.'); if (c.ryo < price) throw new Error('Not enough ryo.');
+    c.ryo -= price; c.scrolls.push(id); saveMock(c); return loadCharacter();
   }
   const { data, error } = await sb.rpc('buy_scroll', { p_scroll: id }); if (error) throw rpcErr(error); return data;
 }

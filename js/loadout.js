@@ -6,7 +6,7 @@ import * as G from './engine.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
-const STYLE_ICON = { taijutsu: '👊', bukijutsu: '🗡️', ninjutsu: '🌀', genjutsu: '👁️', bloodline: '🩸' };
+const STYLE_ICON = { taijutsu: '👊', bukijutsu: '🗡️', ninjutsu: '🌀', genjutsu: '👁️', bloodline: '🩸', summon: '🐾' };
 
 // opts: { title, sub, deadline (ms timestamp), status() -> extra html (e.g. "opponent is ready"), onReady() }
 export function openLoadout(root, char, opts) {

@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.18.0';
+export const VERSION = '0.19.0';
 
 export const CHANGES = [
+  { v: '0.19.0', date: '8 Dec 2026', notice: true, title: 'Summons, new jutsu and new quests', items: [
+    '<b>🐾 Summoning</b>: Chunin can take the new <b>Summoning Trials</b> quest line, then sign contracts at the Library for a Ninja Hound, War Boar, Great Serpent or Shadow Cat that fights beside you.',
+    '<b>10 new jutsu</b> with new tricks: leap at enemies, push and pull them around, raise Earth Walls, shield yourself with water, mark targets and silence enemy chakra.',
+    'Two new quest lines for <b>Genin</b>: <b>The Missing Caravan</b> (level 6+) and <b>Wolves of the Old Forest</b> (level 10+), each with a boss lair.',
+  ] },
   { v: '0.18.0', date: '7 Dec 2026', notice: true, title: 'Gathering and crafting', items: [
     'New <b>⛏️ Mine, 🏹 Hunting Grounds and 🌿 Herb Garden</b> in every village: 2-minute trips bring back iron, leather, herbs and more.',
     'Won missions, quests and boss raids now <b>drop materials</b> too.',
