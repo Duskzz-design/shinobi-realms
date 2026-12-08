@@ -273,15 +273,38 @@ export function blockedHex(s, c, r, ignore = null) {
 export function reachable(s, u, budget) {
   const out = new Map([[key(u.c, u.r), { c: u.c, r: u.r, cost: 0, prev: null }]]), q = [[u.c, u.r]];
   if (hasStatus(u, 'root')) return out;
-  while (q.length) {
+  while (q.length) { // cheapest-first (wading into shallow water costs 2 AP)
+    q.sort((a, b) => out.get(key(a[0], a[1])).cost - out.get(key(b[0], b[1])).cost);
     const [c, r] = q.shift(), cur = out.get(key(c, r));
     if (cur.cost >= budget) continue;
     for (const [nc, nr] of neighbors(c, r)) {
-      const k = key(nc, nr); if (out.has(k) || blockedHex(s, nc, nr, u)) continue;
-      out.set(k, { c: nc, r: nr, cost: cur.cost + 1, prev: key(c, r) }); q.push([nc, nr]);
+      const k = key(nc, nr); if (blockedHex(s, nc, nr, u)) continue;
+      const cost = cur.cost + stepCost(s, nc, nr);
+      if (cost > budget) continue;
+      const old = out.get(k); if (old && old.cost <= cost) continue;
+      out.set(k, { c: nc, r: nr, cost, prev: key(c, r) }); q.push([nc, nr]);
     }
   }
   return out;
+}
+// ---------- terrain (v0.19.0): tall grass hides you (+10% dodge); shallow water is slow (2 AP to enter), powers up
+// water jutsu cast from it (+20%) and conducts lightning into anyone standing in it (+20%)
+export const TERRAIN = { grass: { label: 'Tall grass', icon: '🌾', desc: 'Harder to hit while standing here (+10% dodge).' },
+  water: { label: 'Shallow water', icon: '💧', desc: 'Costs 2 AP to wade in. Water jutsu cast from here hit 20% harder, and lightning hits anyone standing here 20% harder.' } };
+export const terrainAt = (s, c, r) => (s.terrain && s.terrain[key(c, r)]) || null;
+const stepCost = (s, c, r) => (terrainAt(s, c, r) === 'water' ? 2 : 1);
+function genTerrain(s, R, avoid) {
+  s.terrain = {};
+  const free = (c, r) => c >= 1 && c <= GW - 2 && r >= 0 && r < GH && !s.rocks.includes(key(c, r)) && !avoid.some(([a, b]) => a === c && b === r) && !s.terrain[key(c, r)];
+  const patch = (kind, size) => {
+    for (let tries = 0; tries < 20; tries++) {
+      const c = 2 + Math.floor(R() * (GW - 4)), r = Math.floor(R() * GH); if (!free(c, r)) continue;
+      s.terrain[key(c, r)] = kind; let cur = [c, r];
+      for (let i = 1; i < size; i++) { const nb = neighbors(cur[0], cur[1]).filter(([a, b]) => free(a, b)); if (!nb.length) break; cur = nb[Math.floor(R() * nb.length)]; s.terrain[key(cur[0], cur[1])] = kind; }
+      return;
+    }
+  };
+  patch('water', 3 + Math.floor(R() * 2)); patch('grass', 3 + Math.floor(R() * 2)); if (R() < 0.6) patch('grass', 2 + Math.floor(R() * 2));
 }
 export function pathTo(map, c, r) { const p = []; let k = key(c, r); while (k && map.get(k).prev) { const n = map.get(k); p.unshift([n.c, n.r]); k = n.prev; } return p; }
 
@@ -298,6 +321,7 @@ export function newBattle({ seed, a, b, aStarts = null }) {
   // terrain: 5-7 rocks in the middle columns, never fully blocking a row
   const n = 5 + Math.floor(R() * 3);
   while (s.rocks.length < n) { const c = 2 + Math.floor(R() * 5), r = Math.floor(R() * GH), k = key(c, r); if (!s.rocks.includes(k) && !(r === 3 && (c === 1 || c === 7))) s.rocks.push(k); }
+  genTerrain(s, R, [[1, 3], [7, 3]]);
   s.units.a = mkUnit('a', a, 1, 3, 'A'); s.units.b = mkUnit('b', b, 7, 3, 'B'); s.order = ['a', 'b'];
   const first = aStarts !== null ? (aStarts ? 'a' : 'b') : ((a.stats?.agility || 0) >= (b.npc ? 0 : b.stats?.agility || 0) ? 'a' : 'b');
   s.side = first;
@@ -310,6 +334,7 @@ export function newRaid({ seed, players, boss }) {
   const R = () => rand(s), starts = [[1, 3], [1, 1], [1, 5]];
   const n = 5 + Math.floor(R() * 3);
   while (s.rocks.length < n) { const c = 2 + Math.floor(R() * 4), r = Math.floor(R() * GH), k = key(c, r); if (!s.rocks.includes(k)) s.rocks.push(k); }
+  genTerrain(s, R, [...starts, [7, 3]]);
   s.order = [];
   players.forEach((p, i) => { const id = 'p' + (i + 1); s.units[id] = mkUnit(id, p, starts[i][0], starts[i][1], 'A'); s.order.push(id); });
   s.units.boss = mkUnit('boss', boss, 7, 3, 'B'); s.order.push('boss');
@@ -455,6 +480,8 @@ export function damage(s, u, t, m, roll = true) {
   if (hasStatus(t, 'armor_break')) mult *= 1.25;
   if (hasStatus(t, 'def_up')) mult *= 0.65;
   if (hasStatus(t, 'mark')) mult *= 1.2;
+  if (el === 'water' && terrainAt(s, u.c, u.r) === 'water') mult *= 1.2;
+  if (el === 'lightning' && terrainAt(s, t.c, t.r) === 'water') mult *= 1.2;
   if (el === 'lightning' && t.gear && t.gear.lightningResist) mult *= 1 - t.gear.lightningResist;
   if (el && t.gear && t.gear.resist && t.gear.resist[el]) mult *= 1 - t.gear.resist[el];
   if (!u.npc && u.bloodline === 'magma') mult *= 1.04;
@@ -473,7 +500,7 @@ function strike(s, u, m, moveId, targets, e) {
   for (const foe of targets) {
     let landed = false;
     for (let i = 0; i < n && foe.hp > 0; i++) {
-      const acc = m.acc + (!u.npc && u.bloodline === 'frost' ? 0.04 : 0) + (hasStatus(u, 'focus_up') ? 0.1 : 0) - (hasStatus(u, 'confuse') ? 0.4 : 0) - dodgeOf(foe);
+      const acc = m.acc + (!u.npc && u.bloodline === 'frost' ? 0.04 : 0) + (hasStatus(u, 'focus_up') ? 0.1 : 0) - (hasStatus(u, 'confuse') ? 0.4 : 0) - dodgeOf(foe) - (terrainAt(s, foe.c, foe.r) === 'grass' ? 0.1 : 0);
       let hit = rand(s) < acc;
       const h = { who: foe.id, hit, dodge: !hit && rand(s) < 0.5 };
       if (hit && hasStatus(foe, 'sub')) { // the log takes the hit; the ninja reappears away from the attacker
@@ -695,7 +722,8 @@ function aiChoose(s, side) {
       if (!opt) continue;
       const from = [opt.h.c, opt.h.r], center = m.range[1] === 0 ? from : fpos;
       const n = m.aoe ? foes.filter((f) => dist(center, [f.c, f.r]) <= m.aoe).length : 1;
-      const exp = damage(s, u, foe, m, false).dmg * (m.acc || 0.9) * n + (m.effects.length ? 6 : 0) + (1 - foe.hp / foe.hpmax) * 8;
+      const fresh = m.effects.some((x) => !hasStatus(foe, x.k)); // an effect the target already has is worth nothing (stops endless Mist Veil loops)
+      const exp = damage(s, u, foe, m, false).dmg * (m.acc || 0.9) * n + (fresh ? 6 : 0) + (1 - foe.hp / foe.hpmax) * 8;
       const score = (exp - opt.h.cost * 0.5) * (foe.summon && foe.hp > exp ? 0.6 : 1); // go for the summoner, not the beast (unless it can be finished off)
       const act = opt.h.cost > 0 ? { t: 'move', to: [opt.h.c, opt.h.r] } : { t: 'use', move: id, at: m.range[1] === 0 ? null : fpos };
       best = pick(best, { score, a: act });

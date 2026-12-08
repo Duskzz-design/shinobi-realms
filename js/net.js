@@ -49,8 +49,9 @@ export function onAuth(cb) {
   sb.auth.onAuthStateChange((_e, s) => cb(s ? s.user : null));
 }
 // hidden tester entrance (see TESTER_HASH): a guest account with no password
-export async function signInGuest(captchaToken) {
-  const { data, error } = await sb.auth.signInAnonymously({ options: { captchaToken: captchaToken || undefined } });
+export async function signInGuest(captchaToken, tester = false) {
+  // tester guests (secret link, test server) are tagged; only the test database honours the tag, so they skip the free-trial cap there
+  const { data, error } = await sb.auth.signInAnonymously({ options: { captchaToken: captchaToken || undefined, ...(tester ? { data: { tester: true } } : {}) } });
   if (error) throw error;
   return data.user;
 }
