@@ -94,7 +94,7 @@ function titleScreen() {
   const tr = el.querySelector('#trial');
   if (tr) tr.onclick = async () => { tr.disabled = true; tr.textContent = 'Starting your trial…'; try { await net.signInGuest(await check.token()); location.reload(); } catch (err) { toast(authMessage(err)); tr.disabled = false; tr.textContent = '🎮 Try it free, no account'; check.reset(); } };
   const gb = el.querySelector('#guest');
-  if (gb) gb.onclick = async () => { gb.disabled = true; try { await net.signInGuest(await check.token()); location.reload(); } catch (err) { toast(authMessage(err)); gb.disabled = false; check.reset(); } };
+  if (gb) gb.onclick = async () => { gb.disabled = true; try { await net.signInGuest(await check.token(), true); location.reload(); } catch (err) { toast(authMessage(err)); gb.disabled = false; check.reset(); } };
   show(el);
 }
 

@@ -95,7 +95,7 @@ export function battleView(root, char, cfg) {
   function preview(m, t) {
     const p = me(); if (!m || !t || !m.power) return '';
     const nh = m.hits || 1, d = Math.max(1, Math.round(G.damage(eng, p, t, { ...m, id: m.id || m.key, power: m.power * nh }, false).dmg / nh)), lo = Math.max(1, Math.round(d * 0.88)), hi = Math.round(d * 1.12);
-    const acc = Math.max(0, Math.min(1, (m.acc ?? 0.95) + (p.bloodline === 'frost' ? 0.04 : 0) + (G.hasStatus(p, 'focus_up') ? 0.1 : 0) - (G.hasStatus(p, 'confuse') ? 0.4 : 0) - G.dodgeOf(t)));
+    const acc = Math.max(0, Math.min(1, (m.acc ?? 0.95) + (p.bloodline === 'frost' ? 0.04 : 0) + (G.hasStatus(p, 'focus_up') ? 0.1 : 0) - (G.hasStatus(p, 'confuse') ? 0.4 : 0) - G.dodgeOf(t) - (G.terrainAt(eng, t.c, t.r) === 'grass' ? 0.1 : 0)));
     const crit = Math.min(1, (m.crit || 0) + (p.stats.agility || 0) * 0.002 + (G.hasStatus(p, 'focus_up') ? 0.15 : 0));
     const em = m.element ? G.elementMult(m.element, t.elements[0]) : 1;
     const inR = G.canHitFrom(eng, m, [p.c, p.r], [t.c, t.r]);
@@ -170,7 +170,8 @@ export function battleView(root, char, cfg) {
     if (eng.side !== MY) return say(cfg.duel || cfg.raid ? `<b>${esc(eng.units[eng.side].name)}</b> is acting… Watch their moves.` : 'Enemy turn…');
     const p = me();
     if (G.hasStatus(p, 'root')) return say(`🌿 You are <b>rooted</b> and cannot move this turn. Use a technique or end your turn.`);
-    say(`<b>Tap a blue hex</b> to move (1 AP each), or <b>pick a technique</b> below. You have <b>${p.ap} AP</b>.`);
+    const here = G.terrainAt(eng, p.c, p.r);
+    say(`<b>Tap a blue hex</b> to move (1 AP each, 💧 water 2), or <b>pick a technique</b> below. You have <b>${p.ap} AP</b>.${here ? `<br><small>${G.TERRAIN[here].icon} You stand in <b>${G.TERRAIN[here].label.toLowerCase()}</b>: ${esc(G.TERRAIN[here].desc)}</small>` : ''}`);
   }
   let pvTarget = null;
   const aimAt = () => pvTarget && pvTarget.hp > 0 ? pvTarget : foes().sort((a, b) => G.dist([me().c, me().r], [a.c, a.r]) - G.dist([me().c, me().r], [b.c, b.r]))[0] || foe();
@@ -202,7 +203,11 @@ export function battleView(root, char, cfg) {
   // ---------- board input ----------
   const toCanvas = (ev) => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
   cv.addEventListener('pointermove', (ev) => {
-    hover = hexAt(...toCanvas(ev));
+    const prevHover = hover; hover = hexAt(...toCanvas(ev));
+    if (!sel && !busy && eng.side === MY && hover && (!prevHover || prevHover[0] !== hover[0] || prevHover[1] !== hover[1])) {
+      const ter = G.terrainAt(eng, hover[0], hover[1]);
+      if (ter) say(`${G.TERRAIN[ter].icon} <b>${G.TERRAIN[ter].label}</b><br><small>${esc(G.TERRAIN[ter].desc)}</small>`); else idleInfo();
+    }
     if (!sel || !hover || busy || eng.side !== MY) return;
     const f = foes().find((u) => u.c === hover[0] && u.r === hover[1]);
     if (f && f !== pvTarget) { pvTarget = f; if (sel.startsWith('it:')) { const it = G.ITEMS[sel.slice(3)]; say(`<b>${gearIconHTML(sel.slice(3), 18, it.icon)} ${esc(it.name)}</b><br><small>${esc(it.desc)}</small>${preview(defOf(sel), f)}<b>Tap ${it.aoe ? 'a hex in the orange area' : 'the enemy'}</b> to throw.`); } else if (G.MOVES[sel]) moveInfo(sel); }
@@ -355,6 +360,21 @@ export function battleView(root, char, cfg) {
   const centres = []; for (let r = 0; r < G.GH; r++) for (let c = 0; c < G.GW; c++) { const [x, y] = hx(c, r); centres.push({ c, r, x, y }); }
   const seed = [...String(S0.mission?.id || S0.id || 'x')].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
   const ground = paintTerrain(biome, centres, S, HW, W, H, seed);
+  // battle terrain (v0.19.0): shallow water and tall grass, drawn as pixel art on top of the ground
+  function terrainHex(kind, x, y, c, r) {
+    hexPath(ctx, x, y, S - 1.5);
+    if (kind === 'water') {
+      ctx.fillStyle = 'rgba(40,110,190,.55)'; ctx.fill(); ctx.strokeStyle = 'rgba(150,210,255,.55)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = 'rgba(210,240,255,.75)';
+      for (let i = 0; i < 3; i++) { const ph = ((t >> 3) + i * 5 + c * 3 + r * 7) % 12, ox = Math.round(x - 8 + ((i * 7 + c * 5) % 14)), oy = Math.round(y - 6 + i * 5); ctx.fillRect(ox + (ph > 6 ? 1 : 0), oy, 4, 1); }
+    } else {
+      ctx.fillStyle = 'rgba(25,80,25,.55)'; ctx.fill();
+      for (let i = 0; i < 7; i++) {
+        const bx = Math.round(x - 10 + ((i * 37 + c * 11 + r * 5) % 21)), by = Math.round(y - 5 + ((i * 23 + c * 7) % 11)), sway = ((t >> 4) + i) % 4 === 0 ? 1 : 0;
+        ctx.fillStyle = i % 2 ? '#2f7a2a' : '#3f9a34'; ctx.fillRect(bx, by - 5, 1, 6); ctx.fillRect(bx + 1 + sway, by - 7, 1, 4); ctx.fillStyle = '#7ccf5a'; ctx.fillRect(bx + sway, by - 7, 1, 2);
+      }
+    }
+  }
   function rock(x, y, c, r) { const img = obstacleSprite(biome, (c * 7 + r * 3) % 2); ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y + 7 - img.height)); }
   // The arena is drawn on a 320x200 art grid, but the canvas itself matches the real screen pixels:
   // sprites stay pixel-art (nearest-neighbour), while numbers and names are drawn sharp at full resolution.
@@ -392,6 +412,8 @@ export function battleView(root, char, cfg) {
     if (reach && hover && reach.has(G.key(...hover))) path = G.pathTo(reach, ...hover);
     for (let r = 0; r < G.GH; r++) for (let c = 0; c < G.GW; c++) {
       const [x, y] = hx(c, r), k = G.key(c, r);
+      const ter = G.terrainAt(eng, c, r);
+      if (ter) terrainHex(ter, x, y, c, r);
       hexPath(ctx, x, y, S - 1.5);
       if (reach && reach.has(k) && reach.get(k).cost > 0) { ctx.fillStyle = 'rgba(70,170,255,.42)'; ctx.fill(); ctx.strokeStyle = 'rgba(200,236,255,.85)'; ctx.lineWidth = 1; ctx.stroke(); }
       if (m && myTurn && m.target !== 'self' && m.range[1] > 0 && G.canHitFrom(eng, m, [p.c, p.r], [c, r])) { ctx.fillStyle = 'rgba(255,140,30,.5)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,220,150,.8)'; ctx.lineWidth = 1; ctx.stroke(); }

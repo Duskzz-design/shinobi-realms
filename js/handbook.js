@@ -32,7 +32,7 @@ export const PAGES = [
     <p>Your level stops at your rank's limit until you pass the next exam at the <b>Academy</b>. An exam is several rounds in a row. If you fail, rest 5 minutes and try again.</p>` },
   { id: 'battle', icon: '⚔️', title: 'How battles work', body: `
     <p>Battles are turn-based on a hex grid. Each turn you have <b>action points (AP)</b> to move and attack.</p>
-    <ul><li><b>Blue hexes</b> show where you can move. Rocks give cover.</li><li><b>Jutsu</b> cost chakra. Stronger jutsu have a <b>cooldown</b> of a few turns.</li><li>Before each fight you pick a <b>loadout</b>: the jutsu and items to bring.</li><li>Stuns, burns, slows and more wear off after a few turns. Antidotes cure poison and confusion.</li></ul>
+    <ul><li><b>Blue hexes</b> show where you can move. Rocks give cover.</li><li>🌾 <b>Tall grass</b> makes you harder to hit (+10% dodge).</li><li>💧 <b>Shallow water</b> costs 2 AP to step into. Water jutsu cast from it hit 20% harder, but lightning hits anyone standing in it 20% harder.</li><li><b>Jutsu</b> cost chakra. Stronger jutsu have a <b>cooldown</b> of a few turns.</li><li>Before each fight you pick a <b>loadout</b>: the jutsu and items to bring.</li><li>Stuns, burns, slows and more wear off after a few turns. Antidotes cure poison and confusion.</li></ul>
     <p><b>Counter scrolls</b> (Library, Genin and above) are always ready and don't take a loadout slot:</p>
     <ul><li>🪵 <b>Substitution</b> escapes a hit.</li><li>✨ <b>Chakra Release</b> breaks a stun.</li><li>🚫 <b>Dispel</b> removes the enemy's buffs.</li></ul>` },
   { id: 'elements', icon: '🔥', title: 'Elements & bloodlines', body: `
