@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.19.0';
+export const VERSION = '0.20.0';
 
 export const CHANGES = [
+  { v: '0.20.0', date: '9 Dec 2026', notice: true, title: 'Bloodline tiers, daily rewards and achievements', items: [
+    '<b>🧬 15 bloodlines in four tiers</b>: legendary S-tier (Dragon Blood, Void Eye), A-tier (the original five), B-tier and C-tier. About 1 ninja in 5 now awakens one at the Genin exam, and the Chunin exam gives a second chance.',
+    '<b>🎁 Daily rewards</b>: log in each day for ryo and materials, with a big prize on day 7.',
+    '<b>🏅 16 new achievements</b> with ryo prizes. See them on your profile.',
+    'Balance: stuns land at most half the time, and burns and poison now hurt in proportion to the hit that caused them. Healing shrinks in duels like damage does.',
+  ] },
   { v: '0.19.0', date: '8 Dec 2026', notice: true, title: 'Summons, new jutsu and new quests', items: [
     '<b>🐾 Summoning</b>: Chunin can take the new <b>Summoning Trials</b> quest line, then sign contracts at the Library for a Ninja Hound, War Boar, Great Serpent or Shadow Cat that fights beside you.',
     '<b>10 new jutsu</b> with new tricks: leap at enemies, push and pull them around, raise Earth Walls, shield yourself with water, mark targets and silence enemy chakra.',

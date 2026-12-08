@@ -44,12 +44,12 @@ export const MOVES = {
   kunai: J({ name: 'Kunai Throw', style: 'bukijutsu', tier: 0, ap: 2, stamina: 3, range: [1, 3], power: 13, acc: 0.97, crit: 0.15, desc: 'Reliable thrown blade. Often critical.' }),
   shuriken: J({ name: 'Shuriken Storm', style: 'bukijutsu', tier: 1, ap: 3, stamina: 6, range: [2, 4], power: 20, crit: 0.18, effects: [E('armor_break', 2, 0.3)], desc: 'Long-range spray of stars that can break armour.' }),
   tag: J({ name: 'Explosive Tag', style: 'bukijutsu', tier: 2, ap: 3, stamina: 6, chakra: 4, range: [2, 3], aoe: 1, target: 'hex', power: 30, acc: 0.9, effects: [E('burn', 2, 0.4)], desc: 'Throw a tag that explodes in an area.' }),
-  venomblade: J({ name: 'Venom Blade Dance', style: 'bukijutsu', tier: 3, ap: 4, stamina: 12, chakra: 4, power: 44, crit: 0.25, effects: [E('poison', 3, 0.6)], desc: 'Poisoned twin blades at close range.' }),
+  venomblade: J({ name: 'Venom Blade Dance', style: 'bukijutsu', tier: 3, ap: 4, stamina: 12, chakra: 4, power: 44, crit: 0.25, effects: [E('poison', 2, 0.6)], desc: 'Poisoned twin blades at close range.' }),
   // Genjutsu (WIL main, INT secondary)
   mist: J({ name: 'Mist Veil', style: 'genjutsu', tier: 0, ap: 2, chakra: 8, range: [1, 4], power: 6, acc: 1, effects: [E('confuse', 2)], desc: 'Confuses the target: their attacks often miss.' }),
   petal: J({ name: 'Petal Illusion', style: 'genjutsu', tier: 1, ap: 3, chakra: 12, range: [1, 3], power: 16, acc: 0.95, effects: [E('stun', 1, 0.2)], desc: 'Swirling petals may freeze them for a turn.' }),
   fear: J({ name: 'Fear Mirage', style: 'genjutsu', tier: 2, ap: 3, chakra: 16, range: [1, 4], power: 14, acc: 0.95, effects: [E('weaken', 2), E('slow', 2)], desc: 'Terror weakens their attacks and slows them.' }),
-  mirror: J({ name: 'Mirror World', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 5], power: 36, acc: 0.95, effects: [E('confuse', 2), E('stun', 1, 0.2)], desc: 'They fight their own reflection.' }),
+  mirror: J({ name: 'Mirror World', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 5], power: 36, acc: 0.95, effects: [E('confuse', 2, 0.7), E('stun', 1, 0.2)], desc: 'They fight their own reflection.' }),
   // Ninjutsu by element (INT main, WIL secondary)
   ember: J({ name: 'Ember Shot', style: 'ninjutsu', element: 'fire', tier: 0, ap: 3, chakra: 9, range: [1, 4], power: 22, effects: [E('burn', 2, 0.25)], desc: 'A fireball that may set them alight.' }),
   firewall: J({ name: 'Flame Wall', style: 'ninjutsu', element: 'fire', tier: 1, ap: 3, chakra: 14, range: [2, 4], aoe: 1, target: 'hex', power: 24, effects: [E('burn', 2, 0.6)], desc: 'A wall of fire burns an area.' }),
