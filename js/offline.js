@@ -149,9 +149,9 @@ function finish(c, b, win) {
     else {
       const ryo = { Genin: 200, Chunin: 600, Jonin: 1500 }[st.exam.to]; let bl = null;
       const force = new URLSearchParams(location.search).get('bloodline');
-      if (st.exam.to === 'Genin' && !c.bloodline && (force || Math.random() < 0.01)) bl = force && G.BLOODLINES[force] ? force : Object.keys(G.BLOODLINES)[Math.floor(Math.random() * 5)];
+      if ((st.exam.to === 'Genin' || st.exam.to === 'Chunin') && !c.bloodline) bl = force && G.BLOODLINES[force] ? force : G.rollBloodline(Math.random(), Math.random(), st.exam.to === 'Genin' ? 1 : 0.5);
       c.rank = st.exam.to; c.ryo += ryo; c.energy = 100; c.energy_at = Date.now(); if (bl) c.bloodline = bl;
-      r = { promoted: st.exam.to, ryo, exam_round: st.exam.round, exam_rounds: st.exam.rounds, bloodline_test: st.exam.to === 'Genin', bloodline: bl };
+      r = { promoted: st.exam.to, ryo, exam_round: st.exam.round, exam_rounds: st.exam.rounds, bloodline_test: st.exam.to === 'Genin' || (st.exam.to === 'Chunin' && (!!bl || !c.bloodline)), bloodline: bl };
     }
   } else if (win) {
     const before = c.level, cap = LCAP[RANKS.indexOf(c.rank)];
@@ -561,4 +561,25 @@ export function mockCraft(c) {
     },
   };
   return api;
+}
+
+// ---------- v0.20.0 daily rewards and achievements (offline mock of p30) ----------
+export async function mockDaily() {
+  const R = await import('./rewards.js');
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), d = new Date().toISOString().slice(0, 10);
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10), week = [1, 2, 3, 4, 5, 6, 7].map((i) => R.dailyReward(i, c.level, c.rank));
+  if (c.daily_last === d && !new URLSearchParams(location.search).has('daily')) return { claimed: false, day: c.daily_day, week };
+  const nd = c.daily_last === y || new URLSearchParams(location.search).has('daily') ? (c.daily_day || 0) % 7 + 1 : 1, r = R.dailyReward(nd, c.level, c.rank);
+  c.ryo = (c.ryo || 0) + r.ryo; c.materials = c.materials || {}; for (const [k, n] of Object.entries(r.materials)) c.materials[k] = (c.materials[k] || 0) + n;
+  c.daily_day = nd; c.daily_last = d; if (nd === 7) { c.badges = [...new Set([...(c.badges || []), 'devoted'])]; c.unseen = [...(c.unseen || []), 'devoted']; c.ryo += 1000; }
+  sessionStorage.setItem('mockChar', JSON.stringify(c));
+  return { claimed: true, day: nd, reward: r, week };
+}
+export async function mockAchievements() {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), R = await import('./rewards.js'), got = new Set(c.badges || []), add = [];
+  const want = { rank_genin: c.rank !== 'Academy Student', rank_chunin: ['Chunin', 'Jonin'].includes(c.rank), rank_jonin: c.rank === 'Jonin', level_20: c.level >= 20, level_40: c.level >= 40,
+    beast_tamer: (c.scrolls || []).some((x) => x.startsWith('summon_')), quest_1: Object.values(c.quests || {}).some((q) => q.done) };
+  for (const [k, ok] of Object.entries(want)) if (ok && !got.has(k)) { got.add(k); add.push(k); c.ryo = (c.ryo || 0) + R.ACH[k].ryo; }
+  const unseen = [...(c.unseen || []), ...add]; c.badges = [...got]; c.unseen = []; sessionStorage.setItem('mockChar', JSON.stringify(c));
+  return { new: unseen.map((id) => ({ id, ryo: R.ACH[id] ? R.ACH[id].ryo : 0 })), ryo: c.ryo };
 }

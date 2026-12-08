@@ -39,7 +39,12 @@ export const PAGES = [
     <p>Every ninja is born with one <b>element</b>. Each element deals <b>+25% damage</b> to the next one in the circle:</p>
     <p class="hb-wheel">🔥 Fire → 🌪️ Wind → ⚡ Lightning → 🪨 Earth → 💧 Water → 🔥 Fire</p>
     <p>At <b>Chunin</b> you can train a <b>second element</b>.</p>
-    <p><b>Bloodlines</b> are rare. A few ninja awaken one when they pass the Genin exam. A bloodline gives a small passive bonus and its own jutsu, but it never makes a ninja unbeatable.</p>` },
+    <p><b>Bloodlines</b> are inherited powers. Your blood is tested when you pass the <b>Genin exam</b>; if nothing awakens, the <b>Chunin exam</b> tests it once more at half the odds. A bloodline gives a passive bonus and its own jutsu, but it never makes a ninja unbeatable.</p>
+    <table class="hb-tiers"><tr><th>Tier</th><th>Chance</th><th>What you get</th></tr>
+      <tr><td><span class="btier sm" style="--bt:#e8b030">S</span></td><td>1 in 200</td><td>🐉 Dragon Blood, 🌀 Void Eye. The strongest passives and 4 jutsu (Academy to Jonin).</td></tr>
+      <tr><td><span class="btier sm" style="--bt:#a05ad8">A</span></td><td>1 in 50</td><td>🌳 Verdant, ❄️ Frost, 🌋 Magma, 👁️ Storm Eye, ⚔️ Steel. Strong passives and 4 jutsu.</td></tr>
+      <tr><td><span class="btier sm" style="--bt:#3c8ad8">B</span></td><td>1 in 20</td><td>🐺 Beast, 💎 Crystal, 🌑 Shadow, 🦴 Bone. Good passives and 3 jutsu (Genin to Jonin).</td></tr>
+      <tr><td><span class="btier sm" style="--bt:#4aa858">C</span></td><td>1 in 8</td><td>💨 Swift, 🎯 Keen Eye, 🪨 Hardy, 🕯️ Spirit. Small passives and 2 jutsu (Genin and Chunin).</td></tr></table>` },
   { id: 'pvp', icon: '🏟️', title: 'Duels & the Arena', body: `
     <p>From <b>Genin</b> on, tap another ninja in the village to <b>challenge them to a duel</b>.</p>
     <p>The <b>Arena</b> has ranked fights for Arena points. The top ninja get a statue in the village.</p>

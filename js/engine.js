@@ -26,6 +26,9 @@ export const STATUS = {
 };
 // PvP fairness: no debuff lands more than 75% of the time, and a stunned ninja can't be stunned again straight away
 export const DEBUFF_CAP = 0.75;
+export const STUN_CAP = 0.5; // v0.20.0: no stun lands more than half the time
+export const DOT = { burn: 0.045, poison: 0.0375 }; // fallback only: share of max health a turn when no hit set the amount
+export const DOT_HIT = { burn: 0.15, poison: 0.12 }; // v0.20.0: a burn/poison deals this share of the hit that caused it, each turn
 export const DEBUFFS = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse', 'armor_break', 'silence', 'mark'];
 export const BUFFS = ['atk_up', 'def_up', 'speed_up', 'focus_up', 'regen', 'sub', 'shield'];
 const E = (k, turns, chance = 1, on = 'target') => ({ k, turns, chance, on });
@@ -41,22 +44,22 @@ export const MOVES = {
   kunai: J({ name: 'Kunai Throw', style: 'bukijutsu', tier: 0, ap: 2, stamina: 3, range: [1, 3], power: 13, acc: 0.97, crit: 0.15, desc: 'Reliable thrown blade. Often critical.' }),
   shuriken: J({ name: 'Shuriken Storm', style: 'bukijutsu', tier: 1, ap: 3, stamina: 6, range: [2, 4], power: 20, crit: 0.18, effects: [E('armor_break', 2, 0.3)], desc: 'Long-range spray of stars that can break armour.' }),
   tag: J({ name: 'Explosive Tag', style: 'bukijutsu', tier: 2, ap: 3, stamina: 6, chakra: 4, range: [2, 3], aoe: 1, target: 'hex', power: 30, acc: 0.9, effects: [E('burn', 2, 0.4)], desc: 'Throw a tag that explodes in an area.' }),
-  venomblade: J({ name: 'Venom Blade Dance', style: 'bukijutsu', tier: 3, ap: 4, stamina: 12, chakra: 4, power: 44, crit: 0.25, effects: [E('poison', 3, 0.8)], desc: 'Poisoned twin blades at close range.' }),
+  venomblade: J({ name: 'Venom Blade Dance', style: 'bukijutsu', tier: 3, ap: 4, stamina: 12, chakra: 4, power: 44, crit: 0.25, effects: [E('poison', 3, 0.6)], desc: 'Poisoned twin blades at close range.' }),
   // Genjutsu (WIL main, INT secondary)
   mist: J({ name: 'Mist Veil', style: 'genjutsu', tier: 0, ap: 2, chakra: 8, range: [1, 4], power: 6, acc: 1, effects: [E('confuse', 2)], desc: 'Confuses the target: their attacks often miss.' }),
-  petal: J({ name: 'Petal Illusion', style: 'genjutsu', tier: 1, ap: 3, chakra: 12, range: [1, 3], power: 16, acc: 0.95, effects: [E('stun', 1, 0.5)], desc: 'Swirling petals may freeze them for a turn.' }),
+  petal: J({ name: 'Petal Illusion', style: 'genjutsu', tier: 1, ap: 3, chakra: 12, range: [1, 3], power: 16, acc: 0.95, effects: [E('stun', 1, 0.2)], desc: 'Swirling petals may freeze them for a turn.' }),
   fear: J({ name: 'Fear Mirage', style: 'genjutsu', tier: 2, ap: 3, chakra: 16, range: [1, 4], power: 14, acc: 0.95, effects: [E('weaken', 2), E('slow', 2)], desc: 'Terror weakens their attacks and slows them.' }),
-  mirror: J({ name: 'Mirror World', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 5], power: 36, acc: 0.95, effects: [E('confuse', 2), E('stun', 1, 0.5)], desc: 'They fight their own reflection.' }),
+  mirror: J({ name: 'Mirror World', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 5], power: 36, acc: 0.95, effects: [E('confuse', 2), E('stun', 1, 0.2)], desc: 'They fight their own reflection.' }),
   // Ninjutsu by element (INT main, WIL secondary)
   ember: J({ name: 'Ember Shot', style: 'ninjutsu', element: 'fire', tier: 0, ap: 3, chakra: 9, range: [1, 4], power: 22, effects: [E('burn', 2, 0.25)], desc: 'A fireball that may set them alight.' }),
   firewall: J({ name: 'Flame Wall', style: 'ninjutsu', element: 'fire', tier: 1, ap: 3, chakra: 14, range: [2, 4], aoe: 1, target: 'hex', power: 24, effects: [E('burn', 2, 0.6)], desc: 'A wall of fire burns an area.' }),
   blaze: J({ name: 'Blazing Spirit', style: 'ninjutsu', element: 'fire', tier: 2, ap: 2, chakra: 16, target: 'self', effects: [E('atk_up', 3)], desc: 'Your chakra burns hotter: more damage for 3 turns.' }),
-  inferno: J({ name: 'Inferno Dragon', style: 'ninjutsu', element: 'fire', tier: 3, ap: 4, chakra: 28, range: [2, 5], aoe: 1, target: 'hex', power: 56, effects: [E('burn', 3, 0.7)], desc: 'A dragon of flame engulfs an area.' }),
+  inferno: J({ name: 'Inferno Dragon', style: 'ninjutsu', element: 'fire', tier: 3, ap: 4, chakra: 28, range: [2, 5], aoe: 1, target: 'hex', power: 56, effects: [E('burn', 2, 0.6)], desc: 'A dragon of flame engulfs an area.' }),
   gale: J({ name: 'Gale Blade', style: 'ninjutsu', element: 'wind', tier: 0, ap: 2, chakra: 8, range: [1, 3], power: 18, crit: 0.2, desc: 'A razor of wind. Cheap and often critical.' }),
   tailwind: J({ name: 'Tailwind', style: 'ninjutsu', element: 'wind', tier: 1, ap: 1, chakra: 12, target: 'self', effects: [E('speed_up', 2)], desc: '+2 AP for 2 turns.' }),
   vacuum: J({ name: 'Vacuum Shot', style: 'ninjutsu', element: 'wind', tier: 2, ap: 3, chakra: 16, range: [2, 6], power: 34, effects: [E('armor_break', 2, 0.7)], desc: 'Long-range shot that breaks armour.' }),
   tempest: J({ name: 'Tempest', style: 'ninjutsu', element: 'wind', tier: 3, ap: 4, chakra: 26, range: [1, 4], aoe: 1, target: 'hex', power: 50, effects: [E('slow', 2, 0.8)], desc: 'A storm that cuts and slows an area.' }),
-  spark: J({ name: 'Spark Needle', style: 'ninjutsu', element: 'lightning', tier: 0, ap: 3, chakra: 10, range: [1, 4], power: 20, effects: [E('stun', 1, 0.2)], desc: 'A jolt that may stun.' }),
+  spark: J({ name: 'Spark Needle', style: 'ninjutsu', element: 'lightning', tier: 0, ap: 3, chakra: 10, range: [1, 4], power: 20, effects: [E('stun', 1, 0.12)], desc: 'A jolt that may stun.' }),
   cloak: J({ name: 'Thunder Cloak', style: 'ninjutsu', element: 'lightning', tier: 1, ap: 2, chakra: 14, target: 'self', effects: [E('focus_up', 3), E('speed_up', 1)], desc: 'Sharper senses (+accuracy, +crits) and +2 AP.' }),
   chain: J({ name: 'Chain Bolt', style: 'ninjutsu', element: 'lightning', tier: 2, ap: 3, chakra: 18, range: [1, 5], power: 38, effects: [E('stun', 1, 0.35)], desc: 'Lightning arcs to the target. May stun.' }),
   heavenspear: J({ name: "Heaven's Spear", style: 'ninjutsu', element: 'lightning', tier: 3, ap: 4, chakra: 28, range: [2, 6], power: 64, crit: 0.12, desc: 'A spear of lightning from the sky.' }),
@@ -66,7 +69,7 @@ export const MOVES = {
   mountain: J({ name: 'Mountain Crush', style: 'ninjutsu', element: 'earth', tier: 3, ap: 4, chakra: 28, range: [1, 4], aoe: 1, target: 'hex', power: 54, effects: [E('stun', 1, 0.4)], desc: 'A boulder rain that may stun.' }),
   bullet: J({ name: 'Water Bullet', style: 'ninjutsu', element: 'water', tier: 0, ap: 3, chakra: 9, range: [1, 4], power: 20, effects: [E('weaken', 1, 0.3)], desc: 'A pressurised shot that may weaken.' }),
   tide: J({ name: 'Healing Tide', style: 'ninjutsu', element: 'water', tier: 1, ap: 3, chakra: 16, target: 'self', heal: 0.22, effects: [E('regen', 2)], desc: 'Heal 22% now, then a little each turn.' }),
-  prison: J({ name: 'Water Prison', style: 'ninjutsu', element: 'water', tier: 2, ap: 3, chakra: 18, range: [1, 3], power: 22, effects: [E('root', 2), E('stun', 1, 0.5)], desc: 'Trap them in a sphere of water.' }),
+  prison: J({ name: 'Water Prison', style: 'ninjutsu', element: 'water', tier: 2, ap: 3, chakra: 18, range: [1, 3], power: 22, effects: [E('root', 2), E('stun', 1, 0.3)], desc: 'Trap them in a sphere of water.' }),
   wave: J({ name: 'Great Wave', style: 'ninjutsu', element: 'water', tier: 3, ap: 4, chakra: 26, range: [1, 4], aoe: 1, target: 'hex', power: 50, effects: [E('weaken', 2, 0.7)], desc: 'A crashing wave that weakens all it hits.' }),
   // ---- v0.19.0 (8 Dec 2026): new techniques with new mechanics ----
   dynamic: J({ name: 'Dynamic Entry', style: 'taijutsu', tier: 1, ap: 3, stamina: 8, range: [1, 4], power: 18, dash: true, effects: [E('slow', 1, 0.3)], desc: 'Leap up to 4 hexes to an enemy and kick them as you land. May slow.' }),
@@ -97,7 +100,7 @@ export const MOVES = {
   lavaspit: J({ name: 'Lava Spit', style: 'bloodline', bloodline: 'magma', tier: 0, ap: 3, chakra: 10, range: [1, 4], power: 17, effects: [E('burn', 2, 0.3)], desc: 'A glob of molten rock that may burn.' }),
   moltenarmor: J({ name: 'Molten Armour', style: 'bloodline', bloodline: 'magma', tier: 1, ap: 2, chakra: 14, target: 'self', effects: [E('def_up', 1), E('atk_up', 1)], desc: 'Armour of magma: tougher and stronger for a turn.' }),
   lavaflow: J({ name: 'Lava Flow', style: 'bloodline', bloodline: 'magma', tier: 2, ap: 3, chakra: 18, range: [1, 4], power: 28, effects: [E('burn', 2, 0.4), E('armor_break', 2, 0.3)], desc: 'A river of lava that burns and melts armour.' }),
-  eruption: J({ name: 'Eruption', style: 'bloodline', bloodline: 'magma', tier: 3, ap: 4, chakra: 28, range: [1, 4], aoe: 1, target: 'hex', power: 48, effects: [E('burn', 3, 0.5)], desc: 'The ground erupts in lava.' }),
+  eruption: J({ name: 'Eruption', style: 'bloodline', bloodline: 'magma', tier: 3, ap: 4, chakra: 28, range: [1, 4], aoe: 1, target: 'hex', power: 48, effects: [E('burn', 2, 0.5)], desc: 'The ground erupts in lava.' }),
   gaze: J({ name: 'Paralysing Gaze', style: 'bloodline', bloodline: 'stormeye', tier: 0, ap: 3, chakra: 10, range: [1, 4], power: 12, acc: 1, effects: [E('confuse', 1, 0.35)], desc: 'A piercing look that may confuse.' }),
   truesight: J({ name: 'True Sight', style: 'bloodline', bloodline: 'stormeye', tier: 1, ap: 1, chakra: 12, target: 'self', effects: [E('focus_up', 2)], desc: 'Your eyes see every move: +accuracy and more critical hits for 2 turns.' }),
   eyestorm: J({ name: 'Storm Eye', style: 'bloodline', bloodline: 'stormeye', tier: 2, ap: 4, chakra: 22, range: [1, 6], power: 27, crit: 0.15, desc: 'Lightning answers your gaze, from far away.' }),
@@ -106,6 +109,44 @@ export const MOVES = {
   steelskin: J({ name: 'Steel Skin', style: 'bloodline', bloodline: 'steel', tier: 1, ap: 1, stamina: 10, target: 'self', effects: [E('def_up', 1)], desc: 'Your skin hardens to steel for a turn.' }),
   spikeburst: J({ name: 'Spike Burst', style: 'bloodline', bloodline: 'steel', tier: 2, ap: 4, stamina: 16, range: [0, 0], aoe: 2, target: 'hex', power: 28, effects: [E('poison', 2, 0.3)], desc: 'Steel spikes burst out in all directions.' }),
   ironmaiden: J({ name: 'Iron Maiden', style: 'bloodline', bloodline: 'steel', tier: 3, ap: 4, stamina: 20, chakra: 4, power: 48, crit: 0.12, effects: [E('armor_break', 2, 0.5), E('stun', 1, 0.25)], desc: 'A cage of blades closes around the target.' }),
+  // v0.20.0 S tier: Dragon Blood
+  dragonclaw: J({ name: 'Dragon Claw', style: 'bloodline', bloodline: 'dragon', tier: 0, ap: 3, chakra: 10, range: [1, 3], power: 18, effects: [E('armor_break', 2, 0.3)], desc: 'Claws of chakra tear through armour.' }),
+  dragonscale: J({ name: 'Dragon Scales', style: 'bloodline', bloodline: 'dragon', tier: 1, ap: 2, chakra: 14, target: 'self', shield: 0.12, effects: [E('shield', 3)], desc: 'Shining scales soak up damage worth 12% of your health for 3 turns.' }),
+  dragonroar: J({ name: 'Dragon Roar', style: 'bloodline', bloodline: 'dragon', tier: 2, ap: 4, chakra: 22, range: [0, 0], aoe: 2, target: 'hex', power: 30, effects: [E('weaken', 2, 0.5)], desc: 'A roar that shakes everything around you and saps their strength.' }),
+  heavendragon: J({ name: 'Heavenly Dragon', style: 'bloodline', bloodline: 'dragon', tier: 3, ap: 4, chakra: 30, range: [2, 5], aoe: 1, target: 'hex', power: 54, effects: [E('armor_break', 2, 0.5)], desc: 'A dragon of pure chakra dives on an area.' }),
+  // S tier: Void Eye
+  voidstep: J({ name: 'Void Step', style: 'bloodline', bloodline: 'void', tier: 0, ap: 3, chakra: 10, range: [1, 4], power: 16, dash: true, desc: 'Fold space: appear next to an enemy up to 4 hexes away and strike.' }),
+  riftpull: J({ name: 'Rift Pull', style: 'bloodline', bloodline: 'void', tier: 1, ap: 3, chakra: 14, range: [2, 5], power: 20, pull: 2, desc: 'A rift drags them up to 2 hexes towards you.' }),
+  nullseal: J({ name: 'Null Seal', style: 'bloodline', bloodline: 'void', tier: 2, ap: 3, chakra: 20, range: [1, 4], power: 26, effects: [E('silence', 2, 0.6)], desc: 'Seal their chakra in the void: no chakra jutsu for 2 turns.' }),
+  eventhorizon: J({ name: 'Event Horizon', style: 'bloodline', bloodline: 'void', tier: 3, ap: 4, chakra: 30, range: [1, 5], aoe: 1, target: 'hex', power: 50, effects: [E('slow', 2, 0.6), E('weaken', 2, 0.4)], desc: 'Space collapses on an area, slowing and weakening everyone in it.' }),
+  // B tier: Beast Blood
+  fangrush: J({ name: 'Fang Rush', style: 'bloodline', bloodline: 'beast', tier: 1, ap: 3, stamina: 8, range: [1, 3], power: 18, dash: true, desc: 'Pounce on an enemy up to 3 hexes away.' }),
+  feralhowl: J({ name: 'Feral Howl', style: 'bloodline', bloodline: 'beast', tier: 2, ap: 2, stamina: 12, target: 'self', effects: [E('atk_up', 2)], desc: 'Let the beast out: more damage for 2 turns.' }),
+  rendingclaws: J({ name: 'Rending Claws', style: 'bloodline', bloodline: 'beast', tier: 3, ap: 4, stamina: 18, power: 16, hits: 3, crit: 0.1, effects: [E('armor_break', 2, 0.2)], desc: 'Three savage swipes (power 16 each).' }),
+  // B tier: Crystal Blood
+  crystalshard: J({ name: 'Crystal Shard', style: 'bloodline', bloodline: 'crystal', tier: 1, ap: 3, chakra: 12, range: [1, 4], power: 19, crit: 0.1, desc: 'A sharp crystal flies at the target.' }),
+  prismguard: J({ name: 'Prism Guard', style: 'bloodline', bloodline: 'crystal', tier: 2, ap: 2, chakra: 16, target: 'self', shield: 0.14, effects: [E('shield', 3)], desc: 'A crystal shell soaks up damage worth 14% of your health for 3 turns.' }),
+  crystalcage: J({ name: 'Crystal Cage', style: 'bloodline', bloodline: 'crystal', tier: 3, ap: 4, chakra: 26, range: [1, 4], power: 40, effects: [E('root', 2, 0.6)], desc: 'Crystals grow around the target and may pin them in place.' }),
+  // B tier: Shadow Blood
+  shadowbind: J({ name: 'Shadow Bind', style: 'bloodline', bloodline: 'shadow', tier: 1, ap: 3, chakra: 12, range: [1, 4], power: 14, effects: [E('root', 1, 0.5)], desc: 'Your shadow grabs theirs and may hold them still.' }),
+  shadestep: J({ name: 'Shade Step', style: 'bloodline', bloodline: 'shadow', tier: 2, ap: 3, chakra: 16, range: [1, 4], power: 26, dash: true, effects: [E('confuse', 1, 0.3)], desc: 'Step through the shadows to an enemy up to 4 hexes away.' }),
+  nightveil: J({ name: 'Night Veil', style: 'bloodline', bloodline: 'shadow', tier: 3, ap: 4, chakra: 26, range: [0, 0], aoe: 2, target: 'hex', power: 36, effects: [E('confuse', 2, 0.5)], desc: 'Darkness floods everything around you.' }),
+  // B tier: Bone Blood
+  bonespear: J({ name: 'Bone Spear', style: 'bloodline', bloodline: 'bone', tier: 1, ap: 3, stamina: 8, range: [1, 2], power: 20, crit: 0.1, desc: 'A spear of bone from your own arm.' }),
+  bonearmor: J({ name: 'Bone Armour', style: 'bloodline', bloodline: 'bone', tier: 2, ap: 2, stamina: 12, target: 'self', effects: [E('def_up', 2)], desc: 'Bone plates cover you for 2 turns.' }),
+  boneforest: J({ name: 'Bone Forest', style: 'bloodline', bloodline: 'bone', tier: 3, ap: 4, stamina: 18, range: [1, 3], aoe: 1, target: 'hex', power: 42, effects: [E('slow', 2, 0.5)], desc: 'Sharp bones burst from the ground in an area.' }),
+  // C tier: Swift Blood
+  swiftstrike: J({ name: 'Swift Strike', style: 'bloodline', bloodline: 'swift', tier: 1, ap: 2, stamina: 6, power: 14, crit: 0.1, desc: 'A strike too fast to see.' }),
+  windfeet: J({ name: 'Wind Feet', style: 'bloodline', bloodline: 'swift', tier: 2, ap: 1, stamina: 10, target: 'self', effects: [E('speed_up', 1)], desc: 'Run like the wind: +2 AP next turn.' }),
+  // C tier: Keen Eye
+  pinpoint: J({ name: 'Pinpoint Throw', style: 'bloodline', bloodline: 'keen', tier: 1, ap: 3, stamina: 6, range: [2, 4], power: 17, acc: 1, crit: 0.15, desc: 'A throw that never misses.' }),
+  hawkeye: J({ name: 'Hawk Eye', style: 'bloodline', bloodline: 'keen', tier: 2, ap: 1, chakra: 10, target: 'self', effects: [E('focus_up', 2)], desc: 'Better aim and more critical hits for 2 turns.' }),
+  // C tier: Hardy Blood
+  headbutt: J({ name: 'Iron Headbutt', style: 'bloodline', bloodline: 'hardy', tier: 1, ap: 3, stamina: 8, power: 19, effects: [E('weaken', 1, 0.3)], desc: 'A headbutt that may leave them dizzy and weak.' }),
+  endure: J({ name: 'Endure', style: 'bloodline', bloodline: 'hardy', tier: 2, ap: 2, stamina: 12, target: 'self', heal: 0.06, effects: [E('def_up', 1)], desc: 'Grit your teeth: heal 6% and take less damage for a turn.' }),
+  // C tier: Spirit Blood
+  spiritbolt: J({ name: 'Spirit Bolt', style: 'bloodline', bloodline: 'spirit', tier: 1, ap: 3, chakra: 10, range: [1, 4], power: 17, desc: 'A bolt of pure spirit energy.' }),
+  calmmind: J({ name: 'Calm Mind', style: 'bloodline', bloodline: 'spirit', tier: 2, ap: 2, chakra: 12, target: 'self', effects: [E('regen', 2)], desc: 'Breathe deep and heal a little each turn for 2 turns.' }),
   // Always available
   focus: J({ name: 'Focus', style: 'none', tier: 0, ap: 2, target: 'self', desc: 'Restore stamina and chakra.' }),
   guard: J({ name: 'Guard', style: 'none', tier: 0, ap: 1, target: 'self', effects: [E('def_up', 1)], desc: 'Brace: take less damage until your next turn.' }),
@@ -195,13 +236,46 @@ export function gearStats(c) {
   return out;
 }
 export const ITEM_SLOTS = 3, ITEM_STACK = 10;
-export const BLOODLINES = {
-  verdant: { label: 'Verdant Blood', icon: '🌳', main: 'willpower', sec: 'strength', desc: 'Living wood answers your call.', passive: 'Heal 1.5% of your health at the start of each turn.' },
-  frost: { label: 'Frost Blood', icon: '❄️', main: 'intelligence', sec: 'agility', desc: 'Your chakra freezes the air.', passive: '+4% accuracy with every attack.' },
-  magma: { label: 'Magma Blood', icon: '🌋', main: 'intelligence', sec: 'strength', desc: 'Molten rock flows in your veins.', passive: '+4% damage with every attack.' },
-  stormeye: { label: 'Storm Eye', icon: '👁️', main: 'agility', sec: 'willpower', desc: 'Eyes that read every move.', passive: '+3% chance to dodge.' },
-  steel: { label: 'Steel Blood', icon: '⚔️', main: 'strength', sec: 'agility', desc: 'A body forged like a blade.', passive: 'Take 4% less damage.' },
+// v0.20.0: bloodlines come in four tiers. Rarer tiers get stronger passives and more jutsu.
+// odds: chance of awakening a bloodline of that tier at the Genin exam (halved for a second try at the Chunin exam)
+export const BLOOD_TIERS = {
+  S: { label: 'S-tier', color: '#e8b030', odds: 0.005, desc: 'Legendary. About 1 ninja in 200.' },
+  A: { label: 'A-tier', color: '#a05ad8', odds: 0.02, desc: 'Rare. About 1 ninja in 50.' },
+  B: { label: 'B-tier', color: '#3c8ad8', odds: 0.05, desc: 'Uncommon. About 1 ninja in 20.' },
+  C: { label: 'C-tier', color: '#4aa858', odds: 0.12, desc: 'Common for a bloodline. About 1 ninja in 8.' },
 };
+// passives: dmg (+damage), dr (damage taken down), acc, dodge, crit, hp (+max health), ch (+max chakra), regen (health a turn)
+export const BLOODLINES = {
+  // S tier (4 jutsu, Academy to Jonin)
+  dragon: { tier: 'S', label: 'Dragon Blood', icon: '🐉', main: 'intelligence', sec: 'strength', desc: 'The blood of the old sky dragons.', passive: '+6% damage, and take 3% less damage.', dmg: 0.06, dr: 0.03 },
+  void: { tier: 'S', label: 'Void Eye', icon: '🌀', main: 'willpower', sec: 'agility', desc: 'An eye that folds space itself.', passive: '+5% dodge and +5% accuracy.', dodge: 0.05, acc: 0.05 },
+  // A tier (the original five; 4 jutsu each)
+  verdant: { tier: 'A', label: 'Verdant Blood', icon: '🌳', main: 'willpower', sec: 'strength', desc: 'Living wood answers your call.', passive: 'Heal 1.5% of your health at the start of each turn.', regen: 0.015 },
+  frost: { tier: 'A', label: 'Frost Blood', icon: '❄️', main: 'intelligence', sec: 'agility', desc: 'Your chakra freezes the air.', passive: '+4% accuracy with every attack.', acc: 0.04 },
+  magma: { tier: 'A', label: 'Magma Blood', icon: '🌋', main: 'intelligence', sec: 'strength', desc: 'Molten rock flows in your veins.', passive: '+4% damage with every attack.', dmg: 0.04 },
+  stormeye: { tier: 'A', label: 'Storm Eye', icon: '👁️', main: 'agility', sec: 'willpower', desc: 'Eyes that read every move.', passive: '+4% chance to dodge.', dodge: 0.04 },
+  steel: { tier: 'A', label: 'Steel Blood', icon: '⚔️', main: 'strength', sec: 'agility', desc: 'A body forged like a blade.', passive: 'Take 4% less damage.', dr: 0.04 },
+  // B tier (3 jutsu, Genin to Jonin)
+  beast: { tier: 'B', label: 'Beast Blood', icon: '🐺', main: 'strength', sec: 'agility', desc: 'A wild spirit runs in your family.', passive: '+2% damage and +3% critical hits.', dmg: 0.02, crit: 0.03 },
+  crystal: { tier: 'B', label: 'Crystal Blood', icon: '💎', main: 'intelligence', sec: 'willpower', desc: 'Your chakra hardens into crystal.', passive: '+5% maximum health.', hp: 0.05 },
+  shadow: { tier: 'B', label: 'Shadow Blood', icon: '🌑', main: 'agility', sec: 'willpower', desc: 'Your shadow moves on its own.', passive: '+2% dodge and +2% accuracy.', dodge: 0.02, acc: 0.02 },
+  bone: { tier: 'B', label: 'Bone Blood', icon: '🦴', main: 'strength', sec: 'willpower', desc: 'Bones as hard as iron.', passive: 'Take 3% less damage.', dr: 0.03 },
+  // C tier (2 jutsu, Genin and Chunin)
+  swift: { tier: 'C', label: 'Swift Blood', icon: '💨', main: 'agility', sec: 'strength', desc: 'Your family was always the fastest.', passive: '+2% dodge.', dodge: 0.02 },
+  keen: { tier: 'C', label: 'Keen Eye', icon: '🎯', main: 'agility', sec: 'intelligence', desc: 'Eyes like a hawk.', passive: '+3% accuracy.', acc: 0.03 },
+  hardy: { tier: 'C', label: 'Hardy Blood', icon: '🪨', main: 'strength', sec: 'willpower', desc: 'Tough as the mountains.', passive: '+4% maximum health.', hp: 0.04 },
+  spirit: { tier: 'C', label: 'Spirit Blood', icon: '🕯️', main: 'willpower', sec: 'intelligence', desc: 'Deep wells of chakra.', passive: '+10% maximum chakra and +2% damage.', ch: 0.1, dmg: 0.02 },
+};
+export const bloodBonus = (u, k) => (!u || u.npc || !u.bloodline || !BLOODLINES[u.bloodline] ? 0 : BLOODLINES[u.bloodline][k] || 0);
+// pick a bloodline (or none) from one roll in [0,1): tiers by odds, then evenly within the tier. oddsScale 0.5 = Chunin re-test
+export function rollBloodline(r1, r2, oddsScale = 1) {
+  let acc = 0;
+  for (const t of ['S', 'A', 'B', 'C']) {
+    acc += BLOOD_TIERS[t].odds * oddsScale;
+    if (r1 < acc) { const ids = Object.keys(BLOODLINES).filter((k) => BLOODLINES[k].tier === t); return ids[Math.min(ids.length - 1, Math.floor(r2 * ids.length))]; }
+  }
+  return null;
+}
 export const STYLE_STATS = { taijutsu: ['strength', 'agility'], bukijutsu: ['agility', 'strength'], ninjutsu: ['intelligence', 'willpower'], genjutsu: ['willpower', 'intelligence'] };
 // Enemy techniques: f = multiplier of the enemy's attack stat
 const EM = (o) => ({ ap: 2, range: [1, 1], aoe: 0, f: 1, acc: 0.92, target: 'enemy', effects: [], ...o });
@@ -352,7 +426,7 @@ function mkUnit(id, spec, c, r, team) {
 }
 export const other = (side) => (side === 'a' ? 'b' : 'a');
 export function hasStatus(u, k) { return u.effects.some((e) => e.k === k && e.turns > 0); }
-function addStatus(u, k, turns) { const e = u.effects.find((x) => x.k === k); if (e) e.turns = Math.max(e.turns, turns); else u.effects.push({ k, turns }); }
+function addStatus(u, k, turns, amt) { const e = u.effects.find((x) => x.k === k); if (e) { e.turns = Math.max(e.turns, turns); if (amt) e.amt = Math.max(e.amt || 0, amt); } else u.effects.push(amt ? { k, turns, amt } : { k, turns }); }
 
 export const foesOf = (s, u) => Object.values(s.units).filter((x) => x.team !== u.team && x.hp > 0);
 const teamAlive = (s, team) => Object.values(s.units).some((x) => x.team === team && x.hp > 0 && !x.summon); // summons never keep a team in the fight
@@ -367,11 +441,12 @@ function startTurn(s, side, ev) {
   u.ap = apMax(u) + (hasStatus(u, 'speed_up') ? 2 : 0) - (hasStatus(u, 'slow') ? 2 : 0);
   if (!u.npc) { u.st = Math.min(u.stmax, u.st + 3); u.ch = Math.min(u.chmax, u.ch + 2); }
   for (const k of ['burn', 'poison']) if (hasStatus(u, k)) {
-    const d = Math.max(1, Math.round(u.hpmax * (k === 'burn' ? 0.06 : 0.05) * (u.boss ? 0.25 : 1))); u.hp = Math.max(0, u.hp - d);
+    const e = u.effects.find((x) => x.k === k);
+    const d = e && e.amt ? e.amt : Math.max(1, Math.round(u.hpmax * DOT[k] * (u.boss ? 0.25 : 1) * (s.pvp && !u.npc ? pvpScale(u.level) : 1))); u.hp = Math.max(0, u.hp - d);
     ev.push({ t: 'dot', who: side, k, dmg: d });
   }
-  if (!u.npc && u.bloodline === 'verdant' && u.hp > 0 && u.hp < u.hpmax) { const h = Math.max(1, Math.round(u.hpmax * 0.015)); u.hp = Math.min(u.hpmax, u.hp + h); ev.push({ t: 'heal', who: side, amount: h, bl: true }); }
-  if (hasStatus(u, 'regen')) { const h = Math.round(u.hpmax * 0.06); u.hp = Math.min(u.hpmax, u.hp + h); ev.push({ t: 'heal', who: side, amount: h }); }
+  if (bloodBonus(u, 'regen') && u.hp > 0 && u.hp < u.hpmax) { const h = Math.max(1, Math.round(u.hpmax * bloodBonus(u, 'regen') * (s.pvp ? pvpScale(u.level) : 1))); u.hp = Math.min(u.hpmax, u.hp + h); ev.push({ t: 'heal', who: side, amount: h, bl: true }); }
+  if (hasStatus(u, 'regen')) { const h = Math.round(u.hpmax * 0.06 * (s.pvp && !u.npc ? pvpScale(u.level) : 1)); u.hp = Math.min(u.hpmax, u.hp + h); ev.push({ t: 'heal', who: side, amount: h }); }
   if (u.hp <= 0) { ev.push({ t: 'down', who: side }); if (checkWipe(s, ev)) return; return endTurn(s, ev); }
   if (hasStatus(u, 'stun')) { u.ap = 0; addStatus(u, 'steady', 2); ev.push({ t: 'stunned', who: side }); }
   ev.push({ t: 'turn', who: side, ap: u.ap });
@@ -396,7 +471,7 @@ function summonActs(s, side, ev) {
   if (!m || m.hp <= 0 || !m.summon) return;
   if (!owner || owner.hp <= 0) { m.hp = 0; ev.push({ t: 'unsummon', who: sid }); return; }
   m.ap = apMax(m) + (hasStatus(m, 'speed_up') ? 2 : 0) - (hasStatus(m, 'slow') ? 2 : 0);
-  for (const k of ['burn', 'poison']) if (hasStatus(m, k)) { const d = Math.max(1, Math.round(m.hpmax * (k === 'burn' ? 0.06 : 0.05))); m.hp = Math.max(0, m.hp - d); ev.push({ t: 'dot', who: sid, k, dmg: d }); }
+  for (const k of ['burn', 'poison']) if (hasStatus(m, k)) { const e = m.effects.find((x) => x.k === k); const d = e && e.amt ? e.amt : Math.max(1, Math.round(m.hpmax * DOT[k] * (s.pvp && m.level ? pvpScale(m.level) : 1))); m.hp = Math.max(0, m.hp - d); ev.push({ t: 'dot', who: sid, k, dmg: d }); }
   if (m.hp > 0 && !hasStatus(m, 'stun')) {
     const real = s.side; s.side = sid; ev.push({ t: 'sturn', who: sid });
     for (let i = 0; i < 8 && s.status === 'active' && m.hp > 0; i++) {
@@ -456,7 +531,7 @@ function statsFor(u, m) {
   const p = STYLE_STATS[m.style]; return p ? [u.stats[p[0]] || 0, u.stats[p[1]] || 0] : [0, 0];
 }
 export function defenceOf(u) { return u.npc ? u.def : 3 + u.level * 1.5 + (u.stats.strength || 0) * 0.6 + (u.gear ? u.gear.def : 0); }
-export function dodgeOf(u) { return u.npc ? 0.05 : Math.min(0.3, (u.stats.agility || 0) * 0.004 + (u.gear ? u.gear.dodge : 0) + (u.bloodline === 'stormeye' ? 0.03 : 0)); }
+export function dodgeOf(u) { return u.npc ? 0.05 : Math.min(0.3, (u.stats.agility || 0) * 0.004 + (u.gear ? u.gear.dodge : 0) + bloodBonus(u, 'dodge')); }
 // player-vs-player damage scale by level: keeps duels around 5-6 turns at every rank
 const PVP_TABLE = [[20, 1], [25, 0.72], [30, 0.6], [40, 0.33], [50, 0.26], [60, 0.22]];
 export function pvpScale(level) {
@@ -484,8 +559,7 @@ export function damage(s, u, t, m, roll = true) {
   if (el === 'lightning' && terrainAt(s, t.c, t.r) === 'water') mult *= 1.2;
   if (el === 'lightning' && t.gear && t.gear.lightningResist) mult *= 1 - t.gear.lightningResist;
   if (el && t.gear && t.gear.resist && t.gear.resist[el]) mult *= 1 - t.gear.resist[el];
-  if (!u.npc && u.bloodline === 'magma') mult *= 1.04;
-  if (!t.npc && t.bloodline === 'steel') mult *= 0.96;
+  mult *= (1 + bloodBonus(u, 'dmg')) * (1 - bloodBonus(t, 'dr'));
   if (s.pvp && (!u.npc || u.summon) && (!t.npc || t.summon)) mult *= pvpScale(u.level); // ninja vs ninja (and their summons): longer, more tactical duels
   return { dmg: Math.max(1, Math.round(base * mult - defenceOf(t) * 0.5)), mult: elementMult(el, t.elements[0]) };
 }
@@ -500,7 +574,7 @@ function strike(s, u, m, moveId, targets, e) {
   for (const foe of targets) {
     let landed = false;
     for (let i = 0; i < n && foe.hp > 0; i++) {
-      const acc = m.acc + (!u.npc && u.bloodline === 'frost' ? 0.04 : 0) + (hasStatus(u, 'focus_up') ? 0.1 : 0) - (hasStatus(u, 'confuse') ? 0.4 : 0) - dodgeOf(foe) - (terrainAt(s, foe.c, foe.r) === 'grass' ? 0.1 : 0);
+      const acc = m.acc + bloodBonus(u, 'acc') + (hasStatus(u, 'focus_up') ? 0.1 : 0) - (hasStatus(u, 'confuse') ? 0.4 : 0) - dodgeOf(foe) - (terrainAt(s, foe.c, foe.r) === 'grass' ? 0.1 : 0);
       let hit = rand(s) < acc;
       const h = { who: foe.id, hit, dodge: !hit && rand(s) < 0.5 };
       if (hit && hasStatus(foe, 'sub')) { // the log takes the hit; the ninja reappears away from the attacker
@@ -515,7 +589,7 @@ function strike(s, u, m, moveId, targets, e) {
         e.hits.push(h); break;
       }
       if (hit) {
-        const critC = (m.crit || 0) + (u.npc ? 0 : (u.stats.agility || 0) * 0.002) + (hasStatus(u, 'focus_up') ? 0.15 : 0);
+        const critC = (m.crit || 0) + (u.npc ? 0 : (u.stats.agility || 0) * 0.002) + bloodBonus(u, 'crit') + (hasStatus(u, 'focus_up') ? 0.15 : 0);
         const { dmg: d0, mult } = damage(s, u, foe, mAll), dmg = n > 1 ? Math.max(1, Math.round(d0 / n)) : d0;
         const crit = rand(s) < critC; let d = crit ? Math.round(dmg * 1.6) : dmg;
         if (hasStatus(foe, 'shield') && foe.shieldHp > 0) { // Water Barrier soaks the blow first
@@ -534,8 +608,8 @@ function strike(s, u, m, moveId, targets, e) {
           if (foe.gear && foe.gear.stunResist && x.k === 'stun' && rand(s) < foe.gear.stunResist) continue;
           if (x.k === 'stun' && hasStatus(foe, 'steady')) continue;
           if (hasStatus(foe, x.k) && h.effects.includes(x.k)) continue;
-          const chance = Math.min(DEBUFF_CAP, x.chance + (!u.npc && x.chance < 1 ? (u.stats.willpower || 0) * 0.003 : 0));
-          if (rand(s) < chance) { addStatus(foe, x.k, x.turns); h.effects.push(x.k); }
+          const chance = Math.min(x.k === 'stun' ? STUN_CAP : DEBUFF_CAP, x.chance + (!u.npc && x.chance < 1 ? (u.stats.willpower || 0) * (x.k === 'stun' ? 0.0015 : 0.003) : 0));
+          if (rand(s) < chance) { addStatus(foe, x.k, x.turns, DOT_HIT[x.k] && h.dmg ? Math.max(1, Math.round(h.dmg * DOT_HIT[x.k])) : 0); h.effects.push(x.k); }
         }
         landed = true;
         if (foe.boss && !foe.enraged && foe.hp > 0 && foe.hp < foe.hpmax / 2) { foe.enraged = true; addStatus(foe, 'atk_up', 99); h.enrage = true; }
@@ -657,7 +731,7 @@ export function act(s, side, a) {
     }
     if (wallKeys) { s.rocks.push(...wallKeys); s.walls = s.walls || []; s.walls.push({ owner: side, ttl: m.wall + 1, keys: wallKeys }); ev.push({ t: 'wall', who: side, keys: wallKeys }); return ev; }
     if (a.move === 'focus') { const g = 12 + u.level; u.st = Math.min(u.stmax, u.st + g); u.ch = Math.min(u.chmax, u.ch + g); e.focus = g; }
-    if (m.heal) { const h = Math.round(u.hpmax * m.heal); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
+    if (m.heal) { const h = Math.round(u.hpmax * m.heal * (s.pvp && !u.npc ? pvpScale(u.level) : 1)); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
     if (m.cleanse) { e.cured = u.effects.filter((x) => DEBUFFS.includes(x.k)).map((x) => x.k); u.effects = u.effects.filter((x) => !DEBUFFS.includes(x.k)); }
     if (m.dispel) { const gone = tgt.effects.filter((x) => BUFFS.includes(x.k)).map((x) => x.k); tgt.effects = tgt.effects.filter((x) => !BUFFS.includes(x.k)); e.hits.push({ who: tgt.id, hit: true, dmg: 0, dispelled: gone, effects: [] }); return ev; }
     if (m.target === 'self') { for (const x of m.effects) addStatus(u, x.k, x.turns + 1); e.self = m.effects.map((x) => x.k); if (m.shield) { u.shieldHp = Math.round(u.hpmax * m.shield); e.shield = u.shieldHp; } }
@@ -784,10 +858,10 @@ export function loadoutItems(c) {
 }
 export function playerSpec(c, jl, pools) {
   const elements = [c.element, c.element2].filter(Boolean);
-  const g = gearStats(c), hpx = 1 + g.hp;
+  const g = gearStats(c), bl = BLOODLINES[c.bloodline] || {}, hpx = 1 + g.hp + (bl.hp || 0), chx = 1 + (bl.ch || 0);
   return { uid: c.user_id || null, name: c.name, look: c.appearance, kind: 'ninja', level: c.level, stats: { strength: c.strength, agility: c.agility, intelligence: c.intelligence, willpower: c.willpower },
     elements, bloodline: c.bloodline || null, moves: [...loadoutMoves(c).pick, ...(g.weapon ? ['slash'] : []), ...ALWAYS, ...COUNTERS.filter((id) => (c.scrolls || []).includes(id))], items: loadoutItems(c), jl: jl || {}, gear: g,
-    hpmax: Math.round(pools.pmax * hpx), stmax: pools.pstmax, chmax: pools.pchmax, hp: Math.round(pools.php * hpx), st: pools.pst, ch: pools.pch };
+    hpmax: Math.round(pools.pmax * hpx), stmax: pools.pstmax, chmax: Math.round(pools.pchmax * chx), hp: Math.round(pools.php * hpx), st: pools.pst, ch: Math.round(pools.pch * chx) };
 }
 // st: battle state with foe {hp,atk,def,kit,element,level} and enemy {name,kind,look}
 export function enemySpec(st) {
