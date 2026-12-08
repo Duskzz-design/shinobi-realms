@@ -746,7 +746,7 @@ export function loadoutMoves(c) {
   const known = knownMoves({ rankIndex: ri, elements, bloodline: c.bloodline, scrolls: c.scrolls || [] }).filter((m) => !ALWAYS.includes(m) && !MOVES[m].counter);
   const slots = c.jutsu_slots || 6, saved = (c.loadout && c.loadout.jutsu) || [];
   let pick = saved.filter((m) => known.includes(m)).slice(0, slots);
-  if (!pick.length) pick = [...known].sort((a, b) => MOVES[b].tier - MOVES[a].tier).slice(0, slots);
+  if (!pick.length) pick = [...known].filter((m) => !MOVES[m].summon).sort((a, b) => MOVES[b].tier - MOVES[a].tier).slice(0, slots); // summons only when chosen
   return { known, pick, slots };
 }
 export function loadoutItems(c) {
