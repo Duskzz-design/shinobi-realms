@@ -20,6 +20,7 @@ import { openRamen, hpBarHTML } from './ramen.js';
 import { openGear } from './gear.js';
 import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ACH, rewardText } from './rewards.js';
+import { openClan } from './clanui.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
 import { setupDuels } from './duelui.js';
@@ -71,7 +72,7 @@ export async function enterWorld(app, char, hooks) {
     <div class="sleep-bar" id="sleepBar" hidden>💤 <span>You are asleep: nobody can challenge or attack you. You can chat and look around, but not fight or train.</span><button class="btn small primary" id="wakeBtn">☀️ Wake up</button></div>
     <button class="prompt" id="prompt" hidden></button>
     <div class="chat" id="chat">
-      <div class="chat-tabs"><button data-ch="village" class="on">Village</button><button data-ch="world">World</button><button class="chat-close" id="chatClose" aria-label="Close chat">✕</button></div>
+      <div class="chat-tabs"><button data-ch="village" class="on">Village</button><button data-ch="world">World</button><button data-ch="clan" hidden>Clan</button><button class="chat-close" id="chatClose" aria-label="Close chat">✕</button></div>
       <div class="chat-log" id="log"></div>
       <form class="chat-form" id="chatForm"><input id="chatIn" maxlength="120" placeholder="${char.trial ? 'Save your ninja to chat' : isTouch ? 'Say something…' : 'Press Enter to chat'}" autocomplete="off" ${char.trial ? 'readonly' : ''}><button class="btn small primary" type="submit">${char.trial ? 'Save' : 'Send'}</button></form>
     </div>
@@ -79,6 +80,7 @@ export async function enterWorld(app, char, hooks) {
     <div class="menu scroll" id="menu" hidden>
       <button class="btn ghost" id="mProfile">My Ninja & training</button>
       <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
+      <button class="btn ghost" id="mClan">🏯 Clan</button>
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
       <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
@@ -250,7 +252,7 @@ export async function enterWorld(app, char, hooks) {
     if (ev !== 'msg' || !p || seenMsg.has(p.id)) return;
     seenMsg.add(p.id);
     if (muted.has(p.uid)) return;
-    addMsg({ mid: p.id, id: p.uid, name: String(p.name), village: p.village, text: String(p.text), ch: p.ch === 'world' ? 'world' : 'village' });
+    addMsg({ mid: p.id, id: p.uid, name: String(p.name), village: p.village, text: String(p.text), ch: p.ch === 'world' || p.ch === 'clan' ? p.ch : 'village' });
     if (p.ch === 'village' && p.uid !== me.id) bubbles.set(p.uid, { text: String(p.text), until: performance.now() + 5000 });
   }
   async function announce(text, ch) { try { onChat('msg', await net.say(text, ch)); } catch {} }
@@ -315,6 +317,19 @@ export async function enterWorld(app, char, hooks) {
   const shop = (tab) => openShop(root, char, () => refreshPlate(), tab);
   const gear = () => openGear(root, char, { onChange: () => refreshPlate(), openShop: () => shop('weapons') });
   root.querySelector('#mGear').onclick = () => { menu.hidden = true; gear(); };
+  // v0.21.0 clans: the clan tag shows above your name, and clan members get a Clan chat tab
+  let clanRoom = null, clanRoomId = null;
+  async function refreshClan(fresh) {
+    try { if (!fresh) { const d = await net.clanMy(); char.clan = d && d.clan ? { id: d.clan.id, tag: d.clan.tag, name: d.clan.name, emblem: d.clan.emblem, role: d.me } : null; } } catch { return; }
+    const id = char.clan ? char.clan.id : null, tabB = root.querySelector('.chat-tabs [data-ch="clan"]');
+    tabB.hidden = !id; if (!id && chatTab === 'clan') root.querySelector('.chat-tabs [data-ch="village"]').click();
+    room?.track(meta());
+    if (id === clanRoomId) return;
+    try { clanRoom && clanRoom.leave && clanRoom.leave(); } catch {}
+    clanRoom = null; clanRoomId = id;
+    if (id) try { clanRoom = await net.joinRoom('chat:clan:' + id, { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 }); } catch {}
+  }
+  root.querySelector('#mClan').onclick = () => { menu.hidden = true; openClan(root, char, { onChange: () => refreshClan(true), openProfile: (uid) => openProfile(root, { userId: uid }) }); };
   root.querySelector('#wakeBtn').onclick = () => toggleSleep(false);
   setTimeout(refreshSleep, 0);
   root.querySelector('#trainBtn').onclick = () => train();
@@ -502,7 +517,7 @@ export async function enterWorld(app, char, hooks) {
   let room = null, chatRooms = [], lastTrack = 0, lastSave = performance.now(), savedAt = { x: 0, y: 0 };
   const BUILD = VERSION;
   let newerSeen = false;
-  const meta = () => ({ v: BUILD, id: me.id, asleep: !!char.asleep_since, title: char.title || null, name: me.name, village: me.village, rank: me.rank, level: me.level, look: me.look, x: Math.round(me.x), y: Math.round(me.y), dir: me.dir });
+  const meta = () => ({ v: BUILD, id: me.id, asleep: !!char.asleep_since, title: char.title || null, clan: char.clan ? char.clan.tag : null, name: me.name, village: me.village, rank: me.rank, level: me.level, look: me.look, x: Math.round(me.x), y: Math.round(me.y), dir: me.dir });
   // Movement is sent as "I'm here, heading there" once per click; everyone replays the walk locally.
   function announceMove() { if (room) room.send('mv', { id: me.id, x: Math.round(me.x), y: Math.round(me.y), tx: dest ? Math.round(dest.x) : Math.round(me.x), ty: dest ? Math.round(dest.y) : Math.round(me.y), dir: me.dir }); }
   let helloTimer = null; // when someone new arrives, tell them where we are (once, batched)
@@ -556,6 +571,7 @@ export async function enterWorld(app, char, hooks) {
     chatRooms = await Promise.all([
       net.joinRoom('chat:village:' + char.village, { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 }),
       net.joinRoom('chat:world', { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 })]);
+    refreshClan();
   } catch (e) { addMsg({ sys: true, text: 'Could not connect to other players. You can still explore.' }); console.error(e); }
 
   // ---------- loop ----------
@@ -632,7 +648,7 @@ export async function enterWorld(app, char, hooks) {
       list.push({ y: n.y, draw: () => {
         ctx.fillStyle = 'rgba(30,20,10,.28)'; ctx.fillRect(Math.round((n.x - 6 - camX) * sc), Math.round((n.y - 1 - camY) * sc), 12 * sc, 2 * sc);
         ctx.drawImage(spr, Math.round((x - camX) * sc), Math.round((y - camY) * sc), spr.width * sc, spr.height * sc);
-      }, label: { x: n.x, y: n.y - 32, name: ((isMe ? !!char.asleep_since : n.meta?.asleep) ? '💤 ' : '') + (n.name || n.meta?.name), lv: isMe ? char.level : +n.meta?.level || 0, me: isMe, id: n.id || n.meta?.id } });
+      }, label: { x: n.x, y: n.y - 32, name: ((isMe ? !!char.asleep_since : n.meta?.asleep) ? '💤 ' : '') + ((isMe ? char.clan?.tag : n.meta?.clan) ? `[${isMe ? char.clan.tag : String(n.meta.clan).slice(0, 4)}] ` : '') + (n.name || n.meta?.name), lv: isMe ? char.level : +n.meta?.level || 0, me: isMe, id: n.id || n.meta?.id } });
     };
     for (const o of others.values()) drawNinja(o, o.meta.look, false);
     drawNinja(me, me.look, true);
@@ -705,7 +721,7 @@ export async function enterWorld(app, char, hooks) {
     removeEventListener('keydown', onKey); removeEventListener('resize', resize); watcher.stop();
     document.body.classList.remove('in-world');
     try { await net.savePosition(me.x, me.y); } catch {}
-    room?.leave(); chatRooms.forEach((r) => r.leave()); duels.stop(); clearInterval(champTimer); clearInterval(injTick);
+    room?.leave(); chatRooms.forEach((r) => r.leave()); try { clanRoom?.leave(); } catch {} duels.stop(); clearInterval(champTimer); clearInterval(injTick);
   }
   // the page may be frozen and later restored (phones, back button): pause instead of leaving for good; joinRoom rejoins on return
   addEventListener('pagehide', (e) => { if (e.persisted) room?.pause?.(); else room?.leave(); });

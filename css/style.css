@@ -909,3 +909,28 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .ach { display: flex; align-items: center; gap: 8px; background: #fff4dc; box-shadow: 0 0 0 2px #c8945a; padding: 6px 8px; text-align: left; }
 .ach > span { font-size: 28px; } .ach div { flex: 1; display: flex; flex-direction: column; } .ach small { font-size: 13px; } .ach i { font-style: normal; color: #2a7a2a; font-weight: bold; white-space: nowrap; }
 .bry { font-style: normal; color: #2a7a2a; }
+/* v0.21.0 clans */
+.clan .cl-head { display: flex; gap: 10px; align-items: center; margin: 4px 0 8px; text-align: left; }
+.cl-emb { font-size: 38px; } .cl-emb.sm { font-size: 26px; }
+.cl-head small { display: block; } .cl-name { font-size: 19px; } .cl-tag { color: #8a5a2a; }
+.cl-tabs { display: flex; gap: 4px; margin-bottom: 8px; } .cl-tabs button { flex: 1; padding: 6px 4px; background: #e9dcc0; border: 0; box-shadow: 0 0 0 2px #8a7a5a; font: inherit; cursor: pointer; }
+.cl-tabs button.on { background: #fff4c0; box-shadow: 0 0 0 3px #e8b030; }
+.cl-pane { text-align: left; } .cl-pane h4 { margin: 10px 0 4px; } .cl-pane h4 small { font-weight: normal; color: #6a5a3a; }
+.cl-bank, .cl-perk, .cl-goal, .cl-invite { background: #fff4dc; box-shadow: 0 0 0 2px #c8945a; padding: 6px 8px; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.cl-perk.on { box-shadow: 0 0 0 3px #c43c32; background: #ffe9d8; }
+.cl-don, .cl-inv { display: flex; gap: 6px; } .cl-don input, .cl-inv input { flex: 1; min-width: 0; font: inherit; padding: 4px 6px; }
+.cl-goal small, .cl-perk small, .cl-bank small { display: block; color: #5a4a2a; }
+.cl-goal.done { box-shadow: 0 0 0 2px #2a8a3a; } .cl-bar { height: 10px; background: #e2d3b0; box-shadow: 0 0 0 1px #8a7a5a; } .cl-bar i { display: block; height: 100%; background: #4aa858; }
+.cl-mem { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; max-height: 46vh; overflow: auto; }
+.cl-m { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px; background: #fbf1da; }
+.cl-m small { color: #5a4a2a; } .cl-act { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+.cl-m .dot { width: 8px; height: 8px; background: #a09070; display: inline-block; } .cl-m .dot.on { background: #3ab84a; }
+.lnk { background: none; border: 0; padding: 0; font: inherit; font-weight: bold; color: #6a2a1a; cursor: pointer; text-decoration: underline; }
+.btn.tiny { padding: 2px 6px; font-size: 13px; }
+.cl-log { max-height: 50vh; overflow: auto; } .cl-log p { margin: 3px 0; font-size: 14px; } .cl-log small { color: #7a6a4a; margin-right: 4px; }
+.cl-invite { flex-direction: row; align-items: center; flex-wrap: wrap; } .cl-invite > div { flex: 1; min-width: 150px; } .cl-invite small { display: block; }
+.cl-new { display: flex; flex-direction: column; gap: 6px; text-align: left; } .cl-new label { display: flex; flex-direction: column; font-size: 14px; } .cl-new input[type=text], .cl-new input:not([type]) { font: inherit; padding: 4px 6px; }
+.cl-embs { display: flex; flex-wrap: wrap; gap: 4px; } .cl-embs label { cursor: pointer; } .cl-embs input { position: absolute; opacity: 0; }
+.cl-embs span { display: inline-block; font-size: 24px; padding: 2px 4px; box-shadow: 0 0 0 2px #d8c8a0; } .cl-embs input:checked + span { box-shadow: 0 0 0 3px #e8b030; background: #fff4c0; }
+.cl-embs input:focus-visible + span { outline: 2px solid #1a0f08; }
+.tag.clan { background: #3a2a5a; color: #fff; }
