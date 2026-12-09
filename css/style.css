@@ -894,7 +894,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 /* v0.20.0 bloodline tiers */
 .btier { display: inline-block; background: var(--bt, #c43c8a); color: #fff; font-weight: bold; padding: 1px 6px; margin: 0 0 4px; box-shadow: 0 0 0 2px #1a0f08; text-shadow: 1px 1px 0 #1a0f08; }
 .btier.sm { padding: 0 4px; margin: 0 2px; font-size: .85em; vertical-align: 1px; }
-.blood[class*="tier-"] { box-shadow: 0 0 0 3px var(--bt); }
+.blood[class*="tier-"] { box-shadow: 0 0 0 3px var(--bt); background: #fff4dc; }
 .blood.tier-S { background: linear-gradient(110deg, #fff4dc 30%, #ffe9a8 45%, #fff4dc 60%); background-size: 300% 100%; animation: bshine 2.4s steps(24) infinite; }
 @keyframes bshine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .blood.tier-S { animation: none; } }
