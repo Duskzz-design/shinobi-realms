@@ -57,6 +57,12 @@ export async function openProfile(root, { userId = null, name = null, onChange =
   try { p = await net.getProfile({ userId, name }); }
   catch (err) { el.querySelector('.pf').innerHTML = `<p class="err">${esc(err.message)}</p><button class="btn ghost" data-x>Close</button>`; el.querySelector('[data-x]').onclick = close; return el; }
   render();
+  // v0.21.0: the ninja's clan, if any (fetched separately so older servers still show the profile)
+  net.clanPublic(p.user_id).then((k) => {
+    const slot = el.querySelector('.pf-clan'); if (!k || !slot) return;
+    const EMB = { scroll: '📜', dragon: '🐉', fox: '🦊', wolf: '🐺', eagle: '🦅', moon: '🌙', fire: '🔥', wave: '🌊', bolt: '⚡', leaf: '🍃', blade: '🗡️', blossom: '🌸' };
+    slot.innerHTML = `<span class="tag clan" title="${esc(k.motto || '')}">${EMB[k.emblem] || '📜'} ${esc(k.name)} [${esc(k.tag)}]${k.role === 'leader' ? ' · Leader' : k.role === 'officer' ? ' · Officer' : ''}</span>`;
+  }).catch(() => {});
   return el;
 
   function render() {
@@ -83,7 +89,7 @@ export async function openProfile(root, { userId = null, name = null, onChange =
           ${p.title ? `<p class="ttl">🏆 ${esc(p.title)}</p>` : ''}
           <p class="pf-rank">${esc(p.rank)} · Lv ${p.level}</p>
           <p class="pf-vil" style="color:${v.dark}"><b>${esc(v.name)}</b></p>
-          <p class="pf-tags">${p.kage ? '<span class="tag gold">👑 Kage</span>' : ''}${p.anbu ? `<span class="tag">🎭 ANBU · ${esc(p.anbu)}</span>` : ''}</p>
+          <p class="pf-tags"><span class="pf-clan"></span>${p.kage ? '<span class="tag gold">👑 Kage</span>' : ''}${p.anbu ? `<span class="tag">🎭 ANBU · ${esc(p.anbu)}</span>` : ''}</p>
         </div>
       </div>
       <div class="pf-info">

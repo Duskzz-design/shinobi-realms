@@ -61,6 +61,13 @@ export const PAGES = [
     <p>Chunin from level 18 can take <b>The Summoning Trials</b> on the World Map. Pass all four trials and the 📚 <b>Library</b> will let you sign <b>summoning contracts</b>: the 🐺 Ninja Hound, 🐗 War Boar, 🐍 Great Serpent and 🐈‍⬛ Shadow Cat.</p>
     <p>A contract is a jutsu that takes a loadout slot. In battle it calls your beast next to you. It acts on its own right after each of your turns for <b>4 turns</b>, then vanishes. Enemies can attack it, and it grows stronger as you train the jutsu.</p>
     <p>New techniques bring new tricks: <b>Dynamic Entry</b> leaps to an enemy, <b>Cyclone Push</b> and <b>Chain Sickle</b> shove and drag enemies around, <b>Earth Wall</b> raises rocks that block movement and ranged attacks, <b>Water Barrier</b> soaks up damage, <b>Hunter's Mark</b> makes a target take 20% more damage, and <b>Nightmare Seal</b> and <b>Static Field</b> can 🤐 <b>silence</b> enemies so they can't use chakra jutsu. <b>Phoenix Flowers</b> and <b>Hidden Lotus</b> strike several times in a row.</p>` },
+  { id: 'clans', icon: '🏯', title: 'Clans, daily rewards & achievements', body: `
+    <p><b>🏯 Clans</b> (☰ Menu → Clan): groups of up to <b>20 ninja</b> from any village. A Chunin or Jonin can found one for 10,000 ryo. The leader invites ninja by name and can make officers, who can invite too.</p>
+    <ul><li><b>Clan chat:</b> a Clan tab in the chat box, just for members.</li><li><b>Clan bank:</b> members donate ryo. Weekly goals add more.</li>
+      <li><b>🚩 War Banner:</b> 15,000 ryo from the bank gives every member +10% mission XP and ryo for 7 days.</li>
+      <li><b>Weekly goals:</b> win fights, quest fights and lair bosses together. New goals every Monday.</li><li>Your clan tag shows beside your name in the village.</li></ul>
+    <p><b>🎁 Daily rewards:</b> log in each day for ryo or materials. Day 7 is the big one. Miss a day and the week starts again.</p>
+    <p><b>🏅 Achievements:</b> milestones like your first duel win or reaching level 20 earn a badge on your profile and a one-off ryo prize.</p>` },
   { id: 'world', icon: '🗺️', title: 'Quests, bosses & villages', body: `
     <p>Leave through the <b>Village Gate</b> to open the <b>World Map</b>. Quest lines tell a story over several fights and end with a <b>boss</b>, which can drop rare gear. <b>Genin</b> can take <b>The Missing Caravan</b> from level 6 and <b>Wolves of the Old Forest</b> from level 10. Chunin quest lines start at level 15, and Jonin lines open at levels 30, 40 and 50.</p>
     <p>Everything you do earns points for your <b>village</b>. In the <b>Kage Tower</b> you can see your village's standing, its <b>Kage</b>, its upgrades, and its wars over territory.</p>` },

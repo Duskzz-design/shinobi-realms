@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.20.0';
+export const VERSION = '0.21.0';
 
 export const CHANGES = [
+  { v: '0.21.0', date: '9 Dec 2026', notice: true, title: 'Ninja clans', items: [
+    '<b>🏯 Clans</b>: Chunin and Jonin can found a clan of up to 20 ninja from any village (☰ Menu → Clan).',
+    'Clan chat, a clan bank, weekly clan goals and the <b>🚩 War Banner</b> (+10% mission XP and ryo for every member).',
+    'Your clan tag shows beside your name in the village and on your profile.',
+  ] },
   { v: '0.20.0', date: '9 Dec 2026', notice: true, title: 'Bloodline tiers, daily rewards and achievements', items: [
     '<b>🧬 15 bloodlines in four tiers</b>: legendary S-tier (Dragon Blood, Void Eye), A-tier (the original five), B-tier and C-tier. About 1 ninja in 5 now awakens one at the Genin exam, and the Chunin exam gives a second chance.',
     '<b>🎁 Daily rewards</b>: log in each day for ryo and materials, with a big prize on day 7.',

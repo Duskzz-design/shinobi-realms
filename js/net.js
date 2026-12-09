@@ -201,6 +201,20 @@ export async function checkAchievements() {
   if (OFFLINE) return (await import('./offline.js')).mockAchievements();
   const { data, error } = await sb.rpc('check_achievements'); if (error) throw new Error(error.message); return data;
 }
+// v0.21.0: ninja clans (server: supabase/p33_clans.sql)
+async function clanRpc(fn, args) {
+  if (OFFLINE) return (await import('./offline.js')).mockClan(fn, args || {});
+  const { data, error } = await sb.rpc(fn, args || {}); if (error) throw new Error(error.message); return data;
+}
+export const clanMy = () => clanRpc('clan_my');
+export const clanCreate = (name, tag, emblem, motto) => clanRpc('clan_create', { p_name: name, p_tag: tag, p_emblem: emblem, p_motto: motto });
+export const clanInvite = (name) => clanRpc('clan_invite', { p_name: name });
+export const clanAnswer = (clan, accept) => clanRpc('clan_answer', { p_clan: clan, p_accept: accept });
+export const clanLeave = () => clanRpc('clan_leave');
+export const clanManage = (user, action) => clanRpc('clan_manage', { p_user: user, p_action: action });
+export const clanDonate = (amount) => clanRpc('clan_donate', { p_amount: amount });
+export const clanBanner = () => clanRpc('clan_banner');
+export const clanPublic = (user) => clanRpc('clan_public', { p_user: user });
 export async function heartbeat() {
   if (OFFLINE) return;
   try { await sb.rpc('heartbeat'); } catch {}

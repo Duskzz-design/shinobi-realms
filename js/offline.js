@@ -583,3 +583,47 @@ export async function mockAchievements() {
   const unseen = [...(c.unseen || []), ...add]; c.badges = [...got]; c.unseen = []; sessionStorage.setItem('mockChar', JSON.stringify(c));
   return { new: unseen.map((id) => ({ id, ryo: R.ACH[id] ? R.ACH[id].ryo : 0 })), ryo: c.ryo };
 }
+
+// ---------- v0.21.0 clans (offline mock of p33) ----------
+export function mockClan(fn, a) {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')); let k = JSON.parse(sessionStorage.getItem('mockClan') || 'null');
+  const save = () => { sessionStorage.setItem('mockClan', JSON.stringify(k)); sessionStorage.setItem('mockChar', JSON.stringify(c)); };
+  const log = (t) => k.log.unshift({ at: new Date().toISOString(), text: t });
+  const view = () => {
+    if (!k) return { clan: null, invites: c.rank === 'Academy Student' ? [] : [{ clan: 'bot-clan', name: 'Hidden Lanterns', tag: 'LTN', emblem: 'moon', motto: 'We light the way', by: 'Ren', members: 6 }] };
+    const goals = [{ id: 'fights', label: 'Win fights (missions, quests, lessons)', progress: 17, target: 20 + 5 * k.members.length, reward: 3000 },
+      { id: 'quests', label: 'Win quest fights', progress: 2, target: 4 + k.members.length, reward: 3000 }, { id: 'bosses', label: 'Defeat lair bosses', progress: 0, target: 2, reward: 5000 }];
+    return { clan: { id: k.id, name: k.name, tag: k.tag, emblem: k.emblem, motto: k.motto, bank: k.bank, banner_until: k.banner_until, size: k.members.length, max: 20 },
+      me: k.members.find((m) => m.user_id === c.user_id).role, members: k.members, goals: goals.map((g) => ({ ...g, done: false })),
+      week_ends: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10), log: k.log, invited: k.invited || [], ryo: c.ryo };
+  };
+  const me = { user_id: c.user_id, name: c.name, level: c.level, rank: c.rank, village: c.village, online: true };
+  const bots = [['Ren', 14, 'Genin'], ['Aya', 27, 'Chunin'], ['Taro', 9, 'Genin']].map(([name, level, rank], i) => ({ user_id: 'bot' + i, name, level, rank, village: 'tide', role: i === 1 ? 'officer' : 'member', online: i === 0 }));
+  if (fn === 'clan_my') return view();
+  if (fn === 'clan_create') {
+    if (!['Chunin', 'Jonin'].includes(c.rank)) throw new Error('Only a Chunin or Jonin can found a clan.');
+    if ((c.ryo || 0) < 10000) throw new Error(`Founding a clan costs 10,000 ryo. You have ${c.ryo}.`);
+    if (!/^[A-Za-z0-9' -]{3,20}$/.test(a.p_name)) throw new Error('Clan names are 3-20 letters, numbers, spaces, hyphens or apostrophes.');
+    if (!/^[A-Z0-9]{2,4}$/.test(a.p_tag)) throw new Error('The tag is 2-4 letters or numbers.');
+    c.ryo -= 10000; k = { id: 'my-clan', name: a.p_name, tag: a.p_tag, emblem: a.p_emblem, motto: a.p_motto, bank: 0, members: [{ ...me, role: 'leader' }, ...bots], log: [] };
+    log(`${c.name} founded the clan.`); save(); return view();
+  }
+  if (fn === 'clan_answer') {
+    if (!a.p_accept) return { clan: null, invites: [] };
+    k = { id: 'bot-clan', name: 'Hidden Lanterns', tag: 'LTN', emblem: 'moon', motto: 'We light the way', bank: 4200, members: [{ ...bots[1], role: 'leader' }, bots[0], bots[2], { ...me, role: 'member' }], log: [] };
+    log(`${c.name} joined the clan.`); save(); return view();
+  }
+  if (!k) throw new Error('You are not in a clan.');
+  const my = k.members.find((m) => m.user_id === c.user_id);
+  if (fn === 'clan_invite') { if (my.role === 'member') throw new Error('Only the leader and officers can invite.'); k.invited = [...(k.invited || []), a.p_name]; log(`${c.name} invited ${a.p_name}.`); save(); return view(); }
+  if (fn === 'clan_donate') { if (c.ryo < a.p_amount) throw new Error(`You only have ${c.ryo} ryo.`); c.ryo -= a.p_amount; k.bank += a.p_amount; log(`${c.name} donated ${a.p_amount} ryo.`); save(); return view(); }
+  if (fn === 'clan_banner') { if (k.bank < 15000) throw new Error(`The War Banner costs 15,000 ryo from the clan bank. The bank has ${k.bank}.`); k.bank -= 15000; k.banner_until = new Date(Date.now() + 7 * 864e5).toISOString(); log(`${c.name} raised the War Banner.`); save(); return view(); }
+  if (fn === 'clan_manage') {
+    const t = k.members.find((m) => m.user_id === a.p_user);
+    if (a.p_action === 'kick') k.members = k.members.filter((m) => m !== t); else if (a.p_action === 'leader') { my.role = 'officer'; t.role = 'leader'; } else t.role = a.p_action === 'promote' ? 'officer' : 'member';
+    log(`${c.name} changed ${t.name}: ${a.p_action}.`); save(); return view();
+  }
+  if (fn === 'clan_leave') { if (my.role === 'leader' && k.members.length > 1) throw new Error('Make another member leader first (Members tab), or remove everyone to close the clan.'); k = null; sessionStorage.removeItem('mockClan'); return view(); }
+  if (fn === 'clan_public') return k && a.p_user === c.user_id ? { id: k.id, name: k.name, tag: k.tag, emblem: k.emblem, role: my.role, size: k.members.length } : null;
+  throw new Error('Unknown clan request.');
+}
