@@ -40,18 +40,24 @@ const WEAPON_LOOK = {
   kodachi: { len: 'short', blade: '#c9ccd4', hilt: '#a8703a', guard: '#6a4024', sheath: '#5a3a1a' },
   steel_katana: { len: 'long', blade: '#5a6478', hilt: '#2b2b38', wrap: '#6a8ab4', guard: '#8a8f9c', sheath: '#2b2f3a' },
   chakra_blade: { len: 'long', blade: '#7cc4ff', hilt: '#2b2f4a', wrap: '#7cc4ff', guard: '#e8ecf0', sheath: '#3a5a8a' },
+  stormbrand: { len: 'long', blade: '#ffe07a', hilt: '#22224a', wrap: '#6a6ab4', guard: '#f2c14a', sheath: '#3a3a6a' },
+  raijin_fang: { len: 'long', blade: '#fff6c8', hilt: '#1a1a3a', wrap: '#f2c14a', guard: '#ffe07a', sheath: '#22224a' },
 };
 // armour: main colour, light, dark, and an optional accent
 const ARMOUR_LOOK = {
   genin_head: { c: '#2b4fa0' }, flak_head: { c: '#4e5e34', big: true }, anbu_head: { mask: true },
   iron_helm: { helm: true, c: '#8a8f9c', l: '#c9ccd4', d: '#5a5f6a' }, reaper_hood: { hood: true, c: '#3a3e4a', l: '#545a6a', d: '#24262e' },
+  stormcaller_mask: { helm: true, c: '#22224a', l: '#f2c14a', d: '#14142e' }, storm_head: { helm: true, c: '#3a3a6a', l: '#6a6ab4', d: '#22224a' },
   eclipse_crown: { crown: true, c: '#f2c14a', l: '#fff1a8', d: '#b8862a', a: '#9a5ad0' },
   genin_chest: { strap: true, c: '#6a4024', a: '#c8a070' }, flak_chest: { vest: true, c: '#5f7040', l: '#7a8c52', d: '#44522c' },
   anbu_chest: { plate: true, c: '#d8dce2', l: '#f4f6f8', d: '#9aa0aa' }, hollow_plate: { plate: true, c: '#4a4e5a', l: '#6a707c', d: '#30333c', a: '#ffe07a' },
+  dragonscale_mail: { plate: true, c: '#c89a2a', l: '#f2c14a', d: '#7a5a1a', a: '#3a3a6a' }, storm_chest: { plate: true, c: '#3a3a6a', l: '#6a6ab4', d: '#22224a', a: '#ffe07a' },
   kings_mantle: { cape: true, c: '#a8282a', d: '#701a1c', a: '#f2c14a' },
   genin_arms: { c: '#e8e0cf', d: '#c2b8a4' }, flak_arms: { c: '#7a8088', d: '#5a5f68', l: '#a0a6ae' }, anbu_arms: { c: '#e8ecf0', d: '#a8aeb8', l: '#ffffff' },
+  storm_arms: { c: '#3a3a6a', d: '#22224a', l: '#6a6ab4' },
   scale_bracers: { c: '#3a8a5a', d: '#245c3a', l: '#6ac08a' }, sandshell_bracers: { c: '#d8b070', d: '#a8803e', l: '#f0d49a' },
   genin_legs: { c: '#e8e0cf', d: '#c2b8a4' }, flak_legs: { c: '#7a8088', d: '#5a5f68', l: '#a0a6ae' }, anbu_legs: { c: '#3a3e48', d: '#24262e', l: '#6a707c' },
+  storm_legs: { c: '#3a3a6a', d: '#22224a', l: '#6a6ab4' },
   tidewalker_greaves: { c: '#2f6fb4', d: '#1d4f80', l: '#6aa8e8' }, moonshadow_greaves: { c: '#4a2a6a', d: '#2e1a44', l: '#8a6ac8' },
   // crafted at the Forge (v0.18.0)
   leather_head: { c: '#8a5a2a', big: true }, steel_head: { helm: true, c: '#4a4e5a', l: '#7a8090', d: '#2b2f3a' }, chakra_head: { helm: true, c: '#3a5a8a', l: '#6a9ad4', d: '#1d2f4a' },

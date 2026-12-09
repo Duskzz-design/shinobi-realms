@@ -16,6 +16,7 @@ const LINES = [
   ['mist', '🌫', 'The Mist Reapers', 'Kirishima the Mist Reaper'],
   ['sands', '🦂', 'Sands of the Scorpion King', 'Sekiryu the Scorpion King'],
   ['eclipse', '🌕', 'The Eclipse Covenant', 'Mother Yoru, the Eclipse Sage'],
+  ['storm', '🌩', 'The Thousand-Year Storm', 'Raiju, the Storm Dragon'],
 ];
 export const BADGES = [
   { id: 'kage', icon: '👑', name: 'Kage', how: 'Become the Kage of your village.' },

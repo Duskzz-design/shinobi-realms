@@ -203,21 +203,26 @@ Object.assign(GEAR, {
   duskfang: GP({ slot: 'weapon', name: 'Duskfang', icon: '🌒', tier: 'boss', boss: 'eclipse', boost: 0.4, slash: 92, slashFx: [E('weaken', 2, 0.4)], note: 'Slash may weaken' }),
   eclipse_crown: GP({ slot: 'head', name: 'Eclipse Crown', icon: '👑', tier: 'boss', boss: 'eclipse', def: 20, immune: ['confuse'], note: 'Cannot be confused' }),
   moonshadow_greaves: GP({ slot: 'legs', name: 'Moonshadow Greaves', icon: '🌙', tier: 'boss', boss: 'eclipse', def: 20, dodge: 0.04, note: '+4% dodge' }),
+  // v0.22.0: Raiju, the Storm Dragon
+  raijin_fang: GP({ slot: 'weapon', name: 'Raijin Fang', icon: '⚡', tier: 'boss', boss: 'storm', boost: 0.44, slash: 100, slashFx: [E('slow', 1, 0.4)], note: 'Slash may slow' }),
+  stormcaller_mask: GP({ slot: 'head', name: 'Stormcaller Mask', icon: '🎭', tier: 'boss', boss: 'storm', def: 22, immune: ['silence'], note: 'Cannot be silenced' }),
+  dragonscale_mail: GP({ slot: 'chest', name: 'Dragonscale Mail', icon: '🐉', tier: 'boss', boss: 'storm', def: 22, hp: 0.06, resist: { lightning: 0.2 }, note: '+6% max HP, lightning hurts 20% less' }),
 });
 // crafted at the Forge (v0.18.0): a step above the shop gear of the same rank, below boss drops. minRank: who may wear it.
-for (const [set, label, def, minRank] of [['leather', 'Studded Leather', 6, 1], ['steel', 'Black Steel', 10, 2], ['chakra', 'Chakra-Forged', 14, 3]])
+for (const [set, label, def, minRank] of [['leather', 'Studded Leather', 6, 1], ['steel', 'Black Steel', 10, 2], ['chakra', 'Chakra-Forged', 14, 3], ['storm', 'Storm-Forged', 18, 3]])
   for (const [slot, nm, icon] of [['head', 'Helm', '🪖'], ['chest', 'Armour', '🦺'], ['arms', 'Bracers', '🧤'], ['legs', 'Greaves', '👖']])
     GEAR[`${set}_${slot}`] = GP({ slot, set, name: `${label} ${nm}`, icon, tier: 'crafted', minRank, def });
 Object.assign(GEAR, {
   kodachi: GP({ slot: 'weapon', name: 'Iron Kodachi', icon: '🗡️', tier: 'crafted', minRank: 1, boost: 0.14, slash: 28 }),
   steel_katana: GP({ slot: 'weapon', name: 'Black Steel Katana', icon: '⚔️', tier: 'crafted', minRank: 2, boost: 0.24, slash: 50 }),
   chakra_blade: GP({ slot: 'weapon', name: 'Chakra Blade', icon: '🔷', tier: 'crafted', minRank: 3, boost: 0.3, slash: 64 }),
+  stormbrand: GP({ slot: 'weapon', name: 'Stormbrand', icon: '🌩️', tier: 'crafted', minRank: 3, boost: 0.38, slash: 82, legendary: true }),
 });
 export const GEAR_SETS = { genin: { name: 'Genin Uniform', hp: 0.05 }, flak: { name: 'Flak Uniform', hp: 0.08 }, anbu: { name: 'ANBU Uniform', hp: 0.1, dodge: 0.05 },
-  leather: { name: 'Studded Leather set', hp: 0.06 }, steel: { name: 'Black Steel set', hp: 0.09 }, chakra: { name: 'Chakra-Forged set', hp: 0.1, dodge: 0.03 } };
+  leather: { name: 'Studded Leather set', hp: 0.06 }, steel: { name: 'Black Steel set', hp: 0.09 }, chakra: { name: 'Chakra-Forged set', hp: 0.1, dodge: 0.03 }, storm: { name: 'Storm-Forged set (legendary)', hp: 0.12, dodge: 0.04 } };
 export const GEAR_SLOTS = ['weapon', 'head', 'chest', 'arms', 'legs'];
 export const BOSS_DROPS = { iron: ['cleaver', 'iron_helm'], serpent: ['fangblade', 'scale_bracers'], shrine: ['thunderclap', 'hollow_plate'],
-  mist: ['mistcutter', 'reaper_hood', 'tidewalker_greaves'], sands: ['stingblade', 'sandshell_bracers', 'kings_mantle'], eclipse: ['duskfang', 'eclipse_crown', 'moonshadow_greaves'] };
+  mist: ['mistcutter', 'reaper_hood', 'tidewalker_greaves'], sands: ['stingblade', 'sandshell_bracers', 'kings_mantle'], eclipse: ['duskfang', 'eclipse_crown', 'moonshadow_greaves'], storm: ['raijin_fang', 'stormcaller_mask', 'dragonscale_mail'] };
 // who may wear a piece: basic for everyone, advanced from Chunin, ANBU for squad members, boss drops for whoever owns them
 export function canWear(id, rankIndex, anbu) { const g = GEAR[id]; if (!g) return false; return g.tier === 'anbu' ? !!anbu : g.tier === 'adv' ? rankIndex >= 2 : g.minRank ? rankIndex >= g.minRank : true; }
 // combined bonuses of what a character is wearing
@@ -306,10 +311,14 @@ export const ENEMY_MOVES = {
   shadowclaw: EM({ name: 'Shadow Claw', ap: 3, f: 1.2, crit: 0.2, effects: [E('armor_break', 2, 0.35)] }),
   hamstring: EM({ name: 'Hamstring', ap: 2, f: 0.9, effects: [E('slow', 2, 0.5)] }),
   smokebomb: EM({ name: 'Smoke Bomb', ap: 3, range: [1, 3], aoe: 1, target: 'hex', f: 0.6, effects: [E('confuse', 1, 0.5)] }),
+  // v0.22.0 storm enemies
+  skybolt: EM({ name: 'Sky Bolt', ap: 3, range: [1, 5], f: 1.2, effects: [E('slow', 1, 0.3)] }),
+  thunderclap: EM({ name: 'Thunderclap', ap: 3, range: [0, 0], aoe: 1, target: 'hex', f: 1.1, effects: [E('stun', 1, 0.15)] }),
+  stormbreath: EM({ name: 'Storm Breath', ap: 5, range: [1, 4], aoe: 1, target: 'hex', f: 1.15, effects: [E('slow', 1, 0.4)] }),
   seal: EM({ name: 'Chakra Seal', ap: 3, range: [1, 3], f: 0.8, effects: [E('silence', 2, 0.5)] }),
 };
 // NPC techniques that need chakra (blocked by Silence)
-export const NPC_CHAKRA = ['elem', 'ice', 'mend', 'mist', 'hex', 'illusion', 'drain', 'eclipse', 'seal'];
+export const NPC_CHAKRA = ['elem', 'ice', 'mend', 'mist', 'hex', 'illusion', 'drain', 'eclipse', 'seal', 'skybolt', 'stormbreath'];
 // summoned beasts: hp/def are fractions of the summoner's, atk scales with level; they act right after their summoner each turn
 export const SUMMONS = {
   hound: { name: 'Ninja Hound', kind: 'beast_wolf', tint: '#a8946a', hp: 0.3, atk: 0.62, def: 0.9, ap: 5, moves: ['claw', 'pounce', 'hamstring'] },
@@ -325,7 +334,7 @@ export function summonSpec(owner, which, jl = 1) {
     // hits like a summoner's basic jutsu (same formula as player damage), so it is fair against monsters and ninja alike
     hpmax: Math.max(20, Math.round(owner.hpmax * S.hp)), atk: Math.round(20 * S.atk * (1 + jl * 0.08) * (1 + (avgStat(owner) * 1.5) / 40) * (1 + L * 0.02)), def: Math.round((3 + L * 1.2) * S.def) };
 }
-export const BOSS_KITS = { alpha: ['bite', 'pounce', 'howl', 'slam'], banditqueen: ['throw', 'smokebomb', 'heavy', 'roar'], elderbeast: ['gore', 'quake', 'seal', 'roar', 'slam'],
+export const BOSS_KITS = { alpha: ['bite', 'pounce', 'howl', 'slam'], banditqueen: ['throw', 'smokebomb', 'heavy', 'roar'], elderbeast: ['gore', 'quake', 'seal', 'roar', 'slam'], stormdragon: ['skybolt', 'stormbreath', 'claw', 'roar', 'drain'],
   warlord: ['heavy', 'slam', 'throw', 'roar'], wyrm: ['bite', 'venom', 'slam', 'rain'], shogun: ['strike', 'elem', 'slam', 'rain', 'roar'],
   reaper: ['sever', 'ice', 'mist', 'rain', 'strike'], scorpionking: ['sting', 'quake', 'puppet', 'rain', 'roar'], eclipse: ['illusion', 'hex', 'eclipse', 'drain', 'elem'] };
 const ELEM_RIDER = { fire: E('burn', 2, 0.3), wind: E('armor_break', 2, 0.3), lightning: E('stun', 1, 0.15), earth: E('slow', 1, 0.4), water: E('weaken', 1, 0.3) };
@@ -838,8 +847,9 @@ export const KITS = { beast: ['claw', 'bite', 'roar'], ninja: ['strike', 'throw'
   // Jonin-era enemies
   mistnin: ['strike', 'ice', 'throw', 'mend'], alchemist: ['venom', 'hex', 'throw', 'mend'], frostbeast: ['bite', 'ice', 'claw'], swordsman: ['sever', 'strike', 'heavy', 'guard'],
   scorpion: ['claw', 'sting', 'quake'], puppeteer: ['puppet', 'throw', 'hex', 'guard'], puppet: ['strike', 'puppet', 'heavy'], golem: ['heavy', 'quake', 'guard'],
-  cultist: ['hex', 'illusion', 'elem', 'strike'], shade: ['illusion', 'drain', 'strike'], oracle: ['illusion', 'ice', 'mend', 'elem'], hound: ['bite', 'claw', 'howl'] };
-export const RANGED_KITS = ['ranged', 'mistnin', 'alchemist', 'puppeteer', 'oracle', 'cultist'];
+  cultist: ['hex', 'illusion', 'elem', 'strike'], shade: ['illusion', 'drain', 'strike'], oracle: ['illusion', 'ice', 'mend', 'elem'], hound: ['bite', 'claw', 'howl'],
+  stormcaller: ['skybolt', 'elem', 'strike', 'guard'], thunderbeast: ['claw', 'thunderclap', 'bite'] };
+export const RANGED_KITS = ['ranged', 'mistnin', 'alchemist', 'puppeteer', 'oracle', 'cultist', 'stormcaller'];
 // c: character row; jl: {move: level}; pools: {php,pmax,pst,pstmax,pch,pchmax}
 export const ALWAYS = ['focus', 'guard'];
 // the jutsu a character takes into a fight: their saved loadout, or (if none) their strongest known jutsu
@@ -905,6 +915,8 @@ export const BOSSES = {
   // v0.19.0
   caravan: { name: 'Bandit Queen Akane', kind: 'ninja', kit: 'banditqueen', hp: 2200, atk: 41, def: 11, element: 'wind', level: 13, look: { hairStyle: 2, hair: 3, skin: 1, outfit: 3, band: 0, bandSpot: 2 } },
   wolves: { name: 'Greyfang the Alpha', kind: 'beast_wolf', kit: 'alpha', hp: 2500, atk: 50, def: 14, element: null, level: 16, look: { tint: '#5a5a62' } },
+  // v0.22.0 end-game: level 55+ Jonin
+  storm: { name: 'Raiju, the Storm Dragon', kind: 'beast_snake', kit: 'stormdragon', hp: 86000, atk: 500, def: 56, element: 'lightning', level: 64, look: { tint: '#d8b030' } },
   summon: { name: 'Kurogane, Elder of Beasts', kind: 'beast_boar', kit: 'elderbeast', hp: 13000, atk: 118, def: 28, element: 'earth', level: 28, look: { tint: '#3a3a3a' } },
   iron: { name: 'Warlord Gorou', kind: 'ninja', kit: 'warlord', hp: 7600, atk: 85, def: 22, element: 'earth', level: 26, look: { hairStyle: 0, hair: 0, skin: 3, outfit: 6, band: 1, bandSpot: 1 } },
   serpent: { name: 'Venomfang', kind: 'beast_snake', kit: 'wyrm', hp: 8000, atk: 86, def: 22, element: null, level: 26, look: { tint: '#3a6a3a' } },
