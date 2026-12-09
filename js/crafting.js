@@ -12,6 +12,7 @@ export const MATERIALS = {
   chakra_ore: { name: 'Chakra Ore', tier: 3, spot: 'mine', desc: 'Glowing crystal ore. Holds chakra like a battery.' },
   thunder_hide: { name: 'Thunder Hide', tier: 3, spot: 'hunt', desc: 'Crackling hide from the storm beasts of the peaks.' },
   moonpetal: { name: 'Moonpetal', tier: 3, spot: 'garden', desc: 'A silver petal that only opens at night.' },
+  storm_scale: { name: 'Storm Scale', tier: 4, spot: null, desc: 'A golden scale that crackles with lightning. Only level 55+ enemies and the Storm Dragon drop it.' },
   blast_powder: { name: 'Blast Powder', tier: 2, spot: null, desc: 'Explosive powder. Dropped by enemy ninja, sometimes found in the deep mine.' },
 };
 export const MAT_CAP = 999;
@@ -68,6 +69,12 @@ for (const [set, rank, lv, wlv, mins, ore, skin, extra, fee, xp, wname, wmats, w
   }
   RECIPES.push(R(`r_${set}_weapon`, { kind: 'gear', out: { leather: 'kodachi', steel: 'steel_katana', chakra: 'chakra_blade' }[set], mats: wmats, lv: wlv, rank, mins, fee: wfee, xp: wxp, name: wname }));
 }
+// v0.22.0 legendary: the Storm-Forged set needs Storm Scales on top of the Chakra-Forged materials
+for (const slot of ['head', 'chest', 'arms', 'legs']) {
+  const big = slot === 'chest';
+  RECIPES.push(R(`r_storm_${slot}`, { kind: 'gear', out: `storm_${slot}`, mats: { chakra_ore: big ? 10 : 6, thunder_hide: big ? 6 : 4, moonpetal: big ? 3 : 2, storm_scale: big ? 3 : 2 }, lv: 18, rank: 3, mins: 60, fee: big ? 6000 : 3000, xp: big ? 640 : 400 }));
+}
+RECIPES.push(R('r_storm_weapon', { kind: 'gear', out: 'stormbrand', mats: { chakra_ore: 16, thunder_hide: 4, moonpetal: 3, storm_scale: 5 }, lv: 20, rank: 3, mins: 90, fee: 8000, xp: 700, name: 'Stormbrand' }));
 export const RECIPE = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
 // what a won fight can drop: material family by enemy kind, tier by enemy level

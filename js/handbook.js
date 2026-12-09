@@ -70,6 +70,7 @@ export const PAGES = [
     <p><b>🏅 Achievements:</b> milestones like your first duel win or reaching level 20 earn a badge on your profile and a one-off ryo prize.</p>` },
   { id: 'world', icon: '🗺️', title: 'Quests, bosses & villages', body: `
     <p>Leave through the <b>Village Gate</b> to open the <b>World Map</b>. Quest lines tell a story over several fights and end with a <b>boss</b>, which can drop rare gear. <b>Genin</b> can take <b>The Missing Caravan</b> from level 6 and <b>Wolves of the Old Forest</b> from level 10. Chunin quest lines start at level 15, and Jonin lines open at levels 30, 40 and 50.</p>
+    <p><b>End-game (Jonin, level 55+):</b> <b>The Thousand-Year Storm</b> leads to <b>Raiju, the Storm Dragon</b>. Level-55+ enemies and bosses drop rare <b>Storm Scales</b>, used to forge the legendary <b>Storm-Forged</b> set and the <b>Stormbrand</b> sword.</p>
     <p>Everything you do earns points for your <b>village</b>. In the <b>Kage Tower</b> you can see your village's standing, its <b>Kage</b>, its upgrades, and its wars over territory.</p>` },
 ];
 

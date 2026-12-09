@@ -271,6 +271,8 @@ export const QUEST_LINES = [
   // v0.19.0 (8 Dec 2026): Genin get quest lines of their own, and Chunin earn the right to summon
   { id: 'caravan', name: 'The Missing Caravan', description: 'A rice caravan never reached the village. Follow the wagon tracks.', min_rank: 1, min_level: 6, lair: 'bandit_hideout', boss_name: 'Bandit Queen Akane', reward: 'riches', sort: -2 },
   { id: 'wolves', name: 'Wolves of the Old Forest', description: 'Wolves are coming down from the hills at night, led by something bigger.', min_rank: 1, min_level: 10, lair: 'greyfang_den', boss_name: 'Greyfang the Alpha', reward: 'riches', sort: -1 },
+  // v0.22.0 (9 Dec 2026): end-game Jonin line
+  { id: 'storm', name: 'The Thousand-Year Storm', description: 'A storm has circled the northern peaks for three days. Something ancient is waking inside it.', min_rank: 3, min_level: 55, lair: 'storm_spire', boss_name: 'Raiju, the Storm Dragon', reward: 'gear', sort: 7 },
   { id: 'summon', name: 'The Summoning Trials', description: 'The beasts of the old shrine test any ninja who wants to call on them in battle.', min_rank: 2, min_level: 18, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 0 },
 ];
 const QS = (line, step, kind, title, story, location, mission_id, need) => ({ line, step, kind, title, story, location, mission_id, need });
@@ -312,6 +314,12 @@ export const QUEST_STEPS = [
   QS('summon', 1, 'fight', 'Trial of the Hound', 'The shrine keeper sets a tracker hound on your trail. Prove you can keep up with it.', 'beast_valley', 'qi1', 1),
   QS('summon', 2, 'fight', 'Trial of the Boar', 'An armoured boar charges anyone who enters the valley. Stand your ground.', 'beast_valley', 'qi2', 1),
   QS('summon', 3, 'fight', 'Trial of the Serpent', 'A great serpent coils beneath the falls. Do not let it pin you down.', 'coiled_falls', 'qi3', 1),
+  QS('storm', 1, 'fight', 'Wreckers of the Coast', 'Ships are being driven onto the rocks of the Storm Coast. Someone on the cliffs is calling the lightning down.', 'storm_coast', 'qj1', 1),
+  QS('storm', 2, 'hunt', 'Thunder Beasts', 'Beasts with crackling fur roam the coast since the storm began. Defeat 3 of them.', 'storm_coast', 'qj2', 3),
+  QS('storm', 3, 'fight', 'The Lightning Priestess', 'A priestess of the storm cult guards the cliff path. She says the dragon must not be disturbed.', 'storm_coast', 'qj3', 1),
+  QS('storm', 4, 'hunt', 'Storm Wardens', 'Masked wardens patrol the Thunder Peaks. Break through 3 of them.', 'thunder_peaks', 'qj4', 3),
+  QS('storm', 5, 'fight', 'Guardian of the Spire', 'A giant made of storm-cloud and stone blocks the stair to the spire.', 'thunder_peaks', 'qj5', 1),
+  QS('storm', 6, 'fight', 'The Storm Cult Master', 'The cult master is feeding the dragon with stolen chakra. Stop him before it fully wakes.', 'thunder_peaks', 'qj6', 1),
   QS('summon', 4, 'fight', 'Trial of the Cat', 'A shadow cat stalks the mist above the falls. Pass its test and the beasts will answer your call.', 'coiled_falls', 'qi4', 1),
 ];
 // v0.19.0 quest fights: [name, kind, level, hp, atk, def, kit, element, xp, ryo, look]
@@ -324,6 +332,12 @@ export const QM_NEW = {
   qh2: ['Dire Wolf', 'beast_wolf', 12, 360, 47, 11, 'hound', null, 150, 120, { tint: '#6a5a4a' }],
   qh3: ['Shadow Pack Wolf', 'beast_wolf', 13, 300, 56, 12, 'beast', null, 70, 45, { tint: '#3a3a4a' }],
   qh4: ['Packmother Silvermane', 'beast_wolf', 14, 440, 50, 13, 'hound', null, 160, 130, { tint: '#c8ccd4' }],
+  qj1: ['Cliff Wrecker', 'ninja', 56, 8700, 455, 55, 'stormcaller', 'lightning', 1500, 1400, { band: 2, hair: 3, skin: 2, outfit: 4, bandSpot: 1, hairStyle: 2 }],
+  qj2: ['Thunder Beast', 'beast_cat', 57, 6000, 460, 56, 'thunderbeast', 'lightning', 650, 600, { tint: '#d8b030' }],
+  qj3: ['Priestess Inazuma', 'ninja', 58, 9200, 490, 57, 'stormcaller', 'lightning', 1650, 1500, { band: 2, hair: 6, skin: 0, outfit: 3, bandSpot: 0, hairStyle: 2 }],
+  qj4: ['Storm Warden', 'ninja', 59, 6500, 470, 58, 'swordsman', 'wind', 700, 650, { band: 2, hair: 0, skin: 5, outfit: 4, bandSpot: 2, hairStyle: 3 }],
+  qj5: ['Spire Guardian', 'beast_boar', 60, 11000, 530, 64, 'golem', 'earth', 1800, 1650, { tint: '#4a4a6a' }],
+  qj6: ['Cult Master Raikou', 'ninja', 62, 10400, 540, 60, 'cultist', 'lightning', 1950, 1800, { band: 2, hair: 1, skin: 3, outfit: 3, bandSpot: 0, hairStyle: 4 }],
   qi1: ['Trial Hound', 'beast_wolf', 19, 900, 95, 18, 'hound', null, 230, 210, { tint: '#a8946a' }],
   qi2: ['Iron Tusk', 'beast_boar', 21, 1200, 98, 26, 'golem', null, 230, 210, { tint: '#5a5a62' }],
   qi3: ['Coil Matriarch', 'beast_snake', 23, 1150, 106, 20, 'snake', null, 240, 220, { tint: '#6a4a9a' }],

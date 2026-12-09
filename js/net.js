@@ -157,7 +157,7 @@ export async function getProfile({ userId = null, name = null } = {}) {
     return { user_id: base.user_id, name: base.name, level: base.level || 1, rank: base.rank, village: base.village, title: base.title || null, element: base.element || 'fire', element2: base.element2 || null,
       bloodline: base.bloodline || null, since: (base.created_at || new Date().toISOString()).slice(0, 10), arena_points: base.arena_points || 0, mission_wins: base.mission_wins || 0,
       look: base.appearance || {}, gear: base.gear || {}, stats: { strength: base.strength || 5, agility: base.agility || 5, intelligence: base.intelligence || 5, willpower: base.willpower || 5 },
-      kage: false, anbu: null, quests_done: Object.values(base.quests || {}).filter((q) => q.done).length, quests_total: 9,
+      kage: false, anbu: null, quests_done: Object.values(base.quests || {}).filter((q) => q.done).length, quests_total: 10,
       avatar_at: mine ? sessionStorage.getItem('mockAvatarAt') : null, avatar_hidden: false, can_upload: mine ? true : null,
       badges: mine ? [{ id: 'legend_iron', at: new Date().toISOString() }, ...(base.badges || []).map((id) => ({ id, at: new Date().toISOString() }))] : [{ id: 'kage', at: new Date().toISOString() }], me: mine };
   }

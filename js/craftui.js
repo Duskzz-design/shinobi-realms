@@ -117,7 +117,7 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
         <small>${esc(gearLine(g))}</small><span class="cr-ms">${matsHTML(char, r.mats)}<span class="cr-m fee ${char.ryo >= r.fee ? 'ok' : 'short'}">💰<b>${n(r.fee)}</b></span></span></span><span class="buy">${act}</span></div>`;
     }).join('')}</div>`;
     return `<p class="sub">Weapons and armour take time on the anvil, one piece at a time. Each set is stronger than the shop's gear for that rank, and a full set adds health.</p>
-      ${group('leather', 'Studded Leather', 'Genin · full set +6% health')}${group('steel', 'Black Steel', 'Chunin · full set +9% health')}${group('chakra', 'Chakra-Forged', 'Jonin · full set +10% health, +3% dodge')}`;
+      ${group('leather', 'Studded Leather', 'Genin · full set +6% health')}${group('steel', 'Black Steel', 'Chunin · full set +9% health')}${group('chakra', 'Chakra-Forged', 'Jonin · full set +10% health, +3% dodge')}${group('storm', '🌩️ Storm-Forged (legendary)', 'Jonin · needs Storm Scales · full set +12% health, +4% dodge')}`;
   }
   function matsTab() {
     const bag = char.materials || {};

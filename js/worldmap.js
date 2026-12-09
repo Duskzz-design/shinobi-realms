@@ -38,6 +38,9 @@ export const LOCATIONS = {
   pine_ridge: { name: 'Pine Ridge', x: 46, y: 84, icon: '🌲', kind: 'quest', desc: 'A windy ridge of old pines above the village. Wolves howl here at dusk.' },
   moon_hollow: { name: 'Moon Hollow', x: 34, y: 60, icon: '🌙', kind: 'quest', desc: 'A hollow where the moonlight pools. The shadow pack gathers here.' },
   greyfang_den: { name: 'Greyfang Den', x: 20, y: 38, icon: '🐺', kind: 'lair', line: 'wolves', desc: 'A cave in the mountainside, littered with bones. The alpha waits inside.' },
+  storm_coast: { name: 'Storm Coast', x: 40, y: 22, icon: '🌊', kind: 'quest', desc: 'Black cliffs where lightning strikes the sea day and night.' },
+  thunder_peaks: { name: 'Thunder Peaks', x: 62, y: 8, icon: '⛰️', kind: 'quest', desc: 'Jagged peaks inside the storm. The air hums with chakra.' },
+  storm_spire: { name: 'Storm Spire', x: 18, y: 6, icon: '🌩️', kind: 'lair', line: 'storm', desc: 'A needle of rock at the eye of the storm. The Storm Dragon sleeps coiled around it.' },
   beast_valley: { name: 'Beast Valley', x: 190, y: 142, icon: '🦌', kind: 'quest', desc: 'A green valley where wild beasts gather to test travellers.' },
   coiled_falls: { name: 'Coiled Falls', x: 222, y: 122, icon: '💧', kind: 'quest', desc: 'A waterfall that twists like a snake. Something watches from the mist.' },
   beast_shrine: { name: 'Beast Shrine', x: 228, y: 150, icon: '🐾', kind: 'lair', line: 'summon', desc: 'An ancient shrine of carved animals. The Elder of Beasts guards the summoning scrolls.' },
@@ -47,7 +50,8 @@ const ROADS = [['pine', 'bandit_road'], ['bandit_road', 'dune'], ['bandit_road',
   ['tide', 'drowned_pier'], ['drowned_pier', 'misty_marsh'], ['tide', 'ice_cove'], ['ice_cove', 'mist_isle'], ['dune', 'glass_dunes'], ['dune', 'red_canyon'], ['glass_dunes', 'scorpion_tomb'],
   ['ruined_shrine', 'frost_pass'], ['frost_pass', 'ashen_peak'], ['shadow_fortress', 'eclipse_gate'], ['eclipse_gate', 'moon_temple'],
   ['pine', 'rice_fields'], ['rice_fields', 'old_mill'], ['old_mill', 'bandit_hideout'], ['pine', 'pine_ridge'], ['pine_ridge', 'moon_hollow'], ['moon_hollow', 'greyfang_den'],
-  ['bandit_road', 'beast_valley'], ['beast_valley', 'coiled_falls'], ['coiled_falls', 'beast_shrine']];
+  ['bandit_road', 'beast_valley'], ['beast_valley', 'coiled_falls'], ['coiled_falls', 'beast_shrine'],
+  ['frost_pass', 'storm_coast'], ['storm_coast', 'thunder_peaks'], ['thunder_peaks', 'storm_spire']];
 
 // painted once
 let mapCanvas = null;

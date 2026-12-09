@@ -294,6 +294,20 @@ const CRAFT_ICONS = {
   leather_legs: (c) => greave(c, '#8a5a2a', '#b47a42', '#5a3a1a', (P) => { for (let j = 1; j < 10; j += 3) { P('#d6dae2', 6, j, 1, 1); P('#d6dae2', 9, j, 1, 1); } }),
   steel_legs: (c) => greave(c, '#4a4e5a', '#7a8090', '#2b2f3a', (P) => { P('#7a8090', 5, 2, 5, 4); P('#b4c4e0', 5, 2, 5, 1); P('#6a8ab4', 7, 3, 1, 2); P('#1d1d24', 5, 7, 6, 1); }, false),
   chakra_legs: (c) => greave(c, '#3a5a8a', '#6a9ad4', '#1d2f4a', (P) => { for (const [a, b] of [[7, 2], [6, 3], [7, 4], [8, 4], [7, 5], [6, 6]]) P('#7cc4ff', a, b); P('#e8f6ff', 7, 4); }, false),
+  // v0.22.0 legendary Storm-Forged set and the Storm Dragon's drops (storm blue with lightning gold)
+  storm_scale: (c) => skin(c, '#c89a2a', '#f2c14a', '#fff6c8'),
+  stormbrand: (c) => sword(c, { blade: '#ffe07a', spine: '#c89a2a', edge: '#fff6c8', guard: '#f2c14a', hilt: '#22224a', wrap: '#6a6ab4', len: 10, solidEdge: true, pommel: '#ffe07a' }),
+  raijin_fang: (c) => sword(c, { blade: '#fff6c8', spine: '#f2c14a', edge: '#ffffff', guard: '#ffe07a', hilt: '#1a1a3a', wrap: '#f2c14a', len: 10, curve: 1, tsuba: true, pommel: '#ffe07a' }),
+  storm_head: (c) => { const { rows, pts } = kit(c); rows({ c: '#3a3a6a', l: '#6a6ab4', w: '#fff6c8', d: '#22224a', g: '#ffe07a' }, 1, 1, [
+    '......gg.......', '.....gwwg......', '....lcggcd.....', '...lwccccccd...', '..lwcccccccdd..', '..lccccccccdd..', '.ggggggggggggg.', 'lccc..cdc..cccd', 'lccc...d....ccd', '.lcc........cd.', '..dd........dd.']); pts('#fff6c8', [[6, 7], [10, 7]]); },
+  stormcaller_mask: (c) => { const { rows, pts } = kit(c); rows({ c: '#22224a', l: '#f2c14a', w: '#fff6c8', d: '#14142e', g: '#ffe07a' }, 1, 1, [
+    '...............', '....lllllll....', '...lcccccccl...', '..lcccccccccl..', '..lcgg...ggcl..', '..lcccccccccl..', '..lccc.g.cccl..', '...lcccgcccl...', '....lcccccl....', '.....lllll.....', '...............']); pts('#fff6c8', [[5, 4], [9, 4]]); },
+  storm_chest: (c) => { torso(c, '#22224a'); const { P, pts } = kit(c); P('#3a3a6a', 3, 3, 10, 9); P('#6a6ab4', 3, 3, 10, 1); P('#6a6ab4', 3, 3, 1, 8); P('#14142e', 12, 4, 1, 8);
+    pts('#ffe07a', [[9, 4], [8, 5], [7, 6], [8, 6], [9, 7], [8, 8], [7, 9]]); },
+  dragonscale_mail: (c) => { torso(c, '#7a5a1a'); const { P, pts } = kit(c); P('#c89a2a', 3, 3, 10, 9); P('#f2c14a', 3, 3, 10, 1);
+    for (let y = 4; y < 12; y += 2) for (let x = 4 + (y % 4 ? 1 : 0); x < 12; x += 2) P('#f2c14a', x, y, 1, 1); pts('#3a3a6a', [[7, 3], [8, 3]]); },
+  storm_arms: (c) => bracer(c, '#3a3a6a', '#6a6ab4', '#22224a', (P) => { P('#ffe07a', 8, 4, 1, 2); P('#ffe07a', 7, 6, 1, 2); P('#ffe07a', 6, 8, 1, 2); P('#fff6c8', 7, 6, 1, 1); }),
+  storm_legs: (c) => greave(c, '#3a3a6a', '#6a6ab4', '#22224a', (P) => { for (const [a, b] of [[8, 1], [7, 2], [6, 3], [7, 3], [8, 4], [7, 5], [6, 6]]) P('#ffe07a', a, b); P('#fff6c8', 7, 3); }, false),
 };
 const DRAW = { ...WEAPONS, ...ARMOUR, ...ARMS, ...LEGS, ...ITEMS, ...CRAFT_ICONS };
 // faint silhouettes for empty equipment slots

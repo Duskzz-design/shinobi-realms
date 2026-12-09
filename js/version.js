@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.21.0';
+export const VERSION = '0.22.0';
 
 export const CHANGES = [
+  { v: '0.22.0', date: '9 Dec 2026', notice: true, title: 'The Thousand-Year Storm', items: [
+    'A new end-game quest line for <b>Jonin level 55+</b>: <b>The Thousand-Year Storm</b>, ending with a team fight against <b>Raiju, the Storm Dragon</b>.',
+    'The Storm Dragon can drop three new pieces of boss gear.',
+    'New legendary <b>Storm-Forged</b> set and the <b>Stormbrand</b> sword at the Forge, made with rare <b>Storm Scales</b>.',
+  ] },
   { v: '0.21.0', date: '9 Dec 2026', notice: true, title: 'Ninja clans', items: [
     '<b>🏯 Clans</b>: Chunin and Jonin can found a clan of up to 20 ninja from any village (☰ Menu → Clan).',
     'Clan chat, a clan bank, weekly clan goals and the <b>🚩 War Banner</b> (+10% mission XP and ryo for every member).',
