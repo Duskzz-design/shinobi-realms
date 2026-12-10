@@ -24,10 +24,10 @@ jobs:
     name: Code checks and battle smoke test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Syntax check
         run: for f in js/*.js tools/*.mjs; do node --check "$f" || exit 1; done
       - name: Battle engine smoke test
@@ -38,7 +38,7 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check the setup
         env:
           TEST_DB_URL: ${{ secrets.TEST_DB_URL }}
