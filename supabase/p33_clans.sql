@@ -262,6 +262,7 @@ do $do$ declare d text; o1 text; n1 text; begin
   d := pg_get_functiondef('public.battle_finish'::regproc);
   o1 := $s$xp_gain := round(m.xp * case when m.kind = 'mission' then public.mission_xp_mult(c.level) else public.reward_mult(c.level) * 1.5 end)::int; ryo_gain := round(m.ryo * case when m.kind = 'mission' then public.mission_ryo_mult(c.level) else 1.5 end * (1 + public.village_bonus(c.village, 'missions')))::int;$s$;
   n1 := $s$xp_gain := round(m.xp * case when m.kind = 'mission' then public.mission_xp_mult(c.level) * (1 + public.clan_bonus(c.user_id)) else public.reward_mult(c.level) * 1.5 end)::int; ryo_gain := round(m.ryo * case when m.kind = 'mission' then public.mission_ryo_mult(c.level) else 1.5 end * (1 + public.village_bonus(c.village, 'missions') + case when m.kind = 'mission' then public.clan_bonus(c.user_id) else 0 end))::int;$s$;
+  if position('clan_bonus' in d) > 0 then return; end if; -- already applied
   if position(o1 in d) = 0 then raise exception 'battle_finish has changed; War Banner patch not applied'; end if;
   execute replace(d, o1, n1);
 end $do$;
