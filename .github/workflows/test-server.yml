@@ -67,5 +67,5 @@ jobs:
         run: |
           cp js/engine.js supabase/functions/battle/engine.js
           [ -f supabase/config.toml ] || supabase init --force > /dev/null
-          supabase functions deploy battle --project-ref "$TEST_REF" --use-api
+          supabase functions deploy battle --project-ref "$TEST_REF" --use-api --yes
           printf '### Battle server\n✅ deployed to TEST from %s\n' "${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
