@@ -15,16 +15,28 @@ Ask for that permission every time. Never assume it, and never carry an earlier 
 The game picks the server from the address it is opened on (`js/net.js`, `IS_TEST`). The test site shows a purple
 "TEST SERVER" badge.
 
-### The steps for every change
-1. Build it on `main` and commit.
-2. Database changes (migrations): apply to the TEST project only.
-3. Edge function changes: deploy to the TEST project only.
-4. Publish the website to test: `python3 tools/deploy.py`
-5. Check it on test.shinobirealms.com on desktop and phone, send the CEO screenshots, and ask:
-   "Shall I ship this to live?"
-6. Only after a clear yes: apply the same migrations / edge functions to LIVE, then
-   `python3 tools/deploy.py live --approved`. The script refuses any version that is not the one already on test.
-7. Check live, and tell the CEO it is out.
+### The steps for every change (workflow from 10 Dec 2026: Claude iterates on test without the CEO)
+1. Build it on `main`. Database changes go in a new numbered file `supabase/pNN_name.sql` that is safe to run twice
+   (`create ... if not exists`, `create or replace`, `on conflict`). Never edit a file that has already been applied.
+2. Commit and push `main`. GitHub Actions (`.github/workflows/test-server.yml`) then, with nobody needed:
+   - checks the code and runs the battle smoke test (`node tools/ci_smoke.mjs`; run it locally before pushing too);
+   - applies new `supabase/p*.sql` files to the TEST database (`tools/ci_migrate.py`, record in `public._ci_migrations`);
+   - deploys the battle server (`supabase/functions/battle` + `js/engine.js`) to TEST.
+   Check the run passed (`gh run list -R Duskzz-design/shinobi-realms -L 3`). Do not apply test migrations through the
+   Supabase connector any more: its approval prompts stall when the CEO is away. Read-only queries through it are fine.
+3. Publish the website to test: `python3 tools/deploy.py`
+4. Check it on test.shinobirealms.com on desktop and phone (Playwright offline mode, plus online checks with tester ninjas).
+5. Report: when the CEO is away, game-design choices are made by Claude and listed under "Decisions to review" in the
+   report, so the CEO can overrule them before anything goes live. When the CEO is present, ask.
+6. LIVE still needs the CEO's "ship it" in chat (CEO's choice, 10 Dec 2026). Before asking, list the whole bundle.
+   Only after a clear yes: apply the bundle's migrations to LIVE in order (Supabase connector, CEO present), deploy the
+   battle server to LIVE, then `python3 tools/deploy.py live --approved`. The script refuses any version not already on test.
+7. Check live, tell the CEO it is out, and update `claude/changelog.md`.
+
+### Nightly work (CEO, 10 Dec 2026)
+A scheduled task starts a session every night. It works through `claude/backlog.md` in the claude.ai project
+(top items first), using the steps above on TEST only, and writes `claude/reports/YYYY-MM-DD.md` for the morning.
+It never touches LIVE.
 
 Exceptions: none by default. If live is broken for players and an urgent fix is needed, still ask first, but say it is
 urgent and why. A fix can go to test and live straight after each other once the CEO says yes.
