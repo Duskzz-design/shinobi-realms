@@ -944,3 +944,8 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .iv-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px; background: #fbf1da; }
 .iv-f small { color: #5a4a2a; } .iv-f i { margin-left: auto; font-style: normal; font-size: 14px; }
 .invite h4 { margin: 12px 0 4px; }
+/* v0.23.0 new-player review: loadout fits narrow phones, Ready button always in view */
+.lo-j { min-width: 0; }
+@media (max-width: 480px) { .lo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lo-go { position: sticky; bottom: 4px; z-index: 2; box-shadow: 0 4px 0 #0004, 0 0 0 3px #fff8e8; }
+.lo-none { margin: 4px 3px; }

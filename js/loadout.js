@@ -15,6 +15,12 @@ export function openLoadout(root, char, opts) {
   let items = Object.keys(G.loadoutItems(char));
   const owned = char.items || {};
   if (!items.length) items = Object.keys(G.ITEMS).filter((id) => owned[id] > 0).slice(0, G.ITEM_SLOTS);
+  // v0.23.0 (new-player review): nothing to choose (every jutsu fits and no items owned) -> no prep screen.
+  // Only for solo fights; duels and raids keep it so both sides see the same countdown.
+  if (!opts.deadline && !opts.status && known.length <= slots && !Object.values(owned).some((n) => n > 0)) {
+    let gone = false; setTimeout(() => { if (!gone) opts.onReady && opts.onReady(); }, 0);
+    return { close: () => { gone = true; }, finish: () => {} };
+  }
   const el = h(`<div class="ov board-wrap loadout-wrap"><div class="scroll board loadout"><h3>🎒 ${esc(opts.title || 'Prepare for battle')}</h3><div class="lo-body"></div></div></div>`);
   root.appendChild(el);
   const body = el.querySelector('.lo-body');
@@ -37,8 +43,9 @@ export function openLoadout(root, char, opts) {
         return `<button class="lo-j ${on ? 'on' : ''}" data-j="${id}" style="--c:${col}"><b>${STYLE_ICON[m.style] || ''} ${esc(m.name)}</b><small>${m.ap} AP · ${m.target === 'self' ? 'Self' : m.range[1] === 0 ? 'Around you' : 'Range ' + m.range[1]}${m.aoe ? ' · Area' : ''}${G.cooldownOf(id) ? ' · ⏳' + G.cooldownOf(id) : ''} · Lv ${(jl[id] && jl[id].level) || 1}</small></button>`; }).join('') || '<p class="sub">You know no jutsu yet.</p>'}
         ${slots < 8 ? '<div class="lo-lock">🔒 <b>+2 jutsu slots</b><small>Premium upgrade, coming soon</small></div>' : ''}</div>
       <h4>Items <b>${items.length}/${G.ITEM_SLOTS}</b> <small>· buy more at the Tool Shop</small></h4>
-      <div class="lo-grid">${Object.entries(G.ITEMS).map(([id, it]) => { const n = owned[id] || 0, on = items.includes(id);
-        return `<button class="lo-j it ${on ? 'on' : ''}" data-it="${id}" ${n ? '' : 'disabled'}><b>${itemIconHTML(id, 20, it.icon)} ${esc(it.name)} <em>×${n}</em></b><small>${it.ap} AP · ${esc(it.desc)}</small></button>`; }).join('')}</div>
+      ${Object.keys(G.ITEMS).some((id) => owned[id] > 0) ? `<div class="lo-grid">${Object.entries(G.ITEMS).filter(([id]) => owned[id] > 0).map(([id, it]) => { const n = owned[id] || 0, on = items.includes(id);
+        return `<button class="lo-j it ${on ? 'on' : ''}" data-it="${id}"><b>${itemIconHTML(id, 20, it.icon)} ${esc(it.name)} <em>×${n}</em></b><small>${it.ap} AP · ${esc(it.desc)}</small></button>`; }).join('')}</div>`
+        : '<p class="sub lo-none">No items yet. Pills, kunai and smoke bombs are sold at the Tool Shop.</p>'}
       ${opts.status ? `<p class="lo-status">${opts.status()}</p>` : ''}
       <button class="btn primary lo-go" data-go ${saving ? 'disabled' : ''}>⚔️ Ready, fight now!</button>`;
     body.querySelectorAll('[data-j]').forEach((b) => (b.onclick = () => {

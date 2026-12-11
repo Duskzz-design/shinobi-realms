@@ -13,7 +13,7 @@ const KEY = 'sr_invite';
 export function captureInvite() {
   try {
     const v = new URLSearchParams(location.search).get('invite');
-    if (v && /^[A-Za-z0-9]{3,16}$/.test(v)) localStorage.setItem(KEY, JSON.stringify({ name: v, at: Date.now() }));
+    if (v && /^[A-Za-z0-9_ ]{3,16}$/.test(v)) localStorage.setItem(KEY, JSON.stringify({ name: v, at: Date.now() }));
   } catch {}
 }
 function pending() {

@@ -353,7 +353,10 @@ export async function enterWorld(app, char, hooks) {
     setTimeout(() => queueModal(`<div class="dp-ico">📜</div><h3>What's new</h3>${news.map((c) => `<div class="wn"><h4>v${c.v} · ${c.title}</h4><ul>${c.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('')}`), 1200);
   })();
   // v0.20.0: daily login reward, then any newly earned achievements (each waits for the previous popup to close)
-  setTimeout(async () => {
+  // v0.23.0 (new-player review): a brand-new ninja meets the guide first; the daily reward and other popups wait
+  // until they come back from their first fight, so the first screen isn't covered by a reward chart.
+  let firstVisit = char.level <= 1 && !(char.lessons_done || []).length && !(char.mission_wins > 0);
+  const welcomePopups = async () => {
     try {
       const d = await net.dailyClaim();
       if (d && d.claimed) {
@@ -366,7 +369,8 @@ export async function enterWorld(app, char, hooks) {
       }
     } catch {}
     // v0.23.0: link a new ninja to the friend who invited them, and pay the invite reward at Genin
-    await runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } });
+    if (!invitesRun) await runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } });
+    invitesRun = true;
     try {
       const a = await net.checkAchievements();
       if (a && a.new && a.new.length) {
@@ -377,7 +381,10 @@ export async function enterWorld(app, char, hooks) {
           ${total ? `<p>You earned <b>${total.toLocaleString('en-GB')} ryo</b>. See all badges on your profile.</p>` : ''}`);
       }
     } catch {}
-  }, 1600);
+  };
+  let invitesRun = false;
+  if (!firstVisit) setTimeout(welcomePopups, 1600);
+  else setTimeout(() => { invitesRun = true; runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } }); }, 1600);
   const guide = setupGuide(root, char, { openHandbook: () => handbook(), goToSpot: (id) => { const sp = world.spots.find((s) => s.id === id); if (!sp) return; if (Math.hypot(sp.x - me.x, sp.y - me.y) < 22) interact(sp); else goTo(sp.x, sp.y, sp); } });
   function train(tab = 'stats') { openTraining(root, () => char, (c) => { Object.assign(char, c); guide.mark('trained'); refreshPlate(); }, tab); }
   function refreshPlate() {
@@ -455,6 +462,7 @@ export async function enterWorld(app, char, hooks) {
     const fight = () => runBattle(root, char, mid, async (r) => {
       try { Object.assign(char, await net.loadCharacter(), { _loadedAt: Date.now() }); } catch {}
       refreshPlate(); room?.track(meta());
+      if (firstVisit) { firstVisit = false; setTimeout(welcomePopups, 1200); }
       if (r && r.result && r.result.promoted) {
         announce(`passed the exam and is now a ${r.result.promoted}! 🎉`, 'world'); bubbles.set(me.id, { text: `I'm a ${r.result.promoted} now!`, until: performance.now() + 5000 });
         if (r.result.promoted === 'Genin') setTimeout(() => runInvites(char, { queueModal, onRyo: (x) => { char.ryo = x; refreshPlate(); } }), 2500);

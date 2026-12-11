@@ -10,6 +10,8 @@ export const CHANGES = [
   { v: '0.23.0', date: '12 Dec 2026', notice: true, title: 'Invite your friends', items: [
     '<b>🤝 Invite friends</b> (☰ Menu): share your own invite link. When a friend who joins through it passes the <b>Genin exam</b>, they get <b>500 ryo</b> and you get <b>1,000 ryo</b>, for up to 10 friends.',
     'Two new achievements: <b>Recruiter</b> and <b>Village Recruiter</b> (5 friends, 1,500 ryo).',
+    'Smoother first steps for new ninjas: no reward popups before your first fight, no battle prep screen until you have something to choose, and Lesson 1 says which tab Palm Strike and Kunai Throw are on.',
+    'Battle prep only lists items you own, fits small phones, and the Ready button is always in view.',
   ] },
   { v: '0.22.1', date: '11 Dec 2026', notice: false, title: 'Safety fixes', items: [
     'Other players can no longer fake their name, rank or level in the village or on a war battlefield: the game checks who they are with the server.',
