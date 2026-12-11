@@ -22,7 +22,7 @@ export const STATUS = {
   stun: { label: 'Stunned', icon: '💫' }, confuse: { label: 'Confused', icon: '🌀' }, weaken: { label: 'Weakened', icon: '⬇️' }, armor_break: { label: 'Armour broken', icon: '💔' },
   sub: { label: 'Substitution ready', icon: '🪵', good: true }, steady: { label: 'Steadfast (cannot be stunned)', icon: '🧘', good: true },
   // v0.19.0
-  silence: { label: 'Silenced (no chakra jutsu)', icon: '🤐' }, mark: { label: 'Marked (takes 20% more damage)', icon: '🎯' }, shield: { label: 'Water Barrier', icon: '🫧', good: true },
+  silence: { label: 'Silenced (no chakra jutsu)', icon: '🤐' }, taunt: { label: 'Provoking (enemies attack you)', icon: '😤', good: true }, mark: { label: 'Marked (takes 20% more damage)', icon: '🎯' }, shield: { label: 'Water Barrier', icon: '🫧', good: true },
 };
 // PvP fairness: no debuff lands more than 75% of the time, and a stunned ninja can't be stunned again straight away
 export const DEBUFF_CAP = 0.75;
@@ -30,7 +30,7 @@ export const STUN_CAP = 0.5; // v0.20.0: no stun lands more than half the time
 export const DOT = { burn: 0.045, poison: 0.0375 }; // fallback only: share of max health a turn when no hit set the amount
 export const DOT_HIT = { burn: 0.15, poison: 0.12 }; // v0.20.0: a burn/poison deals this share of the hit that caused it, each turn
 export const DEBUFFS = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse', 'armor_break', 'silence', 'mark'];
-export const BUFFS = ['atk_up', 'def_up', 'speed_up', 'focus_up', 'regen', 'sub', 'shield'];
+export const BUFFS = ['atk_up', 'def_up', 'speed_up', 'focus_up', 'regen', 'sub', 'shield', 'taunt'];
 const E = (k, turns, chance = 1, on = 'target') => ({ k, turns, chance, on });
 const J = (o) => ({ ap: 3, stamina: 0, chakra: 0, range: [1, 1], aoe: 0, power: 0, acc: 0.92, crit: 0.05, target: 'enemy', effects: [], heal: 0, element: null, bloodline: null, ...o });
 // style: taijutsu | bukijutsu | ninjutsu | genjutsu | bloodline | none ; tier 0..3 = Academy..Jonin
@@ -71,6 +71,9 @@ export const MOVES = {
   tide: J({ name: 'Healing Tide', style: 'ninjutsu', element: 'water', tier: 1, ap: 3, chakra: 16, target: 'self', heal: 0.22, effects: [E('regen', 2)], desc: 'Heal 22% now, then a little each turn.' }),
   prison: J({ name: 'Water Prison', style: 'ninjutsu', element: 'water', tier: 2, ap: 3, chakra: 18, range: [1, 3], power: 22, effects: [E('root', 2), E('stun', 1, 0.3)], desc: 'Trap them in a sphere of water.' }),
   wave: J({ name: 'Great Wave', style: 'ninjutsu', element: 'water', tier: 3, ap: 4, chakra: 26, range: [1, 4], aoe: 1, target: 'hex', power: 50, effects: [E('weaken', 2, 0.7)], desc: 'A crashing wave that weakens all it hits.' }),
+  // ---- v0.23.0 (12 Dec 2026): team roles for boss raids (tank and healer) ----
+  provoke: J({ name: 'Provoke', style: 'taijutsu', tier: 1, ap: 2, stamina: 10, target: 'self', effects: [E('taunt', 2), E('def_up', 1)], desc: 'Shout a challenge: enemies must attack you for 2 turns, and you brace to take less damage. For tanking bosses so your team can strike.' }),
+  mendlight: J({ name: 'Mending Light', style: 'ninjutsu', tier: 1, ap: 3, chakra: 16, range: [0, 3], target: 'ally', heal: 0.16, effects: [E('regen', 2)], desc: 'Medical ninjutsu any ninja can learn: heal yourself or a teammate up to 3 hexes away by 16%, then a little each turn.' }),
   // ---- v0.19.0 (8 Dec 2026): new techniques with new mechanics ----
   dynamic: J({ name: 'Dynamic Entry', style: 'taijutsu', tier: 1, ap: 3, stamina: 8, range: [1, 4], power: 18, dash: true, effects: [E('slow', 1, 0.3)], desc: 'Leap up to 4 hexes to an enemy and kick them as you land. May slow.' }),
   lotus: J({ name: 'Hidden Lotus', style: 'taijutsu', tier: 3, ap: 4, stamina: 22, chakra: 6, power: 16, hits: 4, crit: 0.12, recoil: 0.05, desc: 'Four lightning-fast blows (power 16 each). The strain costs you 5% of your health.' }),
@@ -709,6 +712,9 @@ export function act(s, side, a) {
     if (m.target !== 'self' && !(m.range[1] === 0) && !m.dash && !canHitFrom(s, m, [u.c, u.r], target)) throw new Error('A rock is in the way.');
     const foes = foesOf(s, u), tgt = m.target === 'enemy' ? foes.find((f) => f.c === target[0] && f.r === target[1]) : null;
     if (m.target === 'enemy' && !tgt) throw new Error('No enemy there.');
+    // v0.23.0: support jutsu aimed at yourself or a teammate (summons included)
+    const ally = m.target === 'ally' ? Object.values(s.units).find((x) => x.team === u.team && x.hp > 0 && x.c === target[0] && x.r === target[1]) : null;
+    if (m.target === 'ally' && !ally) throw new Error('Choose yourself or a teammate.');
     // v0.19.0 mechanics: work out where a leap lands, where a wall goes, where a summon appears
     let dashPath = null, wallKeys = null, spot = null;
     if (m.dash && dist([u.c, u.r], target) > 1) {
@@ -736,6 +742,14 @@ export function act(s, side, a) {
       const sid = side + '_s', su = mkUnit(sid, summonSpec(u, m.summon, u.jl[a.move] || 1), spot.c, spot.r, u.team);
       su.summon = true; su.owner = side; su.ttl = SUMMON_TURNS; s.units[sid] = su;
       ev.push({ t: 'summon', who: side, unit: JSON.parse(JSON.stringify(su)) });
+      return ev;
+    }
+    if (ally) {
+      const hl = Math.round(ally.hpmax * m.heal * (s.pvp && !ally.npc ? pvpScale(ally.level) : 1)), before = ally.hp;
+      ally.hp = Math.min(ally.hpmax, ally.hp + hl);
+      for (const x of m.effects) addStatus(ally, x.k, x.turns + (ally === u ? 1 : 0));
+      if (ally === u) { e.heal = ally.hp - before; e.self = m.effects.map((x) => x.k); }
+      else { e.ally = ally.id; ev.push({ t: 'heal', who: ally.id, amount: ally.hp - before, by: side }); }
       return ev;
     }
     if (wallKeys) { s.rocks.push(...wallKeys); s.walls = s.walls || []; s.walls.push({ owner: side, ttl: m.wall + 1, keys: wallKeys }); ev.push({ t: 'wall', who: side, keys: wallKeys }); return ev; }
@@ -780,6 +794,12 @@ function aiChoose(s, side) {
     const m = { ...m0, id };
     if (canUse(s, u, id)) continue;
     if (m.dispel || m.cleanse || m.wall) continue; // left to human players
+    if (m.target === 'ally') { // heal the most hurt teammate in reach (yourself included), if anyone is below half health
+      const hurt = Object.values(s.units).filter((x) => x.team === u.team && x.hp > 0 && x.hp < x.hpmax * 0.5 && inRange(m, [u.c, u.r], [x.c, x.r]) && canHitFrom(s, m, [u.c, u.r], [x.c, x.r]))
+        .sort((a, b) => a.hp / a.hpmax - b.hp / b.hpmax)[0];
+      if (hurt) best = pick(best, { score: 40, a: { t: 'use', move: id, at: [hurt.c, hurt.r] } });
+      continue;
+    }
     if (m.summon) { if (neighbors(u.c, u.r).some(([c, r]) => !blockedHex(s, c, r))) best = pick(best, { score: 36, a: { t: 'use', move: id } }); continue; }
     if (m.target === 'self') {
       if (id === 'focus') { if (!u.npc && (u.ch < u.chmax * 0.25 || u.st < u.stmax * 0.2)) best = pick(best, { score: 30, a: { t: 'use', move: id } }); continue; }
@@ -807,14 +827,17 @@ function aiChoose(s, side) {
       const n = m.aoe ? foes.filter((f) => dist(center, [f.c, f.r]) <= m.aoe).length : 1;
       const fresh = m.effects.some((x) => !hasStatus(foe, x.k)); // an effect the target already has is worth nothing (stops endless Mist Veil loops)
       const exp = damage(s, u, foe, m, false).dmg * (m.acc || 0.9) * n + (fresh ? 6 : 0) + (1 - foe.hp / foe.hpmax) * 8;
-      const score = (exp - opt.h.cost * 0.5) * (foe.summon && foe.hp > exp ? 0.6 : 1); // go for the summoner, not the beast (unless it can be finished off)
+      // v0.23.0: a provoking ninja draws computer enemies' attacks
+      const taunted = u.npc && foes.some((f) => hasStatus(f, 'taunt')) && !hasStatus(foe, 'taunt');
+      const score = (exp - opt.h.cost * 0.5) * (foe.summon && foe.hp > exp ? 0.6 : 1) * (taunted ? 0.2 : 1); // go for the summoner, not the beast (unless it can be finished off)
       const act = opt.h.cost > 0 ? { t: 'move', to: [opt.h.c, opt.h.r] } : { t: 'use', move: id, at: m.range[1] === 0 ? null : fpos };
       best = pick(best, { score, a: act });
     }
   }
   if (best) return best.a;
   let step = null;
-  const near = foes.reduce((a, f) => (!a || dist([u.c, u.r], [f.c, f.r]) < dist([u.c, u.r], [a.c, a.r]) ? f : a), null);
+  const tnt = u.npc ? foes.find((f) => hasStatus(f, 'taunt')) : null;
+  const near = tnt || foes.reduce((a, f) => (!a || dist([u.c, u.r], [f.c, f.r]) < dist([u.c, u.r], [a.c, a.r]) ? f : a), null);
   if (!near) return { t: 'end' };
   const fpos = [near.c, near.r];
   for (const [k, h] of map) {
@@ -836,7 +859,7 @@ export function knownMoves({ rankIndex = 0, elements = [], bloodline = null, scr
     if (m.style === 'none') return true;
     if (m.style === 'bloodline') return m.bloodline === bloodline && m.tier <= rankIndex;
     if (m.tier > rankIndex) return false;
-    if (m.style === 'ninjutsu') return elements.includes(m.element);
+    if (m.style === 'ninjutsu') return !m.element || elements.includes(m.element); // v0.23.0: medical ninjutsu has no element
     return true;
   }).map(([id]) => id);
 }
