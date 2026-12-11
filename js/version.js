@@ -14,6 +14,7 @@ export const CHANGES = [
     '<b>🍵 Teas</b> at the Ramen Shop: Green Tea and Spirit Tea make your energy refill 25% or 50% faster for an hour, so you can train more.',
     '<b>Team roles for boss fights</b>: every Genin learns <b>😤 Provoke</b> (the boss must attack you for 2 turns) and <b>Mending Light</b> (heal yourself or a teammate up to 3 hexes away). Computer enemies now go after a provoking ninja.',
     '<b>3 new jutsu for duels</b>: <b>Leg Sweep</b> (Chunin taijutsu, may slow), <b>Shadow Theatre</b> (Jonin genjutsu that hits an area and weakens) and <b>Thousand Needles</b> (Jonin bukijutsu, three hits from range).',
+    '<b>Gathering tools</b>: buy a ⛏️ Pickaxe, 🪤 Snare Kit or 🌾 Herb Sickle at each gathering spot and upgrade it twice. Every level brings extra materials on each trip, and a growing chance of a 💎 <b>rare find</b> (double haul plus a better material).',
     '<b>Clan perks</b>: leaders and officers can open a <b>🍵 Tea House</b> (+15% energy refill for every member for 7 days) and dedicate a <b>🧬 Bloodline Shrine</b> to one bloodline, so members are more likely to awaken it at their exams.',
     'Smoother first steps for new ninjas: no reward popups before your first fight, no battle prep screen until you have something to choose, and Lesson 1 says which tab Palm Strike and Kunai Throw are on.',
     'Battle prep only lists items you own, fits small phones, and the Ready button is always in view.',

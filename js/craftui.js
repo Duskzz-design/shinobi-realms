@@ -63,9 +63,16 @@ export function openGather(root, char, spot, { onChange } = {}) {
         : `<div class="cr-trip done"><b>✅ Back from the ${esc(a.name)}</b><button class="btn small primary" data-collect>Collect</button></div>`;
     }
     const areas = Object.entries(CR.AREAS).filter(([, a]) => a.spot === spot);
+    // v0.23.0 gathering tool for this spot
+    const T = CR.TOOLS[spot], tl = Math.min(3, (char.tools || {})[spot] || 0), nk = CR.toolCost(spot, tl + 1);
+    const toolHTML = T ? `<div class="cr-tool"><span class="ic">${T.icon}</span><span class="nm"><b>${esc(T.name)}${tl ? ` · level ${tl}` : ' · none yet'}</b>
+      <small>${tl ? `+${CR.TOOL_BONUS[tl]} ${CR.TOOL_BONUS[tl] === 1 ? 'material' : 'materials'} a trip · ` : ''}💎 rare finds ${Math.round(CR.rareChance(tl) * 100)}% of trips (double haul + a better material)</small>
+      ${nk ? `<small>Next: level ${tl + 1} (${tl + 1 === 3 ? '+2' : '+1'} a trip, rare finds ${Math.round(CR.rareChance(tl + 1) * 100)}%) for ${nk.ryo.toLocaleString('en-GB')} ryo + ${nk.qty} ${esc(matName(nk.mat))}${ri(char) < nk.rank ? ` · 🔒 ${RANKS[nk.rank]} and above` : ''}</small>` : '<small>Best tool there is.</small>'}</span>
+      ${nk ? `<span class="buy"><button class="btn small primary" data-tool ${busy || ri(char) < nk.rank || (char.ryo || 0) < nk.ryo || ((char.materials || {})[nk.mat] || 0) < nk.qty ? 'disabled' : ''}>${tl ? 'Upgrade' : 'Buy'}</button></span>` : ''}</div>` : '';
     o.body.innerHTML = `${craftBar(char)}
       <p class="sub">A trip takes <b>2 minutes</b>. Full hauls for your first <b>${limit} trips each day</b> (${Math.min(today, limit)}/${limit} used)${reduced ? ', then 20%' : ''}.</p>
       ${status}
+      ${toolHTML}
       <div class="sh-list">${areas.map(([id, a]) => {
         const lock = ri(char) < a.rank;
         const act = lock ? `<small>🔒 ${RANKS[a.rank]} and above</small>`
@@ -76,6 +83,7 @@ export function openGather(root, char, spot, { onChange } = {}) {
       <p class="sub">Better areas open at Chunin and Jonin. Fights drop materials too.</p>`;
     o.body.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => run(() => net.gatherStart(b.dataset.go))));
     const cb = o.body.querySelector('[data-collect]'); if (cb) cb.onclick = () => run(() => net.gatherCollect());
+    const tb = o.body.querySelector('[data-tool]'); if (tb) tb.onclick = () => run(() => net.toolUpgrade(spot));
   }
   render(); o.every(() => { if (char.gather) render(); });
   return o;
@@ -141,7 +149,8 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
 // what a server reply means, as a toast
 export function report(r) {
   if (!r) return;
-  if (r.gathered) toast(`${r.reduced ? '' : '🎒 '}Back from the ${r.area}: ${listMats(r.gathered)}${r.reduced ? ' (daily trips used up: 20%)' : ''}.`, 'ok');
+  if (r.gathered) toast(`${r.rare ? '💎 Rare find! ' : r.reduced ? '' : '🎒 '}Back from the ${r.area}: ${listMats(r.gathered)}${r.reduced ? ' (daily trips used up: 20%)' : ''}.`, 'ok');
+  if (r.tool_up) toast(`${CR.TOOLS[r.tool_up.spot]?.icon || '🛠️'} Your ${CR.TOOLS[r.tool_up.spot]?.name || 'tool'} is now level ${r.tool_up.level}.`, 'ok');
   if (r.made) toast(`Made ${r.made.qty} ${G.ITEMS[r.made.id]?.name || r.made.id}.`, 'ok');
   if (r.forged) toast(`🔨 Your ${G.GEAR[r.forged]?.name || r.forged} is ready. Wear it from Equipment.`, 'ok');
   if (r.craft_up) setTimeout(() => toast(`⬆ Crafting level ${craftInfo(r).level}! New recipes may be open at the Forge.`, 'ok'), 600);

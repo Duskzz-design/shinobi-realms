@@ -22,6 +22,16 @@ export const SPOTS = {
   hunt: { name: 'Hunting Grounds', icon: '🏹', verb: 'Hunt' },
   garden: { name: 'Herb Garden', icon: '🌿', verb: 'Pick herbs' },
 };
+// v0.23.0 gathering tools (supabase/p43_gathering_tools.sql): +materials a full trip and better rare finds
+export const TOOLS = {
+  mine: { name: 'Pickaxe', icon: '⛏️', mats: ['iron_ore', 'steel_ore', 'chakra_ore'] },
+  hunt: { name: 'Snare Kit', icon: '🪤', mats: ['leather', 'hide', 'thunder_hide'] },
+  garden: { name: 'Herb Sickle', icon: '🌾', mats: ['herb', 'blossom', 'moonpetal'] },
+};
+export const TOOL_RYO = [400, 1500, 5000], TOOL_RANK = [0, 2, 3], TOOL_QTY = 10, TOOL_BONUS = [0, 1, 1, 2];
+export const rareChance = (lv) => 0.03 + 0.04 * lv;
+export const NEXT_MAT = { iron_ore: 'steel_ore', steel_ore: 'chakra_ore', leather: 'hide', hide: 'thunder_hide', herb: 'blossom', blossom: 'moonpetal' };
+export function toolCost(spot, level) { if (level < 1 || level > 3 || !TOOLS[spot]) return null; return { ryo: TOOL_RYO[level - 1], rank: TOOL_RANK[level - 1], mat: TOOLS[spot].mats[level - 1], qty: TOOL_QTY }; }
 // gathering areas: one trip takes TRIP_SECS; yields lo-hi of the material (+ a chance of an extra)
 export const TRIP_SECS = 120, TRIPS_PER_DAY = 12;
 export const AREAS = {
