@@ -178,11 +178,15 @@ function creatorScreen(existing) {
   const nameIn = el.querySelector('#name'), hint = el.querySelector('#namehint');
   let nameOk = false, timer;
   const validName = (n) => /^[A-Za-z0-9_ ]{3,16}$/.test(n) && n.trim().length >= 3;
+  // same rule as the server (p35 name_problem): names that look like game staff are refused
+  const staffName = (n) => /(admin|moderator|gamemaster|shinobirealm|official|support|developer|staff)/.test(n.replace(/[^A-Za-z0-9]/g, '').toLowerCase().replace(/[013457]/g, (d) => 'oieast'['013457'.indexOf(d)]))
+    || /(^|[ _])(mod|mods|ceo|gm|dev|devs|owner|system)([ _]|$)/.test(n.toLowerCase().replace(/[013457]/g, (d) => 'oieast'['013457'.indexOf(d)]));
   nameIn.oninput = () => {
     clearTimeout(timer);
     const n = nameIn.value.trim(); nameOk = false;
     if (!n) { hint.className = 'hint'; hint.textContent = 'Letters, numbers and spaces.'; return; }
     if (!validName(n)) { hint.className = 'hint bad'; hint.textContent = '3–16 letters, numbers or spaces only.'; return; }
+    if (staffName(n)) { hint.className = 'hint bad'; hint.textContent = 'That name sounds like game staff. Pick another.'; return; }
     hint.className = 'hint'; hint.textContent = 'Checking…';
     timer = setTimeout(async () => {
       try {
@@ -197,6 +201,7 @@ function creatorScreen(existing) {
   el.querySelector('#go').onclick = async (e) => {
     const n = nameIn.value.trim();
     if (!validName(n)) { toast('Pick a name first: 3–16 letters or numbers.'); nameIn.focus(); return; }
+    if (staffName(n)) { toast('That name sounds like game staff. Pick another.'); nameIn.focus(); return; }
     if (!village) { toast('Choose your village.'); vbox.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Creating…';
     try {

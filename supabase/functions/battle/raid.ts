@@ -1,4 +1,5 @@
 // Team boss fights: lobby at a lair, then up to 3 players take turns (60s each) before the boss acts.
+import { checkItem } from './items.ts';
 import * as G from './engine.js';
 import { poolsNow, saveHp } from './hp.ts';
 const TURN_MS = 60000;
@@ -126,6 +127,7 @@ export async function raidOp(admin: any, uid: string, body: any, seed: () => num
     } else {
       if (!myUnit) throw new Error('You are not in this fight.');
       const action = a.t === 'move' ? { t: 'move', to: [a.to[0] | 0, a.to[1] | 0] } : a.t === 'use' ? { t: 'use', move: String(a.move), at: a.at ? [a.at[0] | 0, a.at[1] | 0] : null } : a.t === 'item' ? { t: 'item', item: String(a.item), at: a.at ? [a.at[0] | 0, a.at[1] | 0] : null } : a.t === 'flee' ? { t: 'flee' } : { t: 'end' };
+      if (action.t === 'item' && s.side === myUnit.id) await checkItem(admin, myUnit, (action as any).item);
       if (action.t === 'flee') {
         if (myUnit.hp <= 0) return r;
         if (s.side !== myUnit.id) { myUnit.hp = 0; events.push({ t: 'flee', who: myUnit.id }, { t: 'down', who: myUnit.id }); if (!Object.values(s.units).some((u: any) => u.team === 'A' && u.hp > 0)) { s.status = 'over'; s.winner = 'B'; events.push({ t: 'end', winner: 'B' }); } }

@@ -21,6 +21,7 @@ import { openGear } from './gear.js';
 import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ACH, rewardText } from './rewards.js';
 import { openClan } from './clanui.js';
+import * as presence from './presence.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
 import { setupDuels } from './duelui.js';
@@ -481,7 +482,7 @@ export async function enterWorld(app, char, hooks) {
   }
   function playerCard(m) {
     const vv = VILLAGES[m.village] || v;
-    showModal(`<div class="pcard"><canvas width="64" height="80"></canvas><div><h3>${esc(m.name)}</h3>${m.title ? `<p class="ttl">🏆 ${esc(m.title)}</p>` : ''}<p style="color:${vv.dark}"><b>${vv.name}</b></p><p>${esc(m.rank || 'Academy Student')} · Level ${m.level || 1}</p>${m.asleep ? '<p>💤 <b>Asleep</b></p>' : ''}</div></div>${m.asleep ? '<p class="soon">This ninja is asleep and can\'t be challenged.</p>' : char.asleep_since ? '<p class="soon">You are asleep. Wake up to duel.</p>' : char.rank === 'Academy Student' ? '<p class="soon">Academy students can\'t duel. Practise in the sparring lessons at the Academy, then graduate.</p>' : (m.rank || 'Academy Student') === 'Academy Student' ? '<p class="soon">Academy students can\'t be challenged.</p>' : '<button class="btn primary" data-duel>⚔️ Challenge to a duel</button>'}<button class="btn ghost" data-prof>🥷 View profile</button>`, (el) => {
+    showModal(`<div class="pcard"><canvas width="64" height="80"></canvas><div><h3>${esc(m.name)}</h3>${m.title ? `<p class="ttl">🏆 ${esc(m.title)}</p>` : ''}<p style="color:${vv.dark}"><b>${vv.name}</b></p><p>${esc(m.rank || 'Academy Student')} · Level ${esc(m.level || 1)}</p>${m.asleep ? '<p>💤 <b>Asleep</b></p>' : ''}</div></div>${m.asleep ? '<p class="soon">This ninja is asleep and can\'t be challenged.</p>' : char.asleep_since ? '<p class="soon">You are asleep. Wake up to duel.</p>' : char.rank === 'Academy Student' ? '<p class="soon">Academy students can\'t duel. Practise in the sparring lessons at the Academy, then graduate.</p>' : (m.rank || 'Academy Student') === 'Academy Student' ? '<p class="soon">Academy students can\'t be challenged.</p>' : '<button class="btn primary" data-duel>⚔️ Challenge to a duel</button>'}<button class="btn ghost" data-prof>🥷 View profile</button>`, (el) => {
       el.querySelector('[data-prof]').onclick = () => { closeModal(); openProfile(root, { userId: m.id }); };
       const c = el.querySelector('canvas').getContext('2d'); c.imageSmoothingEnabled = false;
       drawNinjaFit(el.querySelector('canvas'), m.look || {});
@@ -526,6 +527,7 @@ export async function enterWorld(app, char, hooks) {
     if (!p || p.id === me.id) return;
     if (ev === 'mv') {
       const o = others.get(p.id); if (!o) return;
+      p = { x: +p.x || 0, y: +p.y || 0, tx: p.tx == null ? null : +p.tx || 0, ty: p.ty == null ? null : +p.ty || 0, dir: Math.max(0, Math.min(3, p.dir | 0)), m: !!p.m };
       o.last = performance.now(); o.dir = p.dir ?? o.dir;
       if (p.tx != null) { // destination move: correct position if we drifted, then walk the same path
         if (Math.hypot(o.x - p.x, o.y - p.y) > 24) { o.x = p.x; o.y = p.y; }
@@ -537,10 +539,15 @@ export async function enterWorld(app, char, hooks) {
   const onPresence = (list) => {
     const seen = new Set();
     for (const raw of list) {
-      if (!raw || raw.id === me.id || typeof raw.id !== 'string') continue;
-      // other players' data comes from their browsers: keep it to sane sizes before we use it
-      const m = { ...raw, name: String(raw.name || '?').replace(/[^A-Za-z0-9_ ]/g, '').slice(0, 16) || '?', title: raw.title ? String(raw.title).slice(0, 32) : null, x: +raw.x || 0, y: +raw.y || 0 };
+      // other players' data comes from their browsers: keep it to a safe shape, then trust the server's record of who they are
+      const c = presence.clean(raw);
+      if (!c || c.id === me.id || presence.isFake(c.id)) continue;
+      const m = presence.merge(c);
       seen.add(m.id);
+      presence.verify(m.id).then((k) => {
+        const o = others.get(m.id); if (!o) return;
+        if (k === false) { others.delete(m.id); countEl.textContent = others.size + 1; } else if (k) o.meta = presence.merge(o.meta);
+      });
       if (!newerSeen && m.v && isNewer(m.v, BUILD)) { newerSeen = true; addMsg({ sys: true, text: 'A newer version of the game is out. Refresh the page to update.' }); }
       if (!others.has(m.id)) { sayHello(); others.set(m.id, { meta: m, x: m.x, y: m.y, tx: m.x, ty: m.y, dir: m.dir || 0, moving: false, anim: 0, last: performance.now() }); addMsg({ sys: true, text: `${m.name} arrived.`, ch: 'village' }); }
       else others.get(m.id).meta = m;

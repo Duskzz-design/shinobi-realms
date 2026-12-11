@@ -1,5 +1,6 @@
 // War battlefield: a small walkable map at the territory. Walk around, tap an enemy ninja, press Attack.
 import * as net from './net.js';
+import * as presence from './presence.js';
 import { fillTextPx, measurePx } from './pixemoji.js';
 import { drawNameTag } from './numfont.js';
 import { ninjaSprite, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
@@ -100,10 +101,16 @@ export function openWarField(root, char, war, terrName, hooks = {}) {
   const poll = setInterval(() => refresh(false), 15000);
   net.joinRoom('war:' + war.id, {
     me: meta(), events: ['mv'],
-    onEvent: (ev, p) => { const o = others.get(p.id); if (o) { o.tx = p.x; o.ty = p.y; o.dir = p.dir; } },
+    onEvent: (ev, p) => { const o = p && others.get(p.id); if (o) { o.tx = +p.x || o.tx; o.ty = +p.y || o.ty; o.dir = Math.max(0, Math.min(3, p.dir | 0)); } },
     onPresence: (list) => {
       const seen = new Set();
-      for (const m of list) { if (m.id === me.id) continue; seen.add(m.id); const o = others.get(m.id); if (o) o.meta = m; else others.set(m.id, { meta: m, x: m.x, y: m.y, tx: m.x, ty: m.y, dir: m.dir || 0, moving: false, anim: 0 }); }
+      for (const raw of list) {
+        // other players' data comes from their browsers: clean it, then trust the server's record of who they are
+        const c = presence.clean(raw); if (!c || c.id === me.id || presence.isFake(c.id)) continue;
+        const m = presence.merge(c); seen.add(m.id);
+        const o = others.get(m.id); if (o) o.meta = m; else others.set(m.id, { meta: m, x: m.x, y: m.y, tx: m.x, ty: m.y, dir: m.dir || 0, moving: false, anim: 0 });
+        presence.verify(m.id).then((k) => { const p = others.get(m.id); if (!p) return; if (k === false) others.delete(m.id); else if (k) p.meta = presence.merge(p.meta); });
+      }
       if (!net.isOffline()) for (const id of [...others.keys()]) if (!seen.has(id)) others.delete(id);
       scoreBar();
     },
@@ -135,7 +142,7 @@ export function openWarField(root, char, war, terrName, hooks = {}) {
     else if (char.asleep_since) act = '<p class="sub">You are asleep. Wake up to fight.</p>';
     else if (over) act = '<p class="sub">The war is over.</p>';
     else act = '<p class="sub">Click the <b>⚔️</b> above their head to attack.</p>';
-    card.innerHTML = `<canvas width="36" height="52"></canvas><div><b>${esc(m.name)}</b><small style="color:${vv.dark}">${esc(vv.short || '')} · ${esc(m.rank)} · Lv ${m.level}</small>${act}</div><button class="wf-cx" data-cx>✕</button>`;
+    card.innerHTML = `<canvas width="36" height="52"></canvas><div><b>${esc(m.name)}</b><small style="color:${vv.dark}">${esc(vv.short || '')} · ${esc(m.rank)} · Lv ${esc(m.level)}</small>${act}</div><button class="wf-cx" data-cx>✕</button>`;
     card.hidden = false;
     const c = card.querySelector('canvas').getContext('2d'); c.imageSmoothingEnabled = false; drawNinjaFit(card.querySelector('canvas'), m.look || {});
     card.querySelector('[data-cx]').onclick = () => (card.hidden = true);

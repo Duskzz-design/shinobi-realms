@@ -1,4 +1,5 @@
 // Live player duels. Both players call this; the row in "duels" is the shared truth and is pushed to both by realtime.
+import { checkItem } from './items.ts';
 import * as G from './engine.js';
 import { poolsNow, saveHp } from './hp.ts';
 const TURN_MS = G.DUEL_TURN_SEC * 1000, INVITE_MS = 60000, PREP_MS = 60000;
@@ -134,6 +135,7 @@ export async function duelOp(admin: any, uid: string, body: any, seed: () => num
       const me = sideOf(d), a = body.action || {};
       const action = a.t === 'move' ? { t: 'move', to: [a.to[0] | 0, a.to[1] | 0] } : a.t === 'use' ? { t: 'use', move: String(a.move), at: a.at ? [a.at[0] | 0, a.at[1] | 0] : null } : a.t === 'item' ? { t: 'item', item: String(a.item), at: a.at ? [a.at[0] | 0, a.at[1] | 0] : null } : a.t === 'flee' ? { t: 'flee' } : { t: 'end' };
       if (action.t !== 'flee' && s.side !== me) throw new Error('Wait for your turn.');
+      if (action.t === 'item') await checkItem(admin, s.units[me], (action as any).item);
       if (action.t === 'flee') { s.side = me; reason = 'forfeit'; }
       const before = s.side;
       events = G.act(s, me, action);
