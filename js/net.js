@@ -227,6 +227,10 @@ export const clanLeave = () => clanRpc('clan_leave');
 export const clanManage = (user, action) => clanRpc('clan_manage', { p_user: user, p_action: action });
 export const clanDonate = (amount) => clanRpc('clan_donate', { p_amount: amount });
 export const clanBanner = () => clanRpc('clan_banner');
+// v0.23.0 clan perks (supabase/p42_clan_perks.sql)
+export const clanPerks = () => clanRpc('clan_perks');
+export const clanTeahouse = () => clanRpc('clan_teahouse');
+export const clanShrine = (bl) => clanRpc('clan_shrine', { p_bloodline: bl });
 export const clanPublic = (user) => clanRpc('clan_public', { p_user: user });
 export async function heartbeat() {
   if (OFFLINE) return;

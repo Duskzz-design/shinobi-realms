@@ -8,7 +8,7 @@ function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${es
 const n = (x) => Number(x || 0).toLocaleString('en-GB');
 export const EMBLEMS = { scroll: '📜', dragon: '🐉', fox: '🦊', wolf: '🐺', eagle: '🦅', moon: '🌙', fire: '🔥', wave: '🌊', bolt: '⚡', leaf: '🍃', blade: '🗡️', blossom: '🌸' };
 export const emblemOf = (k) => EMBLEMS[k] || '📜';
-export const CLAN_PRICE = 10000, BANNER_PRICE = 15000;
+export const CLAN_PRICE = 10000, BANNER_PRICE = 15000, TEA_PRICE = 12000, SHRINE_PRICE = 20000;
 const ROLE = { leader: '👑 Leader', officer: '⭐ Officer', member: 'Member' };
 const ago = (iso) => { const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000); return s < 90 ? 'just now' : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; };
 
@@ -19,17 +19,26 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
   el.querySelector('[data-x]').onclick = close;
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
   const body = el.querySelector('.cl-body');
-  let data = null, tab = 'home', busy = false;
-  const changed = (d) => { data = d; if (typeof d.ryo === 'number') char.ryo = d.ryo; char.clan = d.clan ? { id: d.clan.id, tag: d.clan.tag, name: d.clan.name, emblem: d.clan.emblem, role: d.me } : null; onChange && onChange(); render(); };
+  let data = null, perks = null, tab = 'home', busy = false;
+  const changed = (d) => { data = d; if (d && d.perks) perks = d.perks; if (typeof d.ryo === 'number') char.ryo = d.ryo; char.clan = d.clan ? { id: d.clan.id, tag: d.clan.tag, name: d.clan.name, emblem: d.clan.emblem, role: d.me } : null; onChange && onChange(); render(); };
   async function run(fn, ok) {
     if (busy) return; busy = true;
     try { changed(await fn()); if (ok) toast(ok, 'ok'); } catch (e) { toast(e.message); } finally { busy = false; }
   }
   async function load() {
-    try { changed(await net.clanMy()); }
+    try { changed(await net.clanMy()); if (data && data.clan) { try { perks = await net.clanPerks(); } catch { perks = null; } render(); } }
     catch (e) { body.innerHTML = `<p class="sub">Clans aren't open on this server yet. (${esc(e.message)})</p>`; }
   }
 
+  // v0.23.0 clan perks: Tea House (energy) and Bloodline Shrine (better odds of one bloodline)
+  function perksHTML(k, staff) {
+    const tea = perks.teahouse_until && Date.parse(perks.teahouse_until) > Date.now(), when = (iso) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<div class="cl-perk ${tea ? 'on' : ''}"><b>🍵 Tea House</b><small>${tea ? `Open! Every member's energy refills 15% faster until ${when(perks.teahouse_until)}.` : 'Every member\'s energy refills 15% faster for 7 days.'}</small>
+        ${staff ? `<button class="btn small primary" data-tea ${k.bank < TEA_PRICE ? 'disabled' : ''}>${tea ? 'Add 7 days' : 'Open'} · ${n(TEA_PRICE)} ryo from the bank</button>` : ''}</div>
+      <div class="cl-perk ${perks.shrine ? 'on' : ''}"><b>🧬 Bloodline Shrine</b><small>${perks.shrine ? `Dedicated to <b>${esc(perks.shrine_label || perks.shrine)}</b>. Members are more likely to awaken it at the Genin and Chunin exams.` : 'Dedicate your clan to one bloodline: members become more likely to awaken it at the Genin and Chunin exams.'}</small>
+        ${staff ? `<form class="cl-shrine"><select aria-label="Bloodline">${(perks.choices || []).map((b) => `<option value="${esc(b.id)}" ${b.id === perks.shrine ? 'selected' : ''}>${esc(b.tier)} · ${esc(b.label)}</option>`).join('')}</select>
+          <button class="btn small primary" ${k.bank < SHRINE_PRICE ? 'disabled' : ''}>${perks.shrine ? 'Rededicate' : 'Dedicate'} · ${n(SHRINE_PRICE)} ryo</button></form>` : ''}</div>`;
+  }
   function render() {
     if (!data) return;
     if (!data.clan) return renderNone();
@@ -45,6 +54,7 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
           <small>You have ${n(char.ryo)} ryo. Donations can't be taken back out; the bank pays for clan perks.</small></div>
         <div class="cl-perk ${banner ? 'on' : ''}"><b>🚩 War Banner</b><small>${banner ? `Flying! Every member gets +10% mission XP and ryo until ${new Date(k.banner_until).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : 'Every member gets +10% mission XP and ryo for 7 days.'}</small>
           ${staff ? `<button class="btn small primary" data-banner ${k.bank < BANNER_PRICE ? 'disabled' : ''}>${banner ? 'Add 7 days' : 'Raise'} · ${n(BANNER_PRICE)} ryo from the bank</button>` : ''}</div>
+        ${perks ? perksHTML(k, staff) : ''}
         <h4>Weekly goals <small>new goals ${new Date(data.week_ends).toLocaleDateString('en-GB', { weekday: 'long' })}</small></h4>
         ${(data.goals || []).map((g) => { const pct = Math.min(100, Math.round(100 * g.progress / g.target)); return `<div class="cl-goal ${g.done ? 'done' : ''}">
           <div><b>${g.done ? '✅ ' : ''}${esc(g.label)}</b><small>${n(Math.min(g.progress, g.target))} / ${n(g.target)} · reward ${n(g.reward)} ryo to the bank</small></div>
@@ -68,6 +78,8 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
     const don = body.querySelector('.cl-don');
     if (don) don.onsubmit = (e) => { e.preventDefault(); const v = Math.floor(+don.querySelector('input').value); if (v > 0) run(() => net.clanDonate(v), `Donated ${n(v)} ryo.`); };
     const bn = body.querySelector('[data-banner]'); if (bn) bn.onclick = () => run(() => net.clanBanner(), 'The War Banner is flying!');
+    const th = body.querySelector('[data-tea]'); if (th) th.onclick = () => run(() => net.clanTeahouse(), 'The Tea House is open!');
+    const sf = body.querySelector('.cl-shrine'); if (sf) sf.onsubmit = (e) => { e.preventDefault(); const v = sf.querySelector('select').value; if (v) run(() => net.clanShrine(v), 'The shrine is dedicated.'); };
     const inv = body.querySelector('.cl-inv');
     if (inv) inv.onsubmit = (e) => { e.preventDefault(); const v = inv.querySelector('input').value.trim(); if (v) run(() => net.clanInvite(v), `Invitation sent to ${v}.`); };
     body.querySelectorAll('[data-prof]').forEach((b) => (b.onclick = () => openProfile && openProfile(b.dataset.prof)));
