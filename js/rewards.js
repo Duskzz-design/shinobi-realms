@@ -29,6 +29,8 @@ export const ACHIEVEMENTS = [
   { id: 'beast_tamer', icon: '🐾', name: 'Beast Tamer', how: 'Sign a summoning contract.', ryo: 500 },
   { id: 'smith_5', icon: '🔨', name: 'Apprentice Smith', how: 'Reach crafting level 5.', ryo: 500 },
   { id: 'smith_15', icon: '⚒️', name: 'Master Smith', how: 'Reach crafting level 15.', ryo: 3000 },
+  { id: 'recruiter', icon: '🤝', name: 'Recruiter', how: 'Invite a friend who passes the Genin exam.', ryo: 0 },
+  { id: 'recruiter_5', icon: '🎌', name: 'Village Recruiter', how: 'Invite 5 friends who pass the Genin exam.', ryo: 1500 },
   { id: 'devoted', icon: '📅', name: 'Devoted', how: 'Collect all 7 daily rewards in a row.', ryo: 1000 },
 ];
 export const ACH = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));

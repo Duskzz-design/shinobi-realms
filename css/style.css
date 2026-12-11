@@ -934,3 +934,13 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .cl-embs span { display: inline-block; font-size: 24px; padding: 2px 4px; box-shadow: 0 0 0 2px #d8c8a0; } .cl-embs input:checked + span { box-shadow: 0 0 0 3px #e8b030; background: #fff4c0; }
 .cl-embs input:focus-visible + span { outline: 2px solid #1a0f08; }
 .tag.clan { background: #3a2a5a; color: #fff; }
+/* v0.23.0 invite friends */
+.invite .iv-body { text-align: left; }
+.iv-how { margin: 6px 0 10px; padding-left: 22px; } .iv-how li { margin: 3px 0; }
+.iv-lab { display: block; font-weight: bold; margin-top: 6px; }
+.iv-link { display: flex; gap: 6px; margin: 4px 0 6px; } .iv-link input { flex: 1; min-width: 0; font: inherit; padding: 4px 6px; background: #fff; }
+.iv-note { background: #fff4dc; box-shadow: 0 0 0 2px #c8945a; padding: 6px 8px; }
+.iv-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; max-height: 36vh; overflow: auto; }
+.iv-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px; background: #fbf1da; }
+.iv-f small { color: #5a4a2a; } .iv-f i { margin-left: auto; font-style: normal; font-size: 14px; }
+.invite h4 { margin: 12px 0 4px; }

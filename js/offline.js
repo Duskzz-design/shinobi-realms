@@ -641,3 +641,25 @@ export function mockClan(fn, a) {
   if (fn === 'clan_public') return k && a.p_user === c.user_id ? { id: k.id, name: k.name, tag: k.tag, emblem: k.emblem, role: my.role, size: k.members.length } : null;
   throw new Error('Unknown clan request.');
 }
+
+// ---------- v0.23.0 invite a friend (offline mock of p36) ----------
+export function mockInvite(fn, a) {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), save = () => sessionStorage.setItem('mockChar', JSON.stringify(c));
+  if (fn === 'invite_join') {
+    if (c.invited_by) return { ok: false, why: 'already' };
+    if (c.rank !== 'Academy Student') return { ok: false, why: 'too_late' };
+    if (String(a.p_name).toLowerCase() === String(c.name).toLowerCase()) return { ok: false, why: 'self' };
+    c.invited_by = a.p_name; save(); return { ok: true, inviter: a.p_name, village: 'leaf' };
+  }
+  if (fn === 'invite_check') {
+    if (!c.invited_by || c.invite_paid || c.rank === 'Academy Student' || c.trial) return { paid: false };
+    c.invite_paid = true; c.ryo = (c.ryo || 0) + 500; save();
+    return { paid: true, ryo: 500, inviter: c.invited_by, inviter_paid: true, total: c.ryo };
+  }
+  if (fn === 'invite_status') {
+    const demo = new URLSearchParams(location.search).has('friends');
+    return { name: c.name, trial: !!c.trial, invited_by: c.invited_by || null, cap: 10,
+      friends: demo ? [{ name: 'Kaito', rank: 'Genin', level: 12, paid: true }, { name: 'Mirae', rank: 'Academy Student', level: 3, paid: false }] : [], paid: demo ? 1 : 0 };
+  }
+  return null;
+}

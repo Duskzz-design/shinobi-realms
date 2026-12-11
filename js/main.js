@@ -4,10 +4,12 @@ import { startPixify } from './pixemoji.js';
 import { startTitleScene } from './scene.js';
 import { enterWorld } from './game.js';
 import { VERSION } from './version.js';
+import { captureInvite } from './invite.js';
 import { humanCheck, mountEmail, authMessage, linkParams, cleanLinkParams, newPasswordCard } from './emailauth.js';
 import { ELEMENT_INFO, BLOODLINES, ELEMENTS } from './engine.js';
 import { ninjaSprite, emblem, PALETTES, HAIR_STYLES, BAND_SPOTS, VILLAGES, DEFAULT_LOOK, lookOf } from './sprites.js';
 
+captureInvite(); // v0.23.0: ?invite=<name> links
 const app = document.getElementById('app');
 const bg = document.getElementById('bg');
 let stopScene = startTitleScene(bg);

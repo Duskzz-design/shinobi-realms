@@ -67,7 +67,8 @@ export const PAGES = [
       <li><b>🚩 War Banner:</b> 15,000 ryo from the bank gives every member +10% mission XP and ryo for 7 days.</li>
       <li><b>Weekly goals:</b> win fights, quest fights and lair bosses together. New goals every Monday.</li><li>Your clan tag shows beside your name in the village.</li></ul>
     <p><b>🎁 Daily rewards:</b> log in each day for ryo or materials. Day 7 is the big one. Miss a day and the week starts again.</p>
-    <p><b>🏅 Achievements:</b> milestones like your first duel win or reaching level 20 earn a badge on your profile and a one-off ryo prize.</p>` },
+    <p><b>🏅 Achievements:</b> milestones like your first duel win or reaching level 20 earn a badge on your profile and a one-off ryo prize.</p>
+    <p><b>🤝 Invite friends</b> (☰ Menu → Invite friends): share your invite link. When a friend who joins through it passes the Genin exam, they get 500 ryo and you get 1,000 ryo (up to 10 friends).</p>` },
   { id: 'world', icon: '🗺️', title: 'Quests, bosses & villages', body: `
     <p>Leave through the <b>Village Gate</b> to open the <b>World Map</b>. Quest lines tell a story over several fights and end with a <b>boss</b>, which can drop rare gear. <b>Genin</b> can take <b>The Missing Caravan</b> from level 6 and <b>Wolves of the Old Forest</b> from level 10. Chunin quest lines start at level 15, and Jonin lines open at levels 30, 40 and 50.</p>
     <p><b>End-game (Jonin, level 55+):</b> <b>The Thousand-Year Storm</b> leads to <b>Raiju, the Storm Dragon</b>. Level-55+ enemies and bosses drop rare <b>Storm Scales</b>, used to forge the legendary <b>Storm-Forged</b> set and the <b>Stormbrand</b> sword.</p>

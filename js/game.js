@@ -21,6 +21,7 @@ import { openGear } from './gear.js';
 import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ACH, rewardText } from './rewards.js';
 import { openClan } from './clanui.js';
+import { openInvite, runInvites } from './invite.js';
 import * as presence from './presence.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
@@ -83,6 +84,7 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
       <button class="btn ghost" id="mClan">🏯 Clan</button>
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
+      <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
       <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
       <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
       <button class="btn ghost" id="mSleep">💤 Go to sleep</button>
@@ -331,6 +333,7 @@ export async function enterWorld(app, char, hooks) {
     if (id) try { clanRoom = await net.joinRoom('chat:clan:' + id, { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 }); } catch {}
   }
   root.querySelector('#mClan').onclick = () => { menu.hidden = true; openClan(root, char, { onChange: () => refreshClan(true), openProfile: (uid) => openProfile(root, { userId: uid }) }); };
+  root.querySelector('#mInvite').onclick = () => { menu.hidden = true; openInvite(root, char, { onSave: () => openSaveNinja(root, char) }); };
   root.querySelector('#wakeBtn').onclick = () => toggleSleep(false);
   setTimeout(refreshSleep, 0);
   root.querySelector('#trainBtn').onclick = () => train();
@@ -362,6 +365,8 @@ export async function enterWorld(app, char, hooks) {
           <p class="sub">${d.day < 7 ? `Come back tomorrow for day ${d.day + 1}. Missing a day starts the week again.` : 'You finished the week! The cycle starts again tomorrow.'}</p>`);
       }
     } catch {}
+    // v0.23.0: link a new ninja to the friend who invited them, and pay the invite reward at Genin
+    await runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } });
     try {
       const a = await net.checkAchievements();
       if (a && a.new && a.new.length) {
@@ -452,6 +457,7 @@ export async function enterWorld(app, char, hooks) {
       refreshPlate(); room?.track(meta());
       if (r && r.result && r.result.promoted) {
         announce(`passed the exam and is now a ${r.result.promoted}! 🎉`, 'world'); bubbles.set(me.id, { text: `I'm a ${r.result.promoted} now!`, until: performance.now() + 5000 });
+        if (r.result.promoted === 'Genin') setTimeout(() => runInvites(char, { queueModal, onRyo: (x) => { char.ryo = x; refreshPlate(); } }), 2500);
       }
       if (r && r.status === 'won' && r.result && r.result.leveled) announce(`reached level ${char.level}! 🎉`, 'village');
       if (r && r.train) train(r.result && r.result.promoted ? 'jutsu' : 'stats');
