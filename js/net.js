@@ -596,6 +596,11 @@ export const gatherCollect = () => craftCall('gather_collect', {}, 'gatherCollec
 export const craftItem = (recipe, times = 1) => craftCall('craft_item', { p_recipe: recipe, p_times: times }, 'craftItem');
 export const forgeStart = (recipe) => craftCall('forge_start', { p_recipe: recipe }, 'forgeStart');
 export const forgeCollect = () => craftCall('forge_collect', {}, 'forgeCollect');
+// v0.23.0: energy teas (supabase/p39_energy_tea.sql)
+export async function buyTea(tea) {
+  if (OFFLINE) return (await import('./offline.js')).mockTea(tea);
+  const { data, error } = await sb.rpc('buy_tea', { p_tea: tea }); if (error) throw rpcErr(error); return data;
+}
 export async function buyRamen(bowl) {
   if (OFFLINE) throw new Error('The Ramen Shop needs the online game.');
   const { data, error } = await sb.rpc('buy_ramen', { p_bowl: bowl }); if (error) throw rpcErr(error); return data;

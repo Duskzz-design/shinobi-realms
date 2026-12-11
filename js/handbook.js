@@ -56,7 +56,7 @@ export const PAGES = [
     <p>If you <b>lose</b> a fight you're also <b>injured for 15 minutes</b>: you can't fight or train until you heal. Wait it out, or pay the <b>Hospital</b> to heal you instantly (this also fills your health).</p>` },
   { id: 'ryo', icon: '💰', title: 'Ryo & trading', body: `
     <p>Earn ryo from missions, quests and bosses. Spend it at:</p>
-    <ul><li><b>Tool Shop</b>: weapons, armour and battle items.</li><li><b>Library</b>: counter scrolls.</li><li><b>Ramen Shop</b>: bowls that restore health.</li><li><b>Hospital</b>: instant heals after an injury.</li><li><b>Auction House</b>: buy from other players.</li></ul>
+    <ul><li><b>Tool Shop</b>: weapons, armour and battle items.</li><li><b>Library</b>: counter scrolls.</li><li><b>Ramen Shop</b>: bowls that restore health, and teas (🍵 Green Tea +25%, 🫖 Spirit Tea +50%) that make energy refill faster for an hour.</li><li><b>Hospital</b>: instant heals after an injury.</li><li><b>Auction House</b>: buy from other players.</li></ul>
     <p>At the Auction House you set a fixed price. Listings last <b>48 hours</b>, you can have up to <b>10</b> at once, and a <b>10% sales tax</b> is taken when an item sells.</p>` },
   { id: 'summons', icon: '🐾', title: 'Summoning & new techniques', body: `
     <p>Chunin from level 18 can take <b>The Summoning Trials</b> on the World Map. Pass all four trials and the 📚 <b>Library</b> will let you sign <b>summoning contracts</b>: the 🐺 Ninja Hound, 🐗 War Boar, 🐍 Great Serpent and 🐈‍⬛ Shadow Cat.</p>

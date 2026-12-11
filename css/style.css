@@ -956,3 +956,4 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .mcard.bounty.bdone { box-shadow: 0 0 0 2px #8ab87a; background: inherit; }
 .bty-tag { font-style: normal; font-size: 12px; background: #c43c32; color: #fff; padding: 1px 5px; margin-right: 4px; vertical-align: 1px; white-space: nowrap; }
 .bty-tag.done { background: #2a8a3a; }
+.rm-h { margin: 14px 0 2px; text-align: left; }

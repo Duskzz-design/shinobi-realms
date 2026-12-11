@@ -679,3 +679,13 @@ export function mockBounties() {
   const c = JSON.parse(sessionStorage.getItem('mockChar')), b = bountyState(c);
   return { ids: b.ids, done: b.done, mult: 3 };
 }
+
+// ---------- v0.23.0 energy teas (offline mock of p39) ----------
+export function mockTea(id) {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), base = 20 + 8 * c.level;
+  const t = { green: { id: 'green', name: 'Green Tea', boost: 0.25, mins: 60, price: Math.max(15, Math.round(base * 1.5)) }, spirit: { id: 'spirit', name: 'Spirit Tea', boost: 0.5, mins: 60, price: Math.max(30, Math.round(base * 3)) } }[id];
+  if (!t) throw new Error('That tea is not on the menu.');
+  if ((c.ryo || 0) < t.price) throw new Error('Not enough ryo.');
+  c.ryo -= t.price; c.regen_boost = t.boost; c.regen_until = Date.now() + t.mins * 60e3; sessionStorage.setItem('mockChar', JSON.stringify(c));
+  return { ryo: c.ryo, energy_regen_sec: +(9 / (1 + t.boost)).toFixed(2), tea_secs: t.mins * 60, drank: t };
+}
