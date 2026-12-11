@@ -31,6 +31,17 @@ function menu(char) {
     { id: 'deluxe', name: 'Deluxe Ramen', heal: 100, price: Math.max(12, base) }];
 }
 const BOWL = { small: '🍜', large: '🍜', deluxe: '🍥' };
+// v0.23.0 energy teas: faster energy refill for an hour (same menu as supabase/p39_energy_tea.sql)
+function teaMenu(char) {
+  if (Array.isArray(char.tea_menu)) return char.tea_menu;
+  const base = 20 + 8 * char.level;
+  return [{ id: 'green', name: 'Green Tea', boost: 0.25, mins: 60, price: Math.max(15, Math.round(base * 1.5)) },
+    { id: 'spirit', name: 'Spirit Tea', boost: 0.5, mins: 60, price: Math.max(30, Math.round(base * 3)) }];
+}
+const TEA = { green: '🍵', spirit: '🫖' };
+const TEA_BLURB = { green: 'A calm cup. Energy refills 25% faster for 1 hour.', spirit: 'Brewed with chakra blossoms. Energy refills 50% faster for 1 hour.' };
+// seconds of tea left, counted from when the character was last loaded
+export function teaLeft(char) { return Math.max(0, Math.round((char.tea_secs || 0) - (Date.now() - (char._loadedAt || Date.now())) / 1000)); }
 const BLURB = { small: 'A quick bowl between missions.', large: 'Extra noodles and an egg.', deluxe: 'Everything on top. Back to full health.' };
 
 // a health bar: <div class="hpbar"><i style="width:..%"></i><span>87 / 115</span></div>
@@ -58,10 +69,24 @@ export function openRamen(root, char, onChange) {
         <div class="rm-txt"><b>${esc(b.name)}</b><small>${b.heal >= 100 ? 'Heals to full' : `Heals ${b.heal}% of your health`} · ${esc(BLURB[b.id] || '')}</small></div>
         <button class="btn small primary" data-eat="${esc(b.id)}" ${busy || full || char.ryo < b.price ? 'disabled' : ''}>${n(b.price)} ryo</button>
       </div>`).join('')}</div>
-      ${full ? '<p class="sub">You\'re at full health. Come back after a fight!</p>' : ''}`;
+      ${full ? '<p class="sub">You\'re at full health. Come back after a fight!</p>' : ''}
+      <h4 class="rm-h">🍵 Teas for training</h4>
+      <p class="sub">Tea makes your <b>energy</b> refill faster, so you can train more. A new cup replaces the one you're drinking.</p>
+      ${teaLeft(char) ? `<p class="rm-timer">🍵 Tea active: energy refills faster for <b>${mmss(teaLeft(char))}</b></p>` : ''}
+      <div class="rm-list">${teaMenu(char).map((t) => `<div class="rm-bowl">
+        <div class="rm-ic">${TEA[t.id] || '🍵'}</div>
+        <div class="rm-txt"><b>${esc(t.name)}</b><small>${esc(TEA_BLURB[t.id] || `Energy refills ${Math.round(t.boost * 100)}% faster for ${t.mins} minutes.`)}</small></div>
+        <button class="btn small primary" data-tea="${esc(t.id)}" ${busy || char.ryo < t.price ? 'disabled' : ''}>${n(t.price)} ryo</button>
+      </div>`).join('')}</div>`;
     body.querySelectorAll('[data-eat]').forEach((btn) => btn.onclick = async () => {
       busy = true; render();
       try { const me = await net.buyRamen(btn.dataset.eat); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`${me.ate ? me.ate.name : 'Ramen'}: delicious! Health restored.`, 'ok'); onChange && onChange(); }
+      catch (e) { toast(e.message); }
+      busy = false; render();
+    });
+    body.querySelectorAll('[data-tea]').forEach((btn) => btn.onclick = async () => {
+      busy = true; render();
+      try { const me = await net.buyTea(btn.dataset.tea); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`${me.drank ? me.drank.name : 'Tea'}: your energy refills faster for an hour.`, 'ok'); onChange && onChange(); }
       catch (e) { toast(e.message); }
       busy = false; render();
     });
