@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.22.0';
+export const VERSION = '0.22.1';
 
 export const CHANGES = [
+  { v: '0.22.1', date: '11 Dec 2026', notice: false, title: 'Safety fixes', items: [
+    'Other players can no longer fake their name, rank or level in the village or on a war battlefield: the game checks who they are with the server.',
+    'Ninja names that pretend to be game staff (like "Admin" or "GM") or use rude words are no longer allowed.',
+    'Fixed a way to use pills and other items in a fight after selling them.',
+    'Battle moves are now handled strictly one at a time.',
+  ] },
   { v: '0.22.0', date: '9 Dec 2026', notice: true, title: 'The Thousand-Year Storm', items: [
     'A new end-game quest line for <b>Jonin level 55+</b>: <b>The Thousand-Year Storm</b>, ending with a team fight against <b>Raiju, the Storm Dragon</b>.',
     'The Storm Dragon can drop three new pieces of boss gear.',

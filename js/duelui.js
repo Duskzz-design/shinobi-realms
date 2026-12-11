@@ -61,7 +61,7 @@ export function setupDuels(root, char, hooks) {
       title: d.kind === 'war' ? `Ambush: vs ${foe}` : d.kind === 'kage' ? `Kage challenge: vs ${foe}` : `Duel: vs ${foe}`,
       sub: d.kind === 'war' ? (d.a === myId ? 'You strike first when the fight begins.' : `${esc(d.a_name)} strikes first when the fight begins.`) : 'The faster ninja (higher Agility) strikes first.',
       deadline: new Date(d.deadline).getTime(),
-      status: () => (prepRow.ready || {})[other] ? `✅ <b>${foe}</b> is ready.` : `⏳ ${foe} is choosing…`,
+      status: () => (prepRow.ready || {})[other] ? `✅ <b>${esc(foe)}</b> is ready.` : `⏳ ${esc(foe)} is choosing…`,
       // keep nudging the server until the fight begins (the other player may still be choosing)
       onReady: async () => {
         for (let i = 0; i < 40 && prepFor === d.id && inDuel !== d.id; i++) {
