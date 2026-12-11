@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.22.1';
+export const VERSION = '0.23.0';
 
 export const CHANGES = [
+  { v: '0.23.0', date: '12 Dec 2026', notice: true, title: 'Invite your friends', items: [
+    '<b>🤝 Invite friends</b> (☰ Menu): share your own invite link. When a friend who joins through it passes the <b>Genin exam</b>, they get <b>500 ryo</b> and you get <b>1,000 ryo</b>, for up to 10 friends.',
+    'Two new achievements: <b>Recruiter</b> and <b>Village Recruiter</b> (5 friends, 1,500 ryo).',
+  ] },
   { v: '0.22.1', date: '11 Dec 2026', notice: false, title: 'Safety fixes', items: [
     'Other players can no longer fake their name, rank or level in the village or on a war battlefield: the game checks who they are with the server.',
     'Ninja names that pretend to be game staff (like "Admin" or "GM") or use rude words are no longer allowed.',

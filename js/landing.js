@@ -2,6 +2,8 @@
   import { startTitleScene } from './scene.js';
   import { startPixify } from './pixemoji.js';
   import { sharpenText } from './crisp.js';
+  // v0.23.0: remember an invite link (?invite=<ninja name>) for when the new ninja is made in /play/
+  try { const v = new URLSearchParams(location.search).get('invite'); if (v && /^[A-Za-z0-9]{3,16}$/.test(v)) { localStorage.setItem('sr_invite', JSON.stringify({ name: v, at: Date.now() })); history.replaceState(null, '', location.pathname); } } catch {}
   startPixify();
   sharpenText();
   const cv = document.getElementById('scene');
