@@ -551,9 +551,18 @@ export function mockCraft(c) {
       const a = CR.AREAS[c.gather.area], today = new Date().toDateString();
       if (c.gather_day !== today) c.gather_trips = 0; c.gather_trips = (c.gather_trips || 0) + 1; c.gather_day = today;
       const reduced = c.gather_trips > CR.TRIPS_PER_DAY; let n = a.lo + Math.floor(Math.random() * (a.hi - a.lo + 1)); if (reduced) n = Math.max(1, Math.round(n * 0.2));
+      let rare = false, nx = null; // v0.23.0 tools and rare finds (mirror of p43)
+      if (!reduced) { const tl = Math.min(3, (c.tools || {})[a.spot] || 0); n += CR.TOOL_BONUS[tl]; if (Math.random() < CR.rareChance(tl) || new URLSearchParams(location.search).has('rare')) { rare = true; n *= 2; nx = CR.NEXT_MAT[a.mat] || null; } }
       const got = { [a.mat]: n }; add(a.mat, n); if (a.extra && !reduced && Math.random() < a.chance) { got[a.extra] = 1; add(a.extra, 1); }
+      if (nx) { got[nx] = (got[nx] || 0) + 1; add(nx, 1); }
       const x = reduced ? Math.max(1, Math.round(a.xp * 0.2)) : a.xp; c.gather = null;
-      return { gathered: got, craft_xp: x, area: a.name, reduced, craft_up: addXp(x) };
+      return { gathered: got, craft_xp: x, area: a.name, reduced, rare, craft_up: addXp(x) };
+    },
+    toolUpgrade(spot) {
+      const lv = ((c.tools || {})[spot] || 0) + 1, k = CR.toolCost(spot, lv); if (!k) throw new Error('That tool is already at its best.');
+      if (ri < k.rank) throw new Error(`Only a ${RANKS[k.rank]} or higher can use a level ${lv} tool.`); if ((c.ryo || 0) < k.ryo) throw new Error('Not enough ryo.');
+      const have = (c.materials || {})[k.mat] || 0; if (have < k.qty) throw new Error(`You need ${k.qty - have} more of that material.`);
+      c.ryo -= k.ryo; add(k.mat, -k.qty); c.tools = { ...(c.tools || {}), [spot]: lv }; return { tool_up: { spot, level: lv } };
     },
     gatherStart(area) {
       const a = CR.AREAS[area]; if (!a) throw new Error('Unknown place.'); if (ri < a.rank) throw new Error(`Only a ${RANKS[a.rank]} or higher may gather at the ${a.name}.`);

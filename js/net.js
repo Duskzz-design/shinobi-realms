@@ -597,6 +597,7 @@ const craftCall = async (fn, args, mockFn) => {
 };
 export const gatherStart = (area) => craftCall('gather_start', { p_area: area }, 'gatherStart');
 export const gatherCollect = () => craftCall('gather_collect', {}, 'gatherCollect');
+export const toolUpgrade = (spot) => craftCall('tool_upgrade', { p_spot: spot }, 'toolUpgrade');
 export const craftItem = (recipe, times = 1) => craftCall('craft_item', { p_recipe: recipe, p_times: times }, 'craftItem');
 export const forgeStart = (recipe) => craftCall('forge_start', { p_recipe: recipe }, 'forgeStart');
 export const forgeCollect = () => craftCall('forge_collect', {}, 'forgeCollect');
