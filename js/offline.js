@@ -159,8 +159,11 @@ function finish(c, b, win) {
     while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
     if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
     if (c.level > before) { c.energy = 100; c.energy_at = Date.now(); }
-    const gr = Math.round(m.ryo * G.missionRyoMult(c.level)); c.ryo += gr - m.ryo;
-    r = { xp: gx, ryo: gr, level: c.level, leveled: c.level - before, capped: c.level >= cap };
+    let gr = Math.round(m.ryo * G.missionRyoMult(c.level)); c.ryo += gr - m.ryo;
+    // v0.23.0 daily bounties (mirror of p38): 3x ryo once per bounty per day
+    let bounty = false;
+    if (m.kind === 'mission' || !m.kind) { const b = bountyState(c); if (b.ids.includes(m.id) && !b.done.includes(m.id)) { c.ryo += gr * 2; gr *= 3; c.bounty_done = [...b.done, m.id]; c.bounty_day = b.day; bounty = true; } }
+    r = { xp: gx, ryo: gr, level: c.level, leveled: c.level - before, capped: c.level >= cap, bounty };
     if (st.quest) r.quest = questAdvance(c, st.quest);
   } else if (st.exam) { lastExamFail = Date.now(); r = { ryo_lost: 0 }; }
   else { const lost = Math.min(c.ryo, Math.round(m.ryo * 0.2)); c.ryo -= lost; if (m.kind === 'mission' || m.kind === 'quest' || !m.kind) c.injured_until = Date.now() + 15 * 60e3; r = { ryo_lost: lost }; }
@@ -662,4 +665,17 @@ export function mockInvite(fn, a) {
       friends: demo ? [{ name: 'Kaito', rank: 'Genin', level: 12, paid: true }, { name: 'Mirae', rank: 'Academy Student', level: 3, paid: false }] : [], paid: demo ? 1 : 0 };
   }
   return null;
+}
+
+// ---------- v0.23.0 daily bounties (offline mock of p38) ----------
+function bountyState(c) {
+  const day = new Date().toISOString().slice(0, 10), ri = Math.max(0, RANKS.indexOf(c.rank));
+  const ok = MISSIONS.filter((m) => (m.min_rank || 0) === ri && m.min_level <= c.level);
+  const more = MISSIONS.filter((m) => (m.min_rank || 0) < ri && m.min_level <= c.level).sort((a, b) => (b.min_rank || 0) - (a.min_rank || 0) || b.min_level - a.min_level);
+  const ids = [...ok.slice(0, 3), ...more].slice(0, 3).map((m) => m.id);
+  return { ids, done: c.bounty_day === day ? (c.bounty_done || []) : [], day };
+}
+export function mockBounties() {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), b = bountyState(c);
+  return { ids: b.ids, done: b.done, mult: 3 };
 }
