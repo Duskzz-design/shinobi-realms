@@ -949,3 +949,10 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 @media (max-width: 480px) { .lo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .lo-go { position: sticky; bottom: 4px; z-index: 2; box-shadow: 0 4px 0 #0004, 0 0 0 3px #fff8e8; }
 .lo-none { margin: 4px 3px; }
+/* v0.23.0 daily bounties */
+.bty-head { background: #fff1b8; box-shadow: 0 0 0 2px #e8b030; padding: 6px 8px; margin: 2px 2px 8px; text-align: left; }
+.bty-head small { display: block; font-size: 13px; color: var(--ink2); }
+.mcard.bounty { box-shadow: 0 0 0 3px #e8b030; background: #fff8dc; }
+.mcard.bounty.bdone { box-shadow: 0 0 0 2px #8ab87a; background: inherit; }
+.bty-tag { font-style: normal; font-size: 12px; background: #c43c32; color: #fff; padding: 1px 5px; margin-right: 4px; vertical-align: 1px; white-space: nowrap; }
+.bty-tag.done { background: #2a8a3a; }

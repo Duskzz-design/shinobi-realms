@@ -46,16 +46,22 @@ export async function openMissionBoard(root, char, onPick) {
   const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Mission Board</h3><p class="sub">Pick a job. Win to earn XP and ryo.</p>${dailyLine(char)}${healthLine(char)}<div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
   el.querySelector('[data-x]').onclick = () => el.remove();
   el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
-  let cat;
-  try { cat = await net.getCatalog(); } catch (e) { el.querySelector('.mlist').innerHTML = `<p>${esc(e.message)}</p>`; return; }
+  let cat, bty = null;
+  try { [cat, bty] = await Promise.all([net.getCatalog(), net.bountiesToday().catch(() => null)]); } catch (e) { el.querySelector('.mlist').innerHTML = `<p>${esc(e.message)}</p>`; return; }
   const ri = RANKS.indexOf(char.rank);
-  el.querySelector('.mlist').innerHTML = cat.missions.map((m) => {
+  // v0.23.0 daily bounties: today's 3 bounty missions go first and pay 3x ryo once each
+  const bIds = (bty && bty.ids) || [], bDone = (bty && bty.done) || [], mult = (bty && bty.mult) || 3;
+  const order = [...cat.missions.filter((m) => bIds.includes(m.id)), ...cat.missions.filter((m) => !bIds.includes(m.id))];
+  const full = (char.missions_today || 0) < (char.mission_limit || G.MISSION_DAILY_LIMIT);
+  el.querySelector('.mlist').innerHTML = (bIds.length ? `<div class="bty-head"><b>🎯 Today's bounties</b> <small>${bDone.length}/${bIds.length} done · ${mult}× ryo, once each${full ? '' : ' · only within your full-reward missions'}. New bounties at midnight.</small></div>` : '') + order.map((m) => {
+    const isB = bIds.includes(m.id), bOk = isB && !bDone.includes(m.id);
     const lockRank = ri < m.min_rank, lockLvl = char.level < m.min_level, locked = lockRank || lockLvl;
     const why = lockRank ? `Needs ${RANKS[m.min_rank]} rank` : lockLvl ? `Needs level ${m.min_level}` : '';
-    return `<button class="mcard ${locked ? 'locked' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
+    const ryo = Math.round(m.ryo * (char.mission_ryo_mult || G.missionRyoMult(char.level))) * (bOk && full ? mult : 1);
+    return `<button class="mcard ${locked ? 'locked' : ''} ${isB ? 'bounty' : ''} ${isB && !bOk ? 'bdone' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
       <span class="grade" style="background:${GRADE_COL[m.grade]}">${m.grade}</span>
-      <span class="mtxt"><b>${esc(m.name)}</b><small>${esc(m.description)}</small>
-      <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${Math.round(m.xp * (char.mission_xp_mult || G.missionXpMult(char.level))).toLocaleString('en-GB')} XP · +${Math.round(m.ryo * (char.mission_ryo_mult || G.missionRyoMult(char.level))).toLocaleString('en-GB')} ryo`}</em></span></button>`;
+      <span class="mtxt"><b>${isB ? (bOk ? '<i class="bty-tag">🎯 Bounty ×' + mult + ' ryo</i> ' : '<i class="bty-tag done">✅ Bounty done</i> ') : ''}${esc(m.name)}</b><small>${esc(m.description)}</small>
+      <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${Math.round(m.xp * (char.mission_xp_mult || G.missionXpMult(char.level))).toLocaleString('en-GB')} XP · +${ryo.toLocaleString('en-GB')} ryo`}</em></span></button>`;
   }).join('');
   el.querySelectorAll('.mcard:not(.locked)').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.id); }));
 }

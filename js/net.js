@@ -201,6 +201,11 @@ export async function checkAchievements() {
   if (OFFLINE) return (await import('./offline.js')).mockAchievements();
   const { data, error } = await sb.rpc('check_achievements'); if (error) throw new Error(error.message); return data;
 }
+// v0.23.0: daily bounties (server: supabase/p38_daily_bounties.sql)
+export async function bountiesToday() {
+  if (OFFLINE) return (await import('./offline.js')).mockBounties();
+  const { data, error } = await sb.rpc('bounties_today'); if (error) throw new Error(error.message); return data;
+}
 // v0.23.0: invite a friend (server: supabase/p36_invites.sql)
 async function inviteRpc(fn, args) {
   if (OFFLINE) return (await import('./offline.js')).mockInvite(fn, args || {});
