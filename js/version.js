@@ -12,6 +12,7 @@ export const CHANGES = [
     '<b>🤝 Invite friends</b> (☰ Menu): share your own invite link. When a friend who joins through it passes the <b>Genin exam</b>, they get <b>500 ryo</b> and you get <b>1,000 ryo</b>, for up to 10 friends.',
     'Two new achievements: <b>Recruiter</b> and <b>Village Recruiter</b> (5 friends, 1,500 ryo).',
     '<b>🍵 Teas</b> at the Ramen Shop: Green Tea and Spirit Tea make your energy refill 25% or 50% faster for an hour, so you can train more.',
+    '<b>Team roles for boss fights</b>: every Genin learns <b>😤 Provoke</b> (the boss must attack you for 2 turns) and <b>Mending Light</b> (heal yourself or a teammate up to 3 hexes away). Computer enemies now go after a provoking ninja.',
     'Smoother first steps for new ninjas: no reward popups before your first fight, no battle prep screen until you have something to choose, and Lesson 1 says which tab Palm Strike and Kunai Throw are on.',
     'Battle prep only lists items you own, fits small phones, and the Ready button is always in view.',
   ] },

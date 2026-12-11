@@ -129,7 +129,7 @@ export function battleView(root, char, cfg) {
   function moveBtn(id) {
     const m = G.MOVES[id], p = me(), learned = p.moves.includes(id), jl = p.jl[id] || 1;
     const cdl = G.cdLeft(p, id), afford = learned && !cdl && p.ap >= m.ap && p.st >= m.stamina && p.ch >= m.chakra;
-    const rng = m.target === 'self' ? 'Self' : m.range[1] === 0 ? `Around you` : m.range[0] === m.range[1] ? `Range ${m.range[1]}` : `Range ${m.range[0]}-${m.range[1]}`;
+    const rng = m.target === 'self' ? 'Self' : m.target === 'ally' ? `You or an ally, range ${m.range[1]}` : m.range[1] === 0 ? `Around you` : m.range[0] === m.range[1] ? `Range ${m.range[1]}` : `Range ${m.range[0]}-${m.range[1]}`;
     const c = STYLE_INFO[m.style].color;
     return `<button class="mv hx ${learned ? '' : 'locked'} ${sel === id ? 'sel' : ''}" data-m="${id}" style="--c:${m.element ? G.ELEMENT_INFO[m.element].color : c}" ${learned && afford && !busy && eng.side === MY ? '' : 'disabled'}>
       <b>${learned ? '' : '🔒 '}${esc(m.name)}${learned ? ` <span class="jl">Lv ${jl}</span>` : ''}${cdl ? ` <span class="cdb">⏳ ${cdl}</span>` : ''}</b>
@@ -181,17 +181,19 @@ export function battleView(root, char, cfg) {
     const mtxt = mult > 1 ? `<span class="good">Strong vs ${G.ELEMENT_INFO[e.elements[0]].label} ×${mult}</span>` : mult < 1 ? `<span class="bad">Weak vs ${G.ELEMENT_INFO[e.elements[0]].label} ×${mult}</span>` : '';
     const effs = m.effects.map((x) => `${G.STATUS[x.k].icon} ${G.STATUS[x.k].label}${x.chance < 1 ? ` ${Math.round(x.chance * 100)}%` : ''}`).join(', ');
     let how = '';
-    if (m.target === 'self' || m.range[1] === 0) how = `<b>Tap it again</b> (or tap yourself) to use.`;
+    if (m.target === 'ally') how = `<b>Tap yourself</b> (or tap it again), or <b>tap a teammate</b> in the orange area.`;
+    else if (m.target === 'self' || m.range[1] === 0) how = `<b>Tap it again</b> (or tap yourself) to use.`;
     else {
       const ok = m.target === 'enemy' ? (m.dash ? G.inRange(m, [p.c, p.r], [e.c, e.r]) : G.canHitFrom(eng, m, [p.c, p.r], [e.c, e.r])) : true;
       how = m.target === 'enemy' ? (ok ? `<b>Tap the enemy</b> to strike.` : G.inRange(m, [p.c, p.r], [e.c, e.r]) ? `<span class="bad">A rock blocks your line.</span> Move to get a clear shot.` : `<span class="bad">Out of range.</span> Move into the orange area first.`) : `<b>Tap a hex</b> in the orange area to aim.`;
     }
-    say(`<b>${esc(m.name)}</b> ${m.power ? `· Power ${m.power}` : ''} ${mtxt}<br><small>${esc(m.desc)}${effs ? ' · ' + effs : ''}</small>${m.target !== 'self' ? preview({ ...m, id }, e) : ''}${how}`);
+    say(`<b>${esc(m.name)}</b> ${m.power ? `· Power ${m.power}` : ''} ${mtxt}<br><small>${esc(m.desc)}${effs ? ' · ' + effs : ''}</small>${m.target !== 'self' && m.target !== 'ally' ? preview({ ...m, id }, e) : ''}${how}`);
   }
   function pick(id) {
     if (busy || eng.side !== MY) return;
     const m = G.MOVES[id];
     if (sel === id && (m.target === 'self' || m.range[1] === 0)) return send({ t: 'use', move: id, at: null });
+    if (sel === id && m.target === 'ally') return send({ t: 'use', move: id, at: [me().c, me().r] });
     sel = sel === id ? null : id; panel(); sel ? moveInfo(id) : idleInfo();
   }
   el.querySelectorAll('.hx-bar [data-u]').forEach((b) => (b.onclick = () => pick(b.dataset.u)));
@@ -224,6 +226,7 @@ export function battleView(root, char, cfg) {
       const m = G.MOVES[sel];
       if (m.target === 'self' || m.range[1] === 0) { if (onMe || (m.range[1] === 0 && G.dist(hex, [p.c, p.r]) <= m.aoe)) return send({ t: 'use', move: sel, at: null }); }
       else if (m.target === 'enemy' && onFoe) { if (G.canHitFrom(eng, m, [p.c, p.r], hex)) return send({ t: 'use', move: sel, at: hex }); return moveInfo(sel); }
+      else if (m.target === 'ally' && Object.values(eng.units).some((x) => x.team === p.team && x.hp > 0 && x.c === hex[0] && x.r === hex[1])) { if (G.canHitFrom(eng, m, [p.c, p.r], hex)) return send({ t: 'use', move: sel, at: hex }); return say('<span class="bad">Out of reach.</span> Move closer to your teammate first.'); }
       else if (m.target === 'hex' && G.canHitFrom(eng, m, [p.c, p.r], hex)) return send({ t: 'use', move: sel, at: hex });
     }
     if (onFoe) { const e2 = fAt; say(`<b>${esc(e2.name)}</b> ${e2.elements[0] ? `· ${G.ELEMENT_INFO[e2.elements[0]].label} user: weak to ${G.ELEMENT_INFO[G.ELEMENTS[(G.ELEMENTS.indexOf(e2.elements[0]) + 4) % 5]].label}` : '· no element'}<br><small>${e2.boss ? 'A boss: area attacks hit everyone standing close together. Spread out, and shrug off: half your stuns and roots will fail.' : cfg.duel ? `Lv ${e2.level} · ${e2.moves.length - 2} techniques. Read their element and stay out of their best range.` : e2.ai === 'ranged' ? 'Fights from range: close the gap or break line of sight.' : 'Fights up close: keep your distance and strike from range.'}</small>`); return; }
@@ -284,7 +287,8 @@ export function battleView(root, char, cfg) {
         say(`${ev.who === MY ? 'You use' : esc(name) + ' uses'} <b>${esc(ev.name)}</b>!`);
         const lg = [];
         const col = ev.element ? G.ELEMENT_INFO[ev.element].color : STYLE_INFO[ev.style || 'taijutsu']?.color || '#c9ccd4';
-        if (m.target === 'self') { fx.flash = { at: [u.c, u.r], r: 0, col, life: 18 }; await pause(380); }
+        if (m.target === 'self' || (m.target === 'ally' && !ev.ally)) { fx.flash = { at: [u.c, u.r], r: 0, col, life: 18 }; await pause(380); }
+        else if (m.target === 'ally') { await shoot([u.c, u.r], ev.at, '#7ce08a', 'orb', false); fx.flash = { at: ev.at, r: 0, col: '#7ce08a', life: 18 }; await pause(200); }
         else {
           const to = ev.at || [u.c, u.r];
           if (m.range[1] <= 1 && !m.aoe) { fx.anim[ev.who] = t; fx.lunge = { who: ev.who, to: [tgt.c, tgt.r], start: t }; await pause(260); fx.lunge = null; }
@@ -337,7 +341,7 @@ export function battleView(root, char, cfg) {
         cards(); panel(); await pause(450);
       } else if (ev.t === 'dot') {
         const u = unit(ev.who); u.hp = Math.max(0, u.hp - ev.dmg); float(ev.who, `${G.STATUS[ev.k].icon} ${ev.dmg}`, '#ff9a63'); log(`${G.STATUS[ev.k].icon} ${G.STATUS[ev.k].label} dealt <b class="dmg">${ev.dmg}</b> to ${ev.who === MY ? 'you' : whoN(ev.who)}.`, sideOf(ev.who) === 'me' ? 'foe' : 'me'); cards(); await pause(420);
-      } else if (ev.t === 'heal') { const u = unit(ev.who); u.hp = Math.min(u.hpmax, u.hp + ev.amount); float(ev.who, `💚 +${ev.amount}`, '#7ce08a'); log(`${whoN(ev.who)} regenerated ${ev.amount}.`, sideOf(ev.who)); cards(); await pause(380);
+      } else if (ev.t === 'heal') { const u = unit(ev.who); u.hp = Math.min(u.hpmax, u.hp + ev.amount); float(ev.who, `💚 +${ev.amount}`, '#7ce08a'); log(ev.by ? `${whoN(ev.by)} healed ${whoN(ev.who)} for ${ev.amount}.` : `${whoN(ev.who)} regenerated ${ev.amount}.`, sideOf(ev.who)); cards(); await pause(380);
       } else if (ev.t === 'stunned') { float(ev.who, '💫 Stunned!', '#ffe07a'); log(`💫 ${whoN(ev.who)} ${ev.who === MY ? 'are' : 'is'} stunned and lose${ev.who === MY ? '' : 's'} the turn.`, sideOf(ev.who) === 'me' ? 'foe' : 'me'); await pause(450);
       } else if (ev.t === 'turn') { eng.side = ev.who; log(`${ev.who === MY ? 'Your turn' : esc(eng.units[ev.who].name) + "'s turn"}`, 'turn'); showBanner(ev.who === MY ? 'Your turn' : cfg.duel || cfg.raid ? turnName(ev.who) : 'Enemy turn', ev.who === MY ? 'a' : 'b'); cards(); await pause(ev.who !== MY ? 500 : 250);
       } else if (ev.t === 'down') { unit(ev.who).hp = 0; float(ev.who, '💀 Down!', '#ff8f7a'); say(ev.who === MY ? '<span class="bad">You are down!</span>' : `${esc(unit(ev.who).name)} is down!`); cards(); await pause(500);

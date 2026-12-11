@@ -135,9 +135,9 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
         <small class="nx">Each tap spends ⚡10. Switching element restarts progress.</small></div>`}</div>`;
     const groups = [...Object.entries(STYLES), ...(c.bloodline ? [['bloodline', { label: 'Bloodline', color: '#c43c8a', icon: '🧬', main: G.BLOODLINES[c.bloodline].main, sec: G.BLOODLINES[c.bloodline].sec }]] : [])];
     const jutsuRows = elemBox + groups.map(([sk, st]) => `<h4 style="color:${st.color}">${st.icon} ${st.label} <small>uses ${STATS[st.main].short} + ${STATS[st.sec].short}</small></h4>` +
-      Object.entries(G.MOVES).filter(([id, m]) => m.style === sk && (sk !== 'ninjutsu' || els.includes(m.element)) && (sk !== 'bloodline' || m.bloodline === c.bloodline)).map(([id, m]) => {
+      Object.entries(G.MOVES).filter(([id, m]) => m.style === sk && (sk !== 'ninjutsu' || !m.element || els.includes(m.element)) && (sk !== 'bloodline' || m.bloodline === c.bloodline)).map(([id, m]) => {
         const locked = !known.includes(id), j = (c.jutsu || {})[id] || { level: 1, xp: 0, next: 50 }, maxed = j.level >= 10;
-        const rng = m.target === 'self' ? 'Self' : m.range[1] === 0 ? 'Around you' : `Range ${m.range[0]}-${m.range[1]}`;
+        const rng = m.target === 'self' ? 'Self' : m.target === 'ally' ? `You or an ally, range ${m.range[1]}` : m.range[1] === 0 ? 'Around you' : `Range ${m.range[0]}-${m.range[1]}`;
         const effs = m.effects.map((x) => G.STATUS[x.k].icon).join('');
         return `<div class="tst jt ${locked ? 'locked' : ''}"><div class="tinfo"><b>${locked ? '🔒 ' : ''}${m.element ? EI[m.element].icon + ' ' : ''}${esc(m.name)} ${locked ? '' : `<span>Lv ${j.level}</span>`}</b>
           <small>${TIER[m.tier]} · ${m.ap} AP · ${rng}${m.aoe ? ' · Area' : ''}${m.power ? ' · Power ' + m.power : ''} · ${cost(m)} ${effs}</small><small>${esc(m.desc)}</small>
