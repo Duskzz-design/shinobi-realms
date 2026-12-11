@@ -74,6 +74,10 @@ export const MOVES = {
   // ---- v0.23.0 (12 Dec 2026): team roles for boss raids (tank and healer) ----
   provoke: J({ name: 'Provoke', style: 'taijutsu', tier: 1, ap: 2, stamina: 10, target: 'self', effects: [E('taunt', 2), E('def_up', 1)], desc: 'Shout a challenge: enemies must attack you for 2 turns, and you brace to take less damage. For tanking bosses so your team can strike.' }),
   mendlight: J({ name: 'Mending Light', style: 'ninjutsu', tier: 1, ap: 3, chakra: 16, range: [0, 3], target: 'ally', heal: 0.16, effects: [E('regen', 2)], desc: 'Medical ninjutsu any ninja can learn: heal yourself or a teammate up to 3 hexes away by 16%, then a little each turn.' }),
+  // ---- v0.23.0 (12 Dec 2026): more depth for duels: area, control and burst (no stuns) ----
+  shadowplay: J({ name: 'Shadow Theatre', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 4], aoe: 1, target: 'hex', power: 34, acc: 0.95, effects: [E('weaken', 2, 0.6), E('confuse', 1, 0.35)], desc: 'Puppets of shadow dance through an area: everyone caught is weakened and may be confused.' }),
+  legsweep: J({ name: 'Leg Sweep', style: 'taijutsu', tier: 2, ap: 2, stamina: 10, power: 20, effects: [E('slow', 1, 0.5)], desc: 'Knock their legs out: may slow them for a turn (-2 AP).' }),
+  needles: J({ name: 'Thousand Needles', style: 'bukijutsu', tier: 3, ap: 4, stamina: 14, chakra: 4, range: [1, 4], power: 20, hits: 3, crit: 0.15, desc: 'A storm of senbon: three quick hits (power 20 each) from range, each can crit.' }),
   // ---- v0.19.0 (8 Dec 2026): new techniques with new mechanics ----
   dynamic: J({ name: 'Dynamic Entry', style: 'taijutsu', tier: 1, ap: 3, stamina: 8, range: [1, 4], power: 18, dash: true, effects: [E('slow', 1, 0.3)], desc: 'Leap up to 4 hexes to an enemy and kick them as you land. May slow.' }),
   lotus: J({ name: 'Hidden Lotus', style: 'taijutsu', tier: 3, ap: 4, stamina: 22, chakra: 6, power: 16, hits: 4, crit: 0.12, recoil: 0.05, desc: 'Four lightning-fast blows (power 16 each). The strain costs you 5% of your health.' }),
