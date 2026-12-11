@@ -66,6 +66,7 @@ export const PAGES = [
     <p><b>🏯 Clans</b> (☰ Menu → Clan): groups of up to <b>20 ninja</b> from any village. A Chunin or Jonin can found one for 10,000 ryo. The leader invites ninja by name and can make officers, who can invite too.</p>
     <ul><li><b>Clan chat:</b> a Clan tab in the chat box, just for members.</li><li><b>Clan bank:</b> members donate ryo. Weekly goals add more.</li>
       <li><b>🚩 War Banner:</b> 15,000 ryo from the bank gives every member +10% mission XP and ryo for 7 days.</li>
+      <li><b>🍵 Tea House:</b> 12,000 ryo: every member's energy refills 15% faster for 7 days.</li><li><b>🧬 Bloodline Shrine:</b> 20,000 ryo: pick an A, B or C-tier bloodline. Members are more likely to awaken it at the Genin and Chunin exams.</li>
       <li><b>Weekly goals:</b> win fights, quest fights and lair bosses together. New goals every Monday.</li><li>Your clan tag shows beside your name in the village.</li></ul>
     <p><b>🎁 Daily rewards:</b> log in each day for ryo or materials. Day 7 is the big one. Miss a day and the week starts again.</p>
     <p><b>🏅 Achievements:</b> milestones like your first duel win or reaching level 20 earn a badge on your profile and a one-off ryo prize.</p>

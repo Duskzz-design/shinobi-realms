@@ -635,6 +635,11 @@ export function mockClan(fn, a) {
   if (fn === 'clan_invite') { if (my.role === 'member') throw new Error('Only the leader and officers can invite.'); k.invited = [...(k.invited || []), a.p_name]; log(`${c.name} invited ${a.p_name}.`); save(); return view(); }
   if (fn === 'clan_donate') { if (c.ryo < a.p_amount) throw new Error(`You only have ${c.ryo} ryo.`); c.ryo -= a.p_amount; k.bank += a.p_amount; log(`${c.name} donated ${a.p_amount} ryo.`); save(); return view(); }
   if (fn === 'clan_banner') { if (k.bank < 15000) throw new Error(`The War Banner costs 15,000 ryo from the clan bank. The bank has ${k.bank}.`); k.bank -= 15000; k.banner_until = new Date(Date.now() + 7 * 864e5).toISOString(); log(`${c.name} raised the War Banner.`); save(); return view(); }
+  // v0.23.0 clan perks (mock of p42)
+  if (fn === 'clan_perks') return { teahouse_until: k.teahouse_until || null, shrine: k.shrine || null, shrine_label: k.shrine ? G.BLOODLINES[k.shrine]?.label : null, tea_price: 12000, shrine_price: 20000,
+    choices: Object.entries(G.BLOODLINES).filter(([, b]) => b.tier !== 'S').map(([id, b]) => ({ id, tier: b.tier, label: b.label })) };
+  if (fn === 'clan_teahouse') { if (my.role === 'member') throw new Error('Only the leader and officers can open the Tea House.'); if (k.bank < 12000) throw new Error(`The Tea House costs 12,000 ryo from the clan bank. The bank has ${k.bank}.`); k.bank -= 12000; k.teahouse_until = new Date(Math.max(Date.now(), Date.parse(k.teahouse_until || 0)) + 7 * 864e5).toISOString(); log(`${c.name} opened the Tea House.`); save(); return { ...view(), perks: mockClan('clan_perks') }; }
+  if (fn === 'clan_shrine') { if (my.role === 'member') throw new Error('Only the leader and officers can dedicate the shrine.'); if (k.bank < 20000) throw new Error(`The Bloodline Shrine costs 20,000 ryo from the clan bank. The bank has ${k.bank}.`); k.bank -= 20000; k.shrine = a.p_bloodline; log(`${c.name} dedicated the Bloodline Shrine.`); save(); return { ...view(), perks: mockClan('clan_perks') }; }
   if (fn === 'clan_manage') {
     const t = k.members.find((m) => m.user_id === a.p_user);
     if (a.p_action === 'kick') k.members = k.members.filter((m) => m !== t); else if (a.p_action === 'leader') { my.role = 'officer'; t.role = 'leader'; } else t.role = a.p_action === 'promote' ? 'officer' : 'member';
