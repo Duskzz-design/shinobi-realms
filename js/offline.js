@@ -374,7 +374,7 @@ export function mockLobbies() { return raid && ['lobby', 'active'].includes(raid
 function raidStep(events) {
   const s = raid.state.engine; delete s.seed; raid.state.events = events; raid.seq++;
   if (events.some((e) => e.t === 'turn')) raid.deadline = new Date(Date.now() + 60000).toISOString();
-  if (s.status === 'over') { raid.status = 'over'; raid.winner = s.winner; raid.rewards = { [raid.leader]: s.winner === 'A' ? { win: true, xp: 900, ryo: 1200, claims_left: 2, scroll: raid.line === 'serpent' ? 'serpentfang' : null, title: raid.line === 'shrine' ? 'Shogun Slayer' : { mist: 'Mist Breaker', sands: 'Tomb Raider of the Sands', eclipse: 'Dawnbringer' }[raid.line] || null, gear: (G.BOSS_DROPS[raid.line] || [])[0] || null } : { win: false } }; }
+  if (s.status === 'over') { raid.status = 'over'; raid.winner = s.winner; raid.rewards = { [raid.leader]: s.winner === 'A' ? { win: true, xp: 900, ryo: 1200, claims_left: 2, scroll: raid.line === 'serpent' ? 'serpentfang' : null, title: raid.line === 'shrine' ? 'Shogun Slayer' : { mist: 'Mist Breaker', sands: 'Tomb Raider of the Sands', eclipse: 'Dawnbringer', storm: 'Stormbreaker' }[raid.line] || null, gear: (G.BOSS_DROPS[raid.line] || [])[0] || null } : { win: false } }; }
   remit(); raidAI();
 }
 function raidAI() {

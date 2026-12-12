@@ -8,7 +8,7 @@ import { LOCATIONS } from './worldmap.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
-const REWARD = { riches: '💰 Huge XP and ryo', scroll: '📜 20% chance of the rare Serpent Fang jutsu scroll', title: '🏆 Titles and trophies' };
+const REWARD = { riches: '💰 Huge XP and ryo', scroll: '📜 20% chance of the rare Serpent Fang jutsu scroll', title: '🏆 Titles and trophies', gear: '💰 Big XP and ryo, plus a title for your first kill and a chance of rare boss gear' };
 
 export function openLair(root, char, line, onEnd) {
   const loc = LOCATIONS[line.lair], myId = char.user_id;
