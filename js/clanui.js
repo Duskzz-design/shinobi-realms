@@ -23,7 +23,7 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
   const changed = (d) => { data = d; if (d && d.perks) perks = d.perks; if (typeof d.ryo === 'number') char.ryo = d.ryo; char.clan = d.clan ? { id: d.clan.id, tag: d.clan.tag, name: d.clan.name, emblem: d.clan.emblem, role: d.me } : null; onChange && onChange(); render(); };
   async function run(fn, ok) {
     if (busy) return; busy = true;
-    try { changed(await fn()); if (ok) toast(ok, 'ok'); } catch (e) { toast(e.message); } finally { busy = false; }
+    try { changed(await fn()); if (ok) toast(ok, 'ok'); if (data && data.clan && !perks) { try { perks = await net.clanPerks(); render(); } catch {} } } catch (e) { toast(e.message); } finally { busy = false; }
   }
   async function load() {
     try { changed(await net.clanMy()); if (data && data.clan) { try { perks = await net.clanPerks(); } catch { perks = null; } render(); } }
