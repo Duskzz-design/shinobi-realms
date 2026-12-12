@@ -999,3 +999,24 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .fest-dots { display: flex; justify-content: center; gap: 4px; margin: 0 0 12px; flex-wrap: wrap; }
 .fest-dots i { width: 28px; height: 28px; line-height: 28px; font-style: normal; font-size: 16px; background: var(--paper2); box-shadow: 0 0 0 2px var(--ink); }
 .fest-dots i.got { background: #d8ecff; } .fest-dots i.star { color: var(--redD); }
+
+/* v0.25.0 Christmas quest: Santa Claws */
+.xmas .xm-body { text-align: left; }
+.xm-steps { display: flex; gap: 4px; list-style: none; margin: 4px 0 10px; padding: 0; }
+.xm-steps li { flex: 1; font-size: 13px; text-align: center; background: #efe3c8; box-shadow: 0 0 0 2px #c8945a; padding: 4px 2px; color: #7a6a4a; }
+.xm-steps li i { display: block; font-style: normal; font-weight: bold; }
+.xm-steps li.now { background: #fff4dc; color: #8a2a22; box-shadow: 0 0 0 2px #c43c32; }
+.xm-steps li.done { background: #e6f2dc; color: #3a7a2a; box-shadow: 0 0 0 2px #6aa84f; }
+.xm-story { background: #fff4dc; box-shadow: 0 0 0 2px #c8945a; padding: 8px; margin: 6px 0; }
+.xm-story p { margin: 4px 0 0; }
+.xm-prog { margin: 6px 0; font-size: 18px; }
+.xm-clue { font-style: italic; color: #5a4a2a; margin: 2px 0 6px; }
+.xm-gather { display: flex; gap: 8px; margin: 8px 0; }
+.xm-gather > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: #fff4dc; box-shadow: 0 0 0 2px #c8945a; padding: 8px 4px; }
+.xm-boss { display: flex; align-items: center; gap: 10px; background: #fbe9e6; box-shadow: 0 0 0 2px #c43c32; padding: 8px; margin: 8px 0; }
+.xm-boss small { display: block; color: #5a4a2a; }
+.xm-hat { text-align: center; margin: 4px 0; }
+.xm-end { text-align: center; }
+.xmas .btn.primary { width: 100%; margin: 4px 0; }
+.xmas .rm-bowl .btn.primary { width: auto; }
+#menuBtn.xm-dot::after { content: ''; display: inline-block; width: 8px; height: 8px; background: #c43c32; border-radius: 50%; margin-left: 4px; vertical-align: top; box-shadow: 0 0 0 2px #fff; }

@@ -225,6 +225,8 @@ Object.assign(GEAR, {
   chakra_blade: GP({ slot: 'weapon', name: 'Chakra Blade', icon: '🔷', tier: 'crafted', minRank: 3, boost: 0.3, slash: 64 }),
   stormbrand: GP({ slot: 'weapon', name: 'Stormbrand', icon: '🌩️', tier: 'crafted', minRank: 3, boost: 0.38, slash: 82, legendary: true }),
 });
+// v0.25.0: the Santa Claws quest reward. Limited edition: only ever given out in the 2026 festival.
+GEAR.santa_hat_2026 = GP({ slot: 'head', name: '2026 Edition Santa Hat', icon: '🎅', tier: 'event', def: 6, note: 'Limited edition: Christmas 2026', limited: true });
 export const GEAR_SETS = { genin: { name: 'Genin Uniform', hp: 0.05 }, flak: { name: 'Flak Uniform', hp: 0.08 }, anbu: { name: 'ANBU Uniform', hp: 0.1, dodge: 0.05 },
   leather: { name: 'Studded Leather set', hp: 0.06 }, steel: { name: 'Black Steel set', hp: 0.09 }, chakra: { name: 'Chakra-Forged set', hp: 0.1, dodge: 0.03 }, storm: { name: 'Storm-Forged set (legendary)', hp: 0.12, dodge: 0.04 } };
 export const GEAR_SLOTS = ['weapon', 'head', 'chest', 'arms', 'legs'];
@@ -323,6 +325,13 @@ export const ENEMY_MOVES = {
   thunderclap: EM({ name: 'Thunderclap', ap: 3, range: [0, 0], aoe: 1, target: 'hex', f: 1.1, effects: [E('stun', 1, 0.15)] }),
   stormbreath: EM({ name: 'Storm Breath', ap: 5, range: [1, 4], aoe: 1, target: 'hex', f: 1.15, effects: [E('slow', 1, 0.4)] }),
   seal: EM({ name: 'Chakra Seal', ap: 3, range: [1, 3], f: 0.8, effects: [E('silence', 2, 0.5)] }),
+  // v0.25.0 Christmas: helper elves and Santa Claws
+  snowball: EM({ name: 'Snowball', ap: 2, range: [1, 3], f: 0.85 }),
+  tinsel: EM({ name: 'Tinsel Snare', ap: 3, range: [1, 3], f: 0.6, effects: [E('root', 1, 0.35)] }),
+  clawflurry: EM({ name: 'Claw Flurry', ap: 3, f: 1.3, crit: 0.15 }),
+  frostclaw: EM({ name: 'Frostbite Claws', ap: 3, f: 1.15, effects: [E('slow', 1, 0.45)] }),
+  giftbomb: EM({ name: 'Gift Bomb', ap: 3, range: [1, 3], aoe: 1, target: 'hex', f: 0.7, effects: [E('confuse', 1, 0.4)] }),
+  cocoa: EM({ name: 'Hot Cocoa', ap: 3, target: 'self', heal: 0.1 }),
 };
 // NPC techniques that need chakra (blocked by Silence)
 export const NPC_CHAKRA = ['elem', 'ice', 'mend', 'mist', 'hex', 'illusion', 'drain', 'eclipse', 'seal', 'skybolt', 'stormbreath'];
@@ -875,8 +884,10 @@ export const KITS = { beast: ['claw', 'bite', 'roar'], ninja: ['strike', 'throw'
   mistnin: ['strike', 'ice', 'throw', 'mend'], alchemist: ['venom', 'hex', 'throw', 'mend'], frostbeast: ['bite', 'ice', 'claw'], swordsman: ['sever', 'strike', 'heavy', 'guard'],
   scorpion: ['claw', 'sting', 'quake'], puppeteer: ['puppet', 'throw', 'hex', 'guard'], puppet: ['strike', 'puppet', 'heavy'], golem: ['heavy', 'quake', 'guard'],
   cultist: ['hex', 'illusion', 'elem', 'strike'], shade: ['illusion', 'drain', 'strike'], oracle: ['illusion', 'ice', 'mend', 'elem'], hound: ['bite', 'claw', 'howl'],
-  stormcaller: ['skybolt', 'elem', 'strike', 'guard'], thunderbeast: ['claw', 'thunderclap', 'bite'] };
-export const RANGED_KITS = ['ranged', 'mistnin', 'alchemist', 'puppeteer', 'oracle', 'cultist', 'stormcaller'];
+  stormcaller: ['skybolt', 'elem', 'strike', 'guard'], thunderbeast: ['claw', 'thunderclap', 'bite'],
+  // v0.25.0 Christmas
+  elf: ['snowball', 'tinsel', 'guard', 'strike'], santaclaws: ['clawflurry', 'frostclaw', 'giftbomb', 'cocoa', 'roar'] };
+export const RANGED_KITS = ['ranged', 'mistnin', 'alchemist', 'puppeteer', 'oracle', 'cultist', 'stormcaller', 'elf'];
 // c: character row; jl: {move: level}; pools: {php,pmax,pst,pstmax,pch,pchmax}
 export const ALWAYS = ['focus', 'guard'];
 // the jutsu a character takes into a fight: their saved loadout, or (if none) their strongest known jutsu
@@ -952,6 +963,19 @@ export const BOSSES = {
   sands: { name: 'Sekiryu the Scorpion King', kind: 'ninja', kit: 'scorpionking', hp: 54000, atk: 330, def: 46, element: 'earth', level: 52, look: { hairStyle: 4, hair: 3, skin: 2, outfit: 6, band: 1, bandSpot: 1 } },
   eclipse: { name: 'Mother Yoru, the Eclipse Sage', kind: 'ninja', kit: 'eclipse', hp: 80000, atk: 490, def: 52, element: 'wind', level: 62, look: { hairStyle: 2, hair: 6, skin: 4, outfit: 3, band: 1, bandSpot: 0 } },
 };
+// ---------- v0.25.0 Christmas quest: foes that scale with the player's level, from Academy to Jonin ----------
+// anchors: [level, hp, atk, def, xp] of a regular mission enemy at that level (taken from the mission board; xp is what a win pays at that level)
+const XMAS_CURVE = [[1, 75, 20, 1, 105], [2, 102, 20, 2, 135], [3, 130, 24, 3, 180], [4, 143, 30, 4, 225], [6, 172, 32, 6, 1639], [8, 279, 36, 8, 2186], [10, 309, 51, 10, 2732], [13, 453, 52, 13, 4098], [15, 481, 67, 15, 5508],
+  [16, 540, 70, 16, 5508], [20, 774, 72, 20, 8568], [22, 980, 76, 22, 9486], [24, 1300, 90, 24, 10404], [26, 1480, 93, 26, 11016], [28, 1820, 112, 28, 11628], [30, 2100, 118, 29, 16607], [33, 3282, 160, 32, 20758],
+  [38, 4900, 225, 36, 24712], [45, 6300, 300, 43, 27678], [48, 7600, 400, 46, 32620], [54, 8400, 430, 51, 31632], [60, 10000, 520, 58, 36000]];
+export const XMAS_SCALE = { elf: [0.7, 0.95, 0.95], boss: [1.5, 1.05, 1.05] }; // hp, atk, def against a regular mission enemy
+export function xmasFoe(level, boss) {
+  const L = Math.max(1, Math.min(60, level | 0)), C = XMAS_CURVE; let i = 0; while (i < C.length - 2 && C[i + 1][0] <= L) i++;
+  const a = C[i], b = C[i + 1], t = Math.max(0, Math.min(1, (L - a[0]) / (b[0] - a[0]))), lerp = (k) => a[k] + (b[k] - a[k]) * t, [fh, fa, fd] = XMAS_SCALE[boss ? 'boss' : 'elf'];
+  // rewards: an elf pays what a regular mission pays, Santa Claws four times that; ryo is 1x (elf) or 6x (Santa) the price of a bowl of Small Ramen's base (20 + 8 x level)
+  return { hp: Math.round(lerp(1) * fh), atk: Math.round(lerp(2) * fa), def: Math.round(lerp(3) * fd), level: boss ? L + 1 : L, kit: boss ? 'santaclaws' : 'elf',
+    xp: Math.round(lerp(4) * (boss ? 4 : 1)), ryo: (20 + 8 * L) * (boss ? 6 : 1) };
+}
 const BOSS_SCALE = { 1: [0.3, 0.65], 2: [0.6, 0.85], 3: [1, 1] };
 export function bossSpec(line, n) {
   const b = BOSSES[line], [hf, af] = BOSS_SCALE[Math.max(1, Math.min(3, n))];

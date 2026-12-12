@@ -1,3 +1,4 @@
+import { xmasResultHTML } from './xmas.js';
 import { TITLE_FAMILY, BODY_FAMILY, isTitleFamily } from './fonts.js';
 // Hex tactical battle screen (missions and exams). The battle server decides every roll; this file draws and animates.
 import * as net from './net.js';
@@ -539,7 +540,7 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     else if (exam) body = `<h3 class="lose">Exam failed…</h3><p>The proctors send you home to recover. You can try again after a 5-minute rest.</p>${ups}
       <p class="sub">Tip: use elements your opponent is weak to, and debuff them before big attacks.</p><div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;
     else body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Mission complete!' : 'Defeated…'}</h3>
-      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? DOUBLE_TAG : ''}${r.bounty ? '<p class="lvl">🎯 Daily bounty complete: triple ryo!</p>' : ''}${dropsHTML(r.drops)}
+      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? DOUBLE_TAG : ''}${r.cane_xp ? '<p class="lvl">🟢 Candy cane bonus: +25% XP</p>' : ''}${r.bounty ? '<p class="lvl">🎯 Daily bounty complete: triple ryo!</p>' : ''}${dropsHTML(r.drops)}${xmasResultHTML(r.xmas)}${r.cane ? `<p class="drops">🍬 You found a ${r.cane} candy cane! Eat it from ☰ Menu → 🎄 Santa Claws.</p>` : ''}
         ${r.daily_limit ? (r.reduced ? `<p class="daily over">📋 Daily full rewards used (${r.daily_limit}). This mission paid 20%. Full rewards return tomorrow.</p>` : r.daily >= r.daily_limit - 5 ? `<p class="daily">📋 Full-reward missions today: ${r.daily} / ${r.daily_limit}</p>` : '') : ''}
         ${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.<br>Your HP, stamina and chakra grew, and your energy is full!</p>` : ''}
         ${r.capped ? `<p class="cap">You've reached the highest level for your rank. Take the rank exam at the Academy to keep growing.</p>` : ''}

@@ -48,6 +48,7 @@ const ARMOUR_LOOK = {
   genin_head: { c: '#2b4fa0' }, flak_head: { c: '#4e5e34', big: true }, anbu_head: { mask: true },
   iron_helm: { helm: true, c: '#8a8f9c', l: '#c9ccd4', d: '#5a5f6a' }, reaper_hood: { hood: true, c: '#3a3e4a', l: '#545a6a', d: '#24262e' },
   stormcaller_mask: { helm: true, c: '#22224a', l: '#f2c14a', d: '#14142e' }, storm_head: { helm: true, c: '#3a3a6a', l: '#6a6ab4', d: '#22224a' },
+  santa_hat_2026: { santa: true, c: '#c43c32', l: '#ff6a5a', d: '#8a2a22' },
   eclipse_crown: { crown: true, c: '#f2c14a', l: '#fff1a8', d: '#b8862a', a: '#9a5ad0' },
   genin_chest: { strap: true, c: '#6a4024', a: '#c8a070' }, flak_chest: { vest: true, c: '#5f7040', l: '#7a8c52', d: '#44522c' },
   anbu_chest: { plate: true, c: '#d8dce2', l: '#f4f6f8', d: '#9aa0aa' }, hollow_plate: { plate: true, c: '#4a4e5a', l: '#6a707c', d: '#30333c', a: '#ffe07a' },
@@ -290,6 +291,12 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
     if (front) P(col, 4, 5, 10, 1); else { P(col, 5, 5, 9, 1); P(col, 3, 5, 2, 1); P(col, 2, 6, 2, 1); P(col, 3, 7, 1, 1); }
     plate(big);
   };
+  // Santa hat / elf hat: a cone that flops over to the right, a trim band and a pompom (v0.25.0)
+  const santaHat = (c, l, d, trim, pom) => {
+    P(c, 4, 1, 10, 2); P(c, 5, 0, 7, 1); P(c, 6, -1, 5, 1); P(l, 5, 1, 3, 1); P(l, 6, 0, 2, 1); P(d, 12, 1, 2, 2); P(c, 11, -1, 3, 1); P(c, 13, 0, 2, 1);
+    P(pom, 14, 0, 3, 2); P(pom === '#ffffff' ? '#d8dce2' : '#b8862a', 15, 1, 2, 1);
+    P(trim, 3, 3, 12, 2); P(trim === '#ffffff' ? '#d8dce2' : '#8a2a22', 3, 4, 12, 1);
+  };
   if (head) {
     if (head.mask) { // ANBU porcelain mask
       if (front) { P('#eef0f2', 5, 5, 8, 6); P('#eef0f2', 6, 11, 6, 1); P('#c8ccd4', 12, 5, 1, 6); P(eye, 6, 7, 2, 1); P(eye, 10, 7, 2, 1); P('#c43c32', 6, 8, 1, 2); P('#c43c32', 11, 8, 1, 2); P('#c43c32', 8, 4, 2, 1); }
@@ -310,9 +317,11 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
     } else if (head.crown) {
       if (!side) { P(head.c, 4, 3, 10, 2); P(head.d, 4, 4, 10, 1); P(head.c, 5, 1, 1, 2); P(head.c, 8, 0, 2, 3); P(head.c, 12, 1, 1, 2); P(head.l, 8, 0, 1, 1); if (front) P(head.a, 8, 3, 2, 1); }
       else { P(head.c, 5, 3, 9, 2); P(head.d, 5, 4, 9, 1); P(head.c, 6, 1, 1, 2); P(head.c, 9, 0, 2, 3); P(head.c, 13, 1, 1, 2); P(head.a, 12, 3, 1, 1); }
-    } else headband(head.c, head.big); // genin / flak forehead protectors
+    } else if (head.santa) santaHat(head.c, head.l, head.d, '#ffffff', '#ffffff');
+    else headband(head.c, head.big); // genin / flak forehead protectors
   } else if (L.bandSpot === 0) headband(band, false);
 
+  if (L.hat === 'elf') santaHat('#2e8a3e', '#5ac46a', '#1d5a28', '#c43c32', '#f2c14a'); // helper elves (v0.25.0)
   if (L.hat === 'straw') { // conical straw hat (wandering swordsmen, scouts, monks)
     const hc = '#d8b070', hl = '#f0d49a', hd = '#a8803e';
     P(hc, 7, -1, 4, 1); P(hc, 5, 0, 8, 1); P(hc, 3, 1, 12, 1); P(hc, 1, 2, 16, 2); P(hl, 4, 1, 4, 1); P(hl, 2, 2, 5, 1); P(hd, 1, 3, 16, 1); P(hd, 12, 1, 2, 1); P(hd, 14, 2, 2, 1);

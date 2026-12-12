@@ -629,6 +629,20 @@ export async function homeBuy(tier) {
   if (OFFLINE) return (await import('./offline.js')).mockHome(tier);
   const { data, error } = await sb.rpc('home_buy', { p_tier: tier }); if (error) throw rpcErr(error); return data;
 }
+// v0.25.0: the Santa Claws Christmas quest (server: supabase/p52_santa_claws.sql)
+const xmasRpc = async (fn, args, mock) => {
+  if (OFFLINE) return (await import('./offline.js')).mockXmas(mock, args);
+  const { data, error } = await sb.rpc(fn, args || {}); if (error) throw rpcErr(error); return data;
+};
+export const xmasInfo = () => xmasRpc('xmas_info', {}, 'info');
+export const xmasGather = (kind) => xmasRpc('xmas_gather', { p_kind: kind || '' }, { op: 'gather', kind });
+export const xmasOffer = () => xmasRpc('xmas_offer', {}, 'offer');
+export const xmasUseCane = (kind) => xmasRpc('xmas_use_cane', { p_kind: kind }, { op: 'cane', kind });
+export async function startXmas(what) {
+  if (OFFLINE) { const o = await import('./offline.js'); mockBattle = o.mockStartXmas(mockChar(), what); return clone(mockBattle); }
+  const { data, error } = await sb.rpc('start_xmas', { p_what: what }); if (error) throw rpcErr(error);
+  return battleCall({ op: 'get', battle: data.id });
+}
 export async function buyRamen(bowl) {
   if (OFFLINE) throw new Error('The Ramen Shop needs the online game.');
   const { data, error } = await sb.rpc('buy_ramen', { p_bowl: bowl }); if (error) throw rpcErr(error); return data;

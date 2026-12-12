@@ -41,6 +41,11 @@ for (let i = 0; i < 300; i++) {
   const foe = { hp: 60 + lv * 120, atk: 18 + lv * 7, def: 1 + lv, kit, element: pick([null, ...ELS]), level: lv };
   play(G.newBattle({ seed: 5000 + i, a: ninja(lv), b: G.enemySpec({ foe, enemy: { name: 'E', kind: pick(['ninja', 'beast_wolf', 'beast_snake', 'beast_boar', 'beast_cat']), level: lv } }), aStarts: true }), `mission #${i} kit=${kit} Lv${lv}`);
 }
+// Christmas quest (v0.25.0): helper elves and Santa Claws at every level
+for (let lv = 1; lv <= 60; lv += 3) for (const boss of [false, true]) {
+  const foe = { ...G.xmasFoe(lv, boss), element: boss ? 'water' : null };
+  play(G.newBattle({ seed: 7000 + lv, a: ninja(lv), b: G.enemySpec({ foe, enemy: { name: boss ? 'Santa Claws' : 'Elf', kind: 'ninja', level: foe.level } }), aStarts: true }), `xmas ${boss ? 'santa' : 'elf'} Lv${lv}`);
+}
 for (const line of Object.keys(G.BOSSES)) for (let n = 1; n <= 3; n++) for (let i = 0; i < 6; i++) {
   const lv = Math.max(5, Math.min(60, (G.BOSSES[line].level || 30) - 4));
   const s = G.newRaid({ seed: 9000 + i * 7 + n, players: Array.from({ length: n }, () => ninja(lv)), boss: G.bossSpec(line, n) });

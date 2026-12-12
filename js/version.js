@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.24.0';
+export const VERSION = '0.25.0';
 
 export const CHANGES = [
+  { v: '0.25.0', date: '13 Dec 2026', notice: true, title: 'The Santa Claws Christmas quest', items: [
+    '<b>🎄 Santa Claws</b>, a 3-part Christmas quest for every ninja from Academy student to Jonin (☰ Menu → 🎄 Santa Claws quest), open <b>20 December to 6 January</b>.',
+    '<b>Part 1:</b> hunt down 3 helper elves to learn where Santa Claws hides. <b>Part 2:</b> gather cookies and milk and leave them out to lure him. <b>Part 3:</b> defeat Santa Claws, a ninja in red who fights with frost-claws, for the limited-edition <b>🎅 2026 Edition Santa Hat</b>.',
+    'Every fight scales to your level, so it is a fair challenge whether you are an Academy student or a Jonin.',
+    '<b>🍬 Candy canes</b> drop from the quest and now and then from missions and quests. Eat a <b>red</b> one for energy that refills 30% faster for 30 minutes, or a <b>green</b> one for 25% more XP for 30 minutes.',
+  ] },
   { v: '0.24.0', date: '13 Dec 2026', notice: true, title: 'Double XP weekends, the winter festival, Chunin missions and homes', items: [
     '<b>⚡ Double XP weekends</b>: every Saturday and Sunday, Academy students and Genin earn <b>double XP</b> from training, missions, lessons and quests. Tap the chip on screen for the countdown.',
     '<b>❄️ Winter festival</b>: snow falls on the villages from 20 December to 6 January. From 24 December to 1 January there\'s a <b>gift every day you log in</b> and double XP every day for Academy students and Genin. Collect 5 gifts for the title <b>Winter Wanderer</b>.',

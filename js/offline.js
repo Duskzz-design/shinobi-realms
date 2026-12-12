@@ -186,16 +186,18 @@ function finish(c, b, win) {
     }
   } else if (win) {
     const before = c.level, cap = LCAP[RANKS.indexOf(c.rank)];
-    const gx = Math.round(Math.round(m.xp * G.missionXpMult(c.level)) * mockXpMult(c)); c.xp += gx; c.ryo += m.ryo;
+    const xm = st.xmas, cx = xmasXp(c), gx = xm ? Math.round(xm.xp * mockXpMult(c) * cx) : Math.round(Math.round(m.xp * G.missionXpMult(c.level)) * mockXpMult(c) * cx); c.xp += gx; c.ryo += xm ? 0 : m.ryo;
     while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
     if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
     if (c.level > before) { c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); }
-    let gr = Math.round(m.ryo * G.missionRyoMult(c.level)); c.ryo += gr - m.ryo;
+    let gr = xm ? xm.ryo : Math.round(m.ryo * G.missionRyoMult(c.level)); c.ryo += xm ? gr : gr - m.ryo;
     // v0.23.0 daily bounties (mirror of p38): 3x ryo once per bounty per day
     let bounty = false;
     if (m.kind === 'mission' || !m.kind) { const b = bountyState(c); if (b.ids.includes(m.id) && !b.done.includes(m.id)) { c.ryo += gr * 2; gr *= 3; c.bounty_done = [...b.done, m.id]; c.bounty_day = b.day; bounty = true; } }
     r = { xp: gx, ryo: gr, level: c.level, leveled: c.level - before, capped: c.level >= cap, bounty, double: mockXpMult(c) > 1 };
     if (st.quest) r.quest = questAdvance(c, st.quest);
+    if (xm) r.xmas = xmasAfterWin(c, xm); else if ((m.kind === 'mission' || m.kind === 'quest') && xmasActive() && Math.random() < 0.1) { const k = Math.random() < 0.5 ? 'red' : 'green'; xmasAddCanes(c, k === 'red' ? 1 : 0, k === 'green' ? 1 : 0); r.cane = k; }
+    r.cane_xp = cx > 1;
   } else if (st.exam) { lastExamFail = Date.now(); r = { ryo_lost: 0 }; }
   else { const lost = Math.min(c.ryo, Math.round(m.ryo * 0.2)); c.ryo -= lost; if (m.kind === 'mission' || m.kind === 'quest' || !m.kind) c.injured_until = Date.now() + 15 * 60e3; r = { ryo_lost: lost }; }
   return { ...r, jutsu_up: ups };
@@ -746,4 +748,61 @@ export function mockHome(tier) {
   const now = enrich(c).energy;
   c.ryo -= price; c.home = tier; c.energy = now; c.energy_at = Date.now(); sessionStorage.setItem('mockChar', JSON.stringify(c));
   return { ...enrich(c), bought: tier, paid: price };
+}
+
+// ---------- v0.25.0 the Santa Claws Christmas quest (matches supabase/p52_santa_claws.sql) ----------
+const xmasActive = () => !new URLSearchParams(location.search).has('noxmas');
+const xmasX = (c) => { c.xmas = c.xmas || {}; const x = c.xmas; x.elves = x.elves || 0; x.cookies = x.cookies || 0; x.milk = x.milk || 0; x.canes = x.canes || { red: 0, green: 0 }; return x; };
+const xmasXp = (c) => ((c.xmas || {}).xp_until || 0) > Date.now() ? 1.25 : 1;
+function xmasAddCanes(c, red, green) { const x = xmasX(c); x.canes.red = Math.min(20, x.canes.red + red); x.canes.green = Math.min(20, x.canes.green + green); }
+function xmasAfterWin(c, xm) {
+  const x = xmasX(c);
+  if (xm.what === 'elf') { if (x.elves >= 3) return { what: 'elf', elves: 3 }; x.elves++; const r = Math.random() < 0.5 ? 1 : 0; xmasAddCanes(c, r, 1 - r); return { what: 'elf', elves: x.elves, canes: { red: r, green: 1 - r } }; }
+  if (x.done || !x.offered) return { what: 'santa', repeat: true };
+  x.done = true; xmasAddCanes(c, 3, 3); c.owned_gear = c.owned_gear || []; if (!c.owned_gear.includes('santa_hat_2026')) c.owned_gear.push('santa_hat_2026');
+  c.titles = c.titles || []; if (!c.titles.includes('Yuletide Hero')) c.titles.push('Yuletide Hero');
+  return { what: 'santa', hat: true, title: 'Yuletide Hero', canes: { red: 3, green: 3 } };
+}
+function xmasInfoOf(c) {
+  const x = xmasX(c), part = x.done ? 4 : x.offered ? 3 : x.elves >= 3 ? 2 : 1, now = Date.now();
+  const trip = x.trip ? { kind: x.trip.kind, ends_at: new Date(x.trip.ends_at).toISOString() } : null;
+  return { active: xmasActive(), now: new Date().toISOString(), starts: '2026-12-20', ends: '2027-01-06', ends_at: new Date('2027-01-07T00:00:00Z').toISOString(), part, elves: x.elves, cookies: x.cookies, milk: x.milk, need: 8,
+    trip, done: !!x.done, canes: x.canes, xp_secs: Math.max(0, Math.ceil(((x.xp_until || 0) - now) / 1000)), regen_secs: Math.max(0, Math.ceil(((c.regen_until || 0) - now) / 1000)), regen_boost: (c.regen_until || 0) > now ? c.regen_boost || 0 : 0,
+    hat: (c.owned_gear || []).includes('santa_hat_2026'), level: c.level, foe: G.xmasFoe(c.level, part >= 3) };
+}
+export function mockXmas(a) {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), op = typeof a === 'string' ? a : a.op, x = xmasX(c), save = () => sessionStorage.setItem('mockChar', JSON.stringify(c));
+  if (op === 'info') return xmasInfoOf(c);
+  if (!xmasActive()) throw new Error('The Santa Claws quest is only open from 20 December to 6 January.');
+  if (op === 'gather') {
+    if (x.elves < 3) throw new Error('Find the three helper elves first.');
+    if (x.offered) throw new Error('The treats are already out. Santa Claws is on his way!');
+    let brought = null;
+    if (x.trip) { if (x.trip.ends_at > Date.now()) throw new Error('You are already out.'); const n = 3 + Math.floor(Math.random() * 2); x[x.trip.kind] = Math.min(12, x[x.trip.kind] + n); brought = { kind: x.trip.kind, n }; x.trip = null; }
+    if (a.kind) x.trip = { kind: a.kind, ends_at: Date.now() + (new URLSearchParams(location.search).has('fast') ? 3000 : 90000) };
+    save(); return { ...xmasInfoOf(c), brought };
+  }
+  if (op === 'offer') { if (x.offered) throw new Error('The treats are already out.'); if (x.cookies < 8 || x.milk < 8) throw new Error('You need 8 cookies and 8 milk.'); x.offered = true; x.cookies -= 8; x.milk -= 8; save(); return xmasInfoOf(c); }
+  if (op === 'cane') {
+    if (!x.canes[a.kind]) throw new Error('You have none of those.');
+    if (a.kind === 'red') { if ((c.regen_until || 0) > Date.now() && (c.regen_boost || 0) > 0.3) throw new Error('The tea you are drinking is stronger. Keep the candy cane for later.'); c.regen_boost = 0.3; c.regen_until = Date.now() + 30 * 60e3; }
+    else x.xp_until = Math.max(Date.now(), x.xp_until || 0) + 30 * 60e3;
+    x.canes[a.kind]--; save(); return { ...enrich(c), xmas_info: xmasInfoOf(c) };
+  }
+  throw new Error('Unknown request.');
+}
+export function mockStartXmas(c, what) {
+  if (!xmasActive()) throw new Error('The Santa Claws quest is only open from 20 December to 6 January.');
+  const x = enrich(c), xs = xmasX(c), boss = what === 'santa';
+  if (xs.done) throw new Error('You already beat Santa Claws this year!');
+  if (boss && !xs.offered) throw new Error('Santa Claws has not come out yet. Leave out the cookies and milk first.');
+  if (!boss && xs.elves >= 3) throw new Error('You found all three helper elves.');
+  const f = G.xmasFoe(c.level, boss), nm = boss ? 'Santa Claws' : ['Jingle', 'Tinsel', 'Nutmeg'][xs.elves] + ' the Helper Elf';
+  const look = boss ? { hairStyle: 3, hair: 7, skin: 1, outfit: 3, band: 2, bandSpot: 3 } : [{ hairStyle: 1, hair: 3, skin: 2, outfit: 4, band: 2, bandSpot: 3 }, { hairStyle: 2, hair: 5, skin: 0, outfit: 4, band: 2, bandSpot: 3 }, { hairStyle: 4, hair: 1, skin: 3, outfit: 4, band: 2, bandSpot: 3 }][xs.elves];
+  const m = { id: boss ? 'xm3' : 'xm1', xp: 0, ryo: 0, kind: 'quest' }, el = boss ? 'water' : null;
+  const st = { php: x.hp_max, pmax: x.hp_max, pst: x.stamina_max, pstmax: x.stamina_max, pch: x.chakra_max, pchmax: x.chakra_max,
+    foe: { hp: f.hp, atk: f.atk, def: f.def, kit: f.kit, element: el, level: f.level }, enemy: { name: nm, kind: 'ninja', level: f.level, look, element: el },
+    mission: { id: m.id, name: boss ? 'Santa Claws' : 'Helper Elf Hunt', grade: 'Q', xp: 0, ryo: 0, description: boss ? 'Cookies and milk sit by the fire. A figure in red drops from the chimney, claws gleaming. "Ho. Ho. HO!"' : 'A helper elf is scurrying about with a sack of gifts. Catch it before it gets away!' },
+    xmas: { what, n: xs.elves + 1, xp: f.xp, ryo: f.ryo } };
+  return hexInit(c, { id: 'b' + Date.now(), status: 'active', state: st, m });
 }

@@ -22,6 +22,9 @@ const E = {
   'Masked Cultist': { robe: '#4a2a6a', mask: 'oni' },
   'Thunder Wolf': { v: 'thunder' },
   'Rogue Master Oboro': { mask: 'cloth', maskCol: '#24262e', eq: { chest: 'anbu_chest', arms: 'anbu_arms', legs: 'anbu_legs', weapon: 'anbu_blade' } },
+  // v0.25.0 Christmas
+  'Jingle the Helper Elf': { hat: 'elf', robe: '#2e8a3e' }, 'Tinsel the Helper Elf': { hat: 'elf', robe: '#3a9a4a' }, 'Nutmeg the Helper Elf': { hat: 'elf', robe: '#2a7a46' },
+  'Santa Claws': { robe: '#c43c32', mask: 'cloth', maskCol: '#f4f4f4', glow: '#9fd8ff', eq: { head: 'santa_hat_2026', arms: 'anbu_arms' } },
   // Quest lines
   'Bandit Raider': { mask: 'cloth', maskCol: '#7a4a24', eq: { legs: 'genin_legs', weapon: 'tanto' } },
   'Bandit Scout': { mask: 'cloth', maskCol: '#5a3418', hat: 'straw' },

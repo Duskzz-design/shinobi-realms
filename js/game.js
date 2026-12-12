@@ -24,6 +24,7 @@ import { openClan } from './clanui.js';
 import { openInvite, runInvites } from './invite.js';
 import { recordSource } from './source.js';
 import { openHome } from './homeui.js';
+import { openXmas } from './xmas.js';
 import { setupEvents, festivePopup, askHeard } from './events.js';
 import * as presence from './presence.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
@@ -90,6 +91,7 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mProfile">My Ninja & training</button>
       <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
       <button class="btn ghost" id="mClan">🏯 Clan</button>
+      <button class="btn ghost" id="mXmas" hidden>🎄 Santa Claws quest</button>
       <button class="btn ghost" id="mHome">🏠 My Home</button>
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
@@ -341,6 +343,11 @@ export async function enterWorld(app, char, hooks) {
     if (id) try { clanRoom = await net.joinRoom('chat:clan:' + id, { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 }); } catch {}
   }
   root.querySelector('#mClan').onclick = () => { menu.hidden = true; openClan(root, char, { onChange: () => refreshClan(true), openProfile: (uid) => openProfile(root, { userId: uid }) }); };
+  // v0.25.0 Christmas quest: the menu entry shows during the festival (and afterwards to anyone who finished it)
+  function xmasOpen() { openXmas(root, char, { onChange: () => refreshPlate(), onFight: (what) => startBattle(null, () => net.startXmas(what), (r) => { if (!r || !r.train) xmasOpen(); }) }); }
+  root.querySelector('#mXmas').onclick = () => { menu.hidden = true; xmasOpen(); };
+  net.xmasInfo().then((x) => { if (x && (x.active || x.done)) { root.querySelector('#mXmas').hidden = false; if (x.active && !x.done) root.querySelector('#menuBtn')?.classList.add('xm-dot'); } }).catch(() => {});
+  window.__xmasOpen = xmasOpen;
   root.querySelector('#mHome').onclick = () => { menu.hidden = true; openHome(root, char, { onChange: () => refreshPlate() }); };
   root.querySelector('#mInvite').onclick = () => { menu.hidden = true; openInvite(root, char, { onSave: () => openSaveNinja(root, char) }); };
   root.querySelector('#wakeBtn').onclick = () => toggleSleep(false);

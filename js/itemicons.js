@@ -309,7 +309,20 @@ const CRAFT_ICONS = {
   storm_arms: (c) => bracer(c, '#3a3a6a', '#6a6ab4', '#22224a', (P) => { P('#ffe07a', 8, 4, 1, 2); P('#ffe07a', 7, 6, 1, 2); P('#ffe07a', 6, 8, 1, 2); P('#fff6c8', 7, 6, 1, 1); }),
   storm_legs: (c) => greave(c, '#3a3a6a', '#6a6ab4', '#22224a', (P) => { for (const [a, b] of [[8, 1], [7, 2], [6, 3], [7, 3], [8, 4], [7, 5], [6, 6]]) P('#ffe07a', a, b); P('#fff6c8', 7, 3); }, false),
 };
-const DRAW = { ...WEAPONS, ...ARMOUR, ...ARMS, ...LEGS, ...ITEMS, ...CRAFT_ICONS };
+// v0.25.0 Christmas: the limited-edition hat, candy canes, cookies and milk
+const cane = (stripe) => (c) => { const { rows } = kit(c); rows({ a: stripe, w: '#ffffff', s: '#d8dce2' }, 3, 1, [
+  '..aawwaa', '.awa..waa', '.wsa...aw', 'aw.....wa', 'wa.....aw', 'aw......', 'wa......', 'aw......', 'wa......', 'aw......', 'wa......', 'aw......', 'wa......', 'ss......']); };
+const XMAS_ICONS = {
+  santa_hat_2026: (c) => { const { rows } = kit(c); rows({ r: '#c43c32', R: '#ff6a5a', d: '#8a2a22', w: '#ffffff', s: '#d8dce2' }, 1, 2, [
+    '..........ww..', '.........wwws.', '......rrrr.ws.', '.....rRrrrr...', '....rRrrrrrd..', '...rRrrrrrrrd.', '..rRrrrrrrrrrd', '.rRrrrrrrrrrrd', 'wwwwwwwwwwwwws', 'wwwwwwwwwwwwss', '.sssssssssssss']); },
+  cane_red: cane('#d8382e'), cane_green: cane('#2e9a4a'),
+  cookie: (c) => { const { rows } = kit(c); rows({ t: '#c8945a', T: '#e6b87a', d: '#9a6a34', k: '#4a2a14', i: '#ffffff', r: '#c43c32' }, 2, 2, [
+    '...tTTTTt...', '..tTTTTTTt..', '.tTTkTTTTTt.', '.TTTTTTkTTt.', 'tTTkTTTTTTTd', 'tTTTTTTkTTTd', 'tTTTkTTTTkTd', '.tTTTTkTTTd.', '.ddTTTTTTdd.', '..ddddddd...']);
+    kit(c).P('#c43c32', 7, 5); kit(c).P('#2e9a4a', 4, 9); },
+  milk: (c) => { const { rows } = kit(c); rows({ w: '#ffffff', s: '#d8dce2', g: '#bfe3f2', G: '#e8f6fc', b: '#3a7fd4', d: '#9aa0aa' }, 3, 1, [
+    '..dddddd..', '..gGGGGg..', '..gwwwwg..', '.gGwwwwGg.', 'gGGwwwwwGg', 'gGbbbbbbGg', 'gGbwwwwbGg', 'gGbbbbbbGg', 'gGwwwwwwsg', 'gGwwwwwwsg', 'gGwwwwwwsg', '.gsssssssg']); },
+};
+const DRAW = { ...WEAPONS, ...ARMOUR, ...ARMS, ...LEGS, ...ITEMS, ...CRAFT_ICONS, ...XMAS_ICONS };
 // faint silhouettes for empty equipment slots
 const EMPTY = { weapon: 'katana', head: 'genin_head', chest: 'flak_chest', arms: 'flak_arms', legs: 'flak_legs' };
 
