@@ -219,6 +219,19 @@ export async function recordSource(src, ref, firstSeen) {
   if (OFFLINE) return { ok: true };
   const { data, error } = await sb.rpc('record_source', { p_src: src, p_ref: ref, p_first_seen: firstSeen }); if (error) throw new Error(error.message); return data;
 }
+// v0.24.0: double XP weekends, the winter festival, "where did you hear about us?" (server: supabase/p49_winter_events.sql)
+export async function eventsNow() {
+  if (OFFLINE) return (await import('./offline.js')).mockEvents();
+  const { data, error } = await sb.rpc('events_now'); if (error) throw new Error(error.message); return data;
+}
+export async function festiveClaim() {
+  if (OFFLINE) return (await import('./offline.js')).mockFestive();
+  const { data, error } = await sb.rpc('festive_claim'); if (error) throw new Error(error.message); return data;
+}
+export async function recordHeard(answer) {
+  if (OFFLINE) return { ok: true };
+  const { data, error } = await sb.rpc('record_heard', { p_answer: answer }); if (error) throw new Error(error.message); return data;
+}
 // v0.21.0: ninja clans (server: supabase/p33_clans.sql)
 async function clanRpc(fn, args) {
   if (OFFLINE) return (await import('./offline.js')).mockClan(fn, args || {});

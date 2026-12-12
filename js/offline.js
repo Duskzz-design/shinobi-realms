@@ -76,13 +76,40 @@ function gain(c, id, n) {
   return { level: j.level, up };
 }
 function takeEnergy(c, times) { const e = enrich(c).energy, n = Math.min(Math.max(1, times), Math.floor(e / 10)); if (n < 1) throw new Error('Not enough energy. It refills over time.'); c.energy = e - n * 10; c.energy_at = Date.now(); return n; }
+// v0.24.0 (mirror of p49): double XP for Academy students and Genin on weekends and winter festival days.
+// Offline flags: ?double forces a weekend, ?winter the festival, ?nodouble turns both off.
+function mockXpMult(c) { const e = mockEventsSync(); return e.double_xp && ['Academy Student', 'Genin'].includes(c.rank || 'Academy Student') ? 2 : 1; }
+function mockEventsSync() {
+  const q = new URLSearchParams(location.search), now = new Date(), day = now.getDay(), winter = q.has('winter');
+  const weekend = !q.has('nodouble') && (q.has('double') || day === 0 || day === 6);
+  const on = weekend || winter, mid = new Date(now); mid.setHours(0, 0, 0, 0);
+  const toSat = (6 - day + 7) % 7 || 7, toMon = day === 0 ? 1 : day === 6 ? 2 : (8 - day) % 7;
+  const edge = new Date(mid.getTime() + (on ? (winter ? 3 : q.has('double') && day !== 0 && day !== 6 ? 2 : toMon) : toSat) * 864e5);
+  return { now: now.toISOString(), double_xp: on, reason: winter ? 'winter' : on ? 'weekend' : null, ends: on ? edge.toISOString() : null, next: on ? null : edge.toISOString(),
+    ranks: ['Academy Student', 'Genin'], snow: winter, gifts: winter, gift_days: 9, gifts_end: new Date(mid.getTime() + 3 * 864e5).toISOString() };
+}
+export function mockEvents() { return mockEventsSync(); }
+export function mockFestive() {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), e = mockEventsSync(), d = new Date().toISOString().slice(0, 10);
+  if (!e.gifts) return { active: false };
+  c.festive_days = c.festive_days || []; c.titles = c.titles || [];
+  const again = new URLSearchParams(location.search).has('gift');
+  if (c.festive_days.includes(d) && !again) return { active: true, claimed: false, count: c.festive_days.length, total: 9, title: c.titles.includes('Winter Wanderer') };
+  const ryo = (20 + 8 * Math.max(1, c.level)) * 3, t = c.rank === 'Jonin' ? ['chakra_ore', 'thunder_hide', 'moonpetal'] : c.rank === 'Chunin' ? ['steel_ore', 'hide', 'blossom'] : ['iron_ore', 'leather', 'herb'], mats = {};
+  c.materials = c.materials || {}; for (const k of t) { c.materials[k] = (c.materials[k] || 0) + 2; mats[k] = 2; }
+  c.ryo = (c.ryo || 0) + ryo; c.festive_days.push(again ? d + '#' + c.festive_days.length : d);
+  const n = c.festive_days.length, nt = n >= 5 && !c.titles.includes('Winter Wanderer'); if (nt) c.titles.push('Winter Wanderer');
+  sessionStorage.setItem('mockChar', JSON.stringify(c));
+  return { active: true, claimed: true, count: n, total: 9, reward: { ryo, materials: mats }, new_title: nt, title: c.titles.includes('Winter Wanderer') };
+}
 function mockGrantXp(c, xp) {
+  xp = Math.round(xp * mockXpMult(c));
   const cap = { 'Academy Student': 5, Genin: 15, Chunin: 30, Jonin: 60 }[c.rank] || 5, lv0 = c.level;
   c.xp = (c.xp || 0) + xp;
   while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
   if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
   if (c.level > lv0) { c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); }
-  return { xp, leveled: c.level - lv0, level: c.level, capped: c.level >= cap };
+  return { xp, leveled: c.level - lv0, level: c.level, capped: c.level >= cap, double: mockXpMult(c) > 1 };
 }
 export function trainStat(c, s, times = 1) {
   if ((c.injured_until || 0) > Date.now()) throw new Error(`You are in the Hospital recovering (${Math.ceil((c.injured_until - Date.now()) / 60e3)} min left). Rest, or pay to heal before training.`);
@@ -145,8 +172,9 @@ function finish(c, b, win) {
   let r;
   if (m.kind === 'lesson') {
     c.lessons_done = c.lessons_done || []; const first = win && !c.lessons_done.includes(m.id), before = c.level, cap = LCAP[RANKS.indexOf(c.rank)];
-    if (first) { c.lessons_done.push(m.id); c.xp += m.xp; c.ryo += m.ryo; while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; } }
-    r = { lesson: true, first, xp: first ? m.xp : 0, ryo: first ? m.ryo : 0, level: c.level, leveled: c.level - before };
+    const lx = Math.round(m.xp * mockXpMult(c));
+    if (first) { c.lessons_done.push(m.id); c.xp += lx; c.ryo += m.ryo; while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; } }
+    r = { lesson: true, first, double: first && mockXpMult(c) > 1, xp: first ? lx : 0, ryo: first ? m.ryo : 0, level: c.level, leveled: c.level - before };
   } else if (win && st.exam) {
     if (st.exam.round < st.exam.rounds) r = { exam_round: st.exam.round, exam_rounds: st.exam.rounds, next: true };
     else {
@@ -158,7 +186,7 @@ function finish(c, b, win) {
     }
   } else if (win) {
     const before = c.level, cap = LCAP[RANKS.indexOf(c.rank)];
-    const gx = Math.round(m.xp * G.missionXpMult(c.level)); c.xp += gx; c.ryo += m.ryo;
+    const gx = Math.round(Math.round(m.xp * G.missionXpMult(c.level)) * mockXpMult(c)); c.xp += gx; c.ryo += m.ryo;
     while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
     if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
     if (c.level > before) { c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); }
@@ -166,7 +194,7 @@ function finish(c, b, win) {
     // v0.23.0 daily bounties (mirror of p38): 3x ryo once per bounty per day
     let bounty = false;
     if (m.kind === 'mission' || !m.kind) { const b = bountyState(c); if (b.ids.includes(m.id) && !b.done.includes(m.id)) { c.ryo += gr * 2; gr *= 3; c.bounty_done = [...b.done, m.id]; c.bounty_day = b.day; bounty = true; } }
-    r = { xp: gx, ryo: gr, level: c.level, leveled: c.level - before, capped: c.level >= cap, bounty };
+    r = { xp: gx, ryo: gr, level: c.level, leveled: c.level - before, capped: c.level >= cap, bounty, double: mockXpMult(c) > 1 };
     if (st.quest) r.quest = questAdvance(c, st.quest);
   } else if (st.exam) { lastExamFail = Date.now(); r = { ryo_lost: 0 }; }
   else { const lost = Math.min(c.ryo, Math.round(m.ryo * 0.2)); c.ryo -= lost; if (m.kind === 'mission' || m.kind === 'quest' || !m.kind) c.injured_until = Date.now() + 15 * 60e3; r = { ryo_lost: lost }; }

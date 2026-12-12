@@ -7,7 +7,11 @@
 export const VERSION = '0.24.0';
 
 export const CHANGES = [
-  { v: '0.24.0', date: '13 Dec 2026', notice: true, title: 'New Chunin missions and player homes', items: [
+  { v: '0.24.0', date: '13 Dec 2026', notice: true, title: 'Double XP weekends, the winter festival, Chunin missions and homes', items: [
+    '<b>⚡ Double XP weekends</b>: every Saturday and Sunday, Academy students and Genin earn <b>double XP</b> from training, missions, lessons and quests. Tap the chip on screen for the countdown.',
+    '<b>❄️ Winter festival</b>: snow falls on the villages from 20 December to 6 January. From 24 December to 1 January there\'s a <b>gift every day you log in</b> and double XP every day for Academy students and Genin. Collect 5 gifts for the title <b>Winter Wanderer</b>.',
+    '<b>📤 Share and invite</b>: after a bloodline awakens or you win a duel, make a picture of the moment with your invite link and share it in one tap.',
+    'New ninjas now go straight to their <b>first fight</b> at the Academy before training.',
     '<b>3 new Chunin missions</b>: The Ronin of Red Bridge (level 20), Hounds of the Burned Hills (level 24) and The Archer of Crow Tower (level 28), so a new B-rank mission opens every two levels.',
     '<b>🏠 Player homes</b> (☰ Menu → My Home): buy a Hut as a Genin, then upgrade to a House (Chunin) and a Manor (Jonin). Resting at home lets your energy bar hold 110, 120 or 130 instead of 100.',
   ] },

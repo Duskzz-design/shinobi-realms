@@ -3,10 +3,13 @@
   import { startTitleScene } from './scene.js';
   import { startPixify } from './pixemoji.js';
   import { captureSource, tidyAddress } from './source.js';
+  import { startActivity } from './activity.js';
+  captureSource(); // before the invite code tidies the address, so ?invite=...&src=share links keep their source
   // v0.23.0: remember an invite link (?invite=<ninja name>) for when the new ninja is made in /play/
   try { const v = new URLSearchParams(location.search).get('invite'); if (v && /^[A-Za-z0-9_ ]{3,16}$/.test(v)) { localStorage.setItem('sr_invite', JSON.stringify({ name: v, at: Date.now() })); history.replaceState(null, '', location.pathname); } } catch {}
-  captureSource(); tidyAddress();
+  tidyAddress();
   startPixify();
+  startActivity(document.getElementById('activity'));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.getElementById('scene');
   if (!still) startTitleScene(cv);

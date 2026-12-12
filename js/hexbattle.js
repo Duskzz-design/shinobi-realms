@@ -9,6 +9,7 @@ import * as G from './engine.js';
 import { ninjaSprite, beastSprite, lookOf } from './sprites.js';
 import { enemyLook, beastVariant } from './enemylooks.js';
 import { MATERIALS } from './crafting.js';
+import { openShare, shareBtnHTML } from './share.js';
 import { gearIconHTML as matIcon } from './itemicons.js';
 // materials found in a won fight (v0.18.0)
 const dropsHTML = (d) => { const e = Object.entries(d || {}).filter(([, q]) => q > 0); return e.length ? `<p class="drops">🎒 Found: ${e.map(([id, q]) => `${matIcon(id, 18, '')} ${q} ${MATERIALS[id]?.name || id}`).join(', ')}</p>` : ''; };
@@ -514,6 +515,7 @@ export function battleView(root, char, cfg) {
   function showResult(res) { cfg.result(res, finish, el); }
 }
 
+const DOUBLE_TAG = '<p class="dbl-tag">⚡ Double XP</p>';
 function missionResult(root, char, res, S0, battle, onEnd, finish) {
   const el = root.querySelector('.hexb');
   {
@@ -525,18 +527,19 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     const blood = r.bloodline_test ? (BL ? `<div class="blood tier-${BL.tier}" style="--bt:${BT.color}"><div class="bico">${BL.icon}</div><span class="btier">${BT.label}</span><h4>Bloodline awakened: ${esc(BL.label)}!</h4><p>${esc(BL.desc)} ${esc(BT.desc)} You gain its passive (${esc(BL.passive)}) and ${nJ} secret techniques that unlock as you rank up.</p></div>`
       : `<div class="blood none"><h4>🧬 Bloodline test</h4><p>The ${r.promoted === 'Chunin' ? 'Chunin examiners tested your blood again' : 'Academy tested your blood'}: no bloodline awakened. About 1 ninja in 5 carries one.${r.promoted === 'Genin' ? ' You get one more chance at the Chunin exam.' : ''} Most legends were made by training and clever tactics.</p></div>`) : '';
     if (r.lesson) body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Lesson complete!' : 'Sparring lost'}</h3>
-      ${won ? (r.first ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p><p>First time clear! Replay any lesson as often as you like for practice.</p>${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}` : '<p>Well sparred! Rewards are only given the first time, but every spar trains your jutsu.</p>')
+      ${won ? (r.first ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? DOUBLE_TAG : ''}<p>First time clear! Replay any lesson as often as you like for practice.</p>${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}` : '<p>Well sparred! Rewards are only given the first time, but every spar trains your jutsu.</p>')
         : '<p>No penalty in the Academy. Read the lesson tip, change your plan and try again.</p>'}${ups}
       <div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;
     else if (exam && won && r.next) body = `<h3 class="win">Round ${r.exam_round} cleared!</h3>${ups}<p>Catch your breath: you recover 30% of your HP, stamina and chakra before the next round.</p>
       <div class="row"><button class="btn primary" data-next>Next round ▶</button></div>`;
     else if (exam && won && r.promoted) body = `<div class="promo">★</div><h3 class="win">You are now a ${esc(r.promoted)}!</h3>${blood}
       <p class="lvl">New level cap, higher stat caps, and ${esc(r.promoted)} jutsu unlocked.<br>+${r.ryo} ryo and your energy is full.</p>${ups}
+      ${BL ? `<div class="row share-row">${shareBtnHTML()}</div>` : ''}
       <div class="row"><button class="btn primary" data-t>Train new jutsu</button><button class="btn ghost" data-back>Back to village</button></div>`;
     else if (exam) body = `<h3 class="lose">Exam failed…</h3><p>The proctors send you home to recover. You can try again after a 5-minute rest.</p>${ups}
       <p class="sub">Tip: use elements your opponent is weak to, and debuff them before big attacks.</p><div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;
     else body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Mission complete!' : 'Defeated…'}</h3>
-      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.bounty ? '<p class="lvl">🎯 Daily bounty complete: triple ryo!</p>' : ''}${dropsHTML(r.drops)}
+      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? DOUBLE_TAG : ''}${r.bounty ? '<p class="lvl">🎯 Daily bounty complete: triple ryo!</p>' : ''}${dropsHTML(r.drops)}
         ${r.daily_limit ? (r.reduced ? `<p class="daily over">📋 Daily full rewards used (${r.daily_limit}). This mission paid 20%. Full rewards return tomorrow.</p>` : r.daily >= r.daily_limit - 5 ? `<p class="daily">📋 Full-reward missions today: ${r.daily} / ${r.daily_limit}</p>` : '') : ''}
         ${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.<br>Your HP, stamina and chakra grew, and your energy is full!</p>` : ''}
         ${r.capped ? `<p class="cap">You've reached the highest level for your rank. Take the rank exam at the Academy to keep growing.</p>` : ''}
@@ -548,6 +551,9 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     const done = (extra = {}) => { finish(); onEnd({ status: res.status, result: r, ...extra }); };
     const back = box.querySelector('[data-back]'); if (back) back.onclick = () => done();
     const tr = box.querySelector('[data-t]'); if (tr) tr.onclick = () => done({ train: true });
+    const sh = box.querySelector('[data-share-moment]');
+    if (sh && BL) sh.onclick = () => openShare(root, char, { kind: 'bloodline', head: 'BLOODLINE AWAKENED!', icon: BL.icon, color: BT.color,
+      line: `${char.name} awakened ${BL.label}, a ${BT.label} bloodline, and became a ${r.promoted}.`, share: `I just awakened the ${BL.label} bloodline (${BT.label}) in Shinobi Realms!` });
     const nx = box.querySelector('[data-next]');
     if (nx) nx.onclick = () => { nx.disabled = true; finish(); runBattle(root, char, null, onEnd, () => net.examContinue(battle.id)); };
   }
@@ -578,8 +584,11 @@ export function runDuel(root, char, duel, onEnd) {
       const why = r.reason === 'timeout' ? (won ? `${esc(foeName)} ran out of time too often.` : 'You ran out of time three times.') : r.reason === 'forfeit' ? (won ? `${esc(foeName)} forfeited.` : 'You forfeited.') : '';
       const pts = p.capped ? `<p class="sub">No Arena points: you two have already duelled 3 times today.</p>` : won ? `<p class="big">+${p.gain || 0} Arena points</p>` : `<p class="sub">${p.loss ? `−${p.loss} Arena points` : 'No points lost.'}</p>`;
       const box = h(`<div class="b-result"><div class="scroll"><h3 class="${won ? 'win' : 'lose'}">${won ? 'Victory!' : 'Defeated…'}</h3><p>${won ? `You beat ${esc(foeName)} in a live duel.` : `${esc(foeName)} won this duel.`} ${why}</p>${pts}
+        ${won ? `<div class="row share-row">${shareBtnHTML()}</div>` : ''}
         <div class="row"><button class="btn primary" data-back>Back to village</button></div></div></div>`);
       el.appendChild(box);
+      box.querySelector('[data-share-moment]')?.addEventListener('click', () => openShare(root, char, { kind: 'duel', head: 'DUEL VICTORY!', icon: '⚔️', color: '#e8603a',
+        line: `${char.name} beat ${foeName} in a live duel${duel.kind === 'kage' ? ' for the Kage\'s seat' : ''}.`, share: `I just beat ${foeName} in a live duel in Shinobi Realms!` }));
       box.querySelector('[data-back]').onclick = () => { finish(); onEnd({ status: res.status, result: r }); };
     },
   });

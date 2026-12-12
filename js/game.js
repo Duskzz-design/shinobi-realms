@@ -24,6 +24,7 @@ import { openClan } from './clanui.js';
 import { openInvite, runInvites } from './invite.js';
 import { recordSource } from './source.js';
 import { openHome } from './homeui.js';
+import { setupEvents, festivePopup, askHeard } from './events.js';
 import * as presence from './presence.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
@@ -39,7 +40,10 @@ const SPEED = 78; // px per second
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 export async function enterWorld(app, char, hooks) {
-  const world = buildWorld(char.village);
+  // v0.24.0: what's on (double XP, winter festival). Don't hold up the village for more than 1.5 seconds.
+  const events = await Promise.race([net.eventsNow().catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 1500))]);
+  const world = buildWorld(char.village, { snow: !!(events && events.snow) });
+  let evts = null;
   const me = {
     id: char.user_id || 'me', name: char.name, village: char.village, rank: char.rank, level: char.level, look: lookOf(char.appearance, char.gear),
     x: world.spawn.x, y: world.spawn.y, dir: 0, moving: false, anim: 0,
@@ -73,6 +77,7 @@ export async function enterWorld(app, char, hooks) {
       </div>
     </div>
     <div class="vname"><span class="em"></span>${esc(v.name)} Village</div>
+    <button class="ev-chip" id="evChip" hidden></button>
     <div class="sleep-bar" id="sleepBar" hidden>💤 <span>You are asleep: nobody can challenge or attack you. You can chat and look around, but not fight or train.</span><button class="btn small primary" id="wakeBtn">☀️ Wake up</button></div>
     <button class="prompt" id="prompt" hidden></button>
     <div class="chat" id="chat">
@@ -372,6 +377,8 @@ export async function enterWorld(app, char, hooks) {
           <p class="sub">${d.day < 7 ? `Come back tomorrow for day ${d.day + 1}. Missing a day starts the week again.` : 'You finished the week! The cycle starts again tomorrow.'}</p>`);
       }
     } catch {}
+    // v0.24.0 winter festival: a gift for each login day
+    try { const f = await festivePopup(char, queueModal); if (f) refreshPlate(); } catch {}
     // v0.23.0: link a new ninja to the friend who invited them, and pay the invite reward at Genin
     if (!invitesRun) await runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } });
     invitesRun = true;
@@ -391,11 +398,12 @@ export async function enterWorld(app, char, hooks) {
   if (!firstVisit) setTimeout(welcomePopups, 1600);
   else setTimeout(() => { invitesRun = true; runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } }); }, 1600);
   const guide = setupGuide(root, char, { openHandbook: () => handbook(), goToSpot: (id) => { const sp = world.spots.find((s) => s.id === id); if (!sp) return; if (Math.hypot(sp.x - me.x, sp.y - me.y) < 22) interact(sp); else goTo(sp.x, sp.y, sp); } });
+  evts = setupEvents(root, char, events, { showModal });
   function train(tab = 'stats') { openTraining(root, () => char, (c) => { Object.assign(char, c); guide.mark('trained'); refreshPlate(); }, tab); }
   function refreshPlate() {
     root.querySelector('#plateSub').textContent = `Lv ${char.level} · ${char.rank}`;
     root.querySelector('#ptsBadge').hidden = !(char.energy + Math.floor((Date.now() - (char._loadedAt || Date.now())) / 1000 / (char.energy_regen_sec || 9)) >= (char.energy_max || 100));
-    me.level = char.level; me.rank = char.rank;
+    me.level = char.level; me.rank = char.rank; evts?.update();
     const nl = lookOf(char.appearance, char.gear); if (JSON.stringify(nl) !== JSON.stringify(me.look)) { me.look = nl; drawFace(); room?.track(meta()); }
     const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini');
     trialBar();
@@ -471,6 +479,7 @@ export async function enterWorld(app, char, hooks) {
       if (r && r.result && r.result.promoted) {
         announce(`passed the exam and is now a ${r.result.promoted}! 🎉`, 'world'); bubbles.set(me.id, { text: `I'm a ${r.result.promoted} now!`, until: performance.now() + 5000 });
         if (r.result.promoted === 'Genin') setTimeout(() => runInvites(char, { queueModal, onRyo: (x) => { char.ryo = x; refreshPlate(); } }), 2500);
+        if (r.result.promoted === 'Genin') setTimeout(() => askHeard(root, char), 4000);
       }
       if (r && r.status === 'won' && r.result && r.result.leveled) announce(`reached level ${char.level}! 🎉`, 'village');
       if (r && r.train) train(r.result && r.result.promoted ? 'jutsu' : 'stats');
@@ -689,6 +698,7 @@ export async function enterWorld(app, char, hooks) {
     }
     list.sort((a, b) => a.y - b.y);
     for (const d of list) d.draw();
+    if (world.th.snow) drawSnow(W, H, sc);
     drawGuideArrow(sc, viewW, viewH);
     // labels + bubbles (screen space, crisp text)
     const dprNow = view.width / Math.max(1, vw);
@@ -702,6 +712,15 @@ export async function enterWorld(app, char, hooks) {
       ctx.font = `${fsz}px ${BODY_FAMILY}`; ctx.textAlign = 'center';
       const b = bubbles.get(L.id);
       if (b && b.until > now) drawBubble(sx, sy - fsz - 6, b.text, fsz);
+    }
+  }
+  // v0.24.0 winter festival: gentle pixel snowfall over the village (screen space, so it doesn't slide with the camera)
+  const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: 0.03 + Math.random() * 0.05, d: Math.random() * 6, big: Math.random() < 0.25 }));
+  function drawSnow(W, H, sc) {
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) {
+      const y = (f.y + t * f.v) % 1, x = (f.x + Math.sin(t * 0.7 + f.d) * 0.01 + 1) % 1, s = (f.big ? 2 : 1) * Math.max(2, Math.round(sc * 0.7));
+      ctx.fillRect(Math.round(x * W), Math.round(y * H), s, s);
     }
   }
   function drawGuideArrow(sc, viewW, viewH) {

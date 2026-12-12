@@ -29,8 +29,10 @@ export const BUILDINGS = [
 // deterministic RNG
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-export function buildWorld(village) {
-  const th = THEMES[village] || THEMES.pine;
+// v0.24.0 winter festival: the same village under snow (snowy ground, holly instead of flowers, white roofs and trees)
+const SNOW = { g1: '#e9f0f6', g2: '#dce6ef', g3: '#f8fbff', flower: ['#c43c32', '#2e7a3a', '#9fd8ff'], snow: true };
+export function buildWorld(village, opts = {}) {
+  const th = opts.snow ? { ...(THEMES[village] || THEMES.pine), ...SNOW, ...(village === 'dune' ? { path: '#c9a67a', pathD: '#b08c62' } : {}) } : THEMES[village] || THEMES.pine;
   const r = rng(village.length * 977 + village.charCodeAt(0));
   // ground: 0 grass,1 path,2 stone,3 water,4 sand
   const ground = new Uint8Array(MW * MH);
@@ -204,15 +206,17 @@ function propSprite(p, th, village) {
       for (let d = 0; d < w; d += 3) { x.fillStyle = '#1c4a26'; x.fillRect(x0 + d + (i % 2), y0 + 5, 1, 1); x.fillStyle = '#3a7f40'; x.fillRect(x0 + d + 1, y0 + 3, 1, 1); }
     }
     x.fillStyle = '#2e6b35'; x.fillRect(9, 0, 2, 4); x.fillStyle = '#4a9a4e'; x.fillRect(9, 0, 1, 3);
+    if (th.snow) { x.fillStyle = '#f4f8fc'; x.fillRect(9, 0, 2, 2); for (let i = 0; i < 4; i++) { const w = 18 - i * 4, x0 = 10 - w / 2, y0 = 22 - i * 6; x.fillRect(x0 + 1, y0, w - 3, 1); x.fillRect(x0 + 1, y0 + 1, 2, 1); } }
     const o = outline(c, '#16261a'); return withShadow(o, -11, -32, 9);
   }
   if (k === 'blossom') {
     const [c, x] = canvas(22, 30);
     x.fillStyle = '#6a4024'; x.fillRect(9, 16, 4, 13); x.fillRect(5, 17, 4, 2); x.fillStyle = '#8a5a34'; x.fillRect(9, 16, 1, 13); x.fillStyle = '#4a2a16'; x.fillRect(12, 18, 1, 11);
-    x.fillStyle = '#e8789c'; circle(x, 11, 10, 9);
-    x.fillStyle = '#ff9fbf'; circle(x, 10, 9, 8);
-    x.fillStyle = '#ffc4d6'; circle(x, 8, 6, 4); x.fillStyle = '#ffe2ea'; x.fillRect(6, 3, 3, 2);
-    x.fillStyle = '#d0587e'; x.fillRect(13, 15, 5, 2); x.fillRect(4, 13, 3, 2); x.fillRect(16, 9, 2, 3); x.fillRect(11, 17, 3, 1);
+    const [b1, b2, b3, b4, b5] = th.snow ? ['#b8cad8', '#dfe9f2', '#f2f7fb', '#ffffff', '#9fb4c6'] : ['#e8789c', '#ff9fbf', '#ffc4d6', '#ffe2ea', '#d0587e']; // winter: frosted
+    x.fillStyle = b1; circle(x, 11, 10, 9);
+    x.fillStyle = b2; circle(x, 10, 9, 8);
+    x.fillStyle = b3; circle(x, 8, 6, 4); x.fillStyle = b4; x.fillRect(6, 3, 3, 2);
+    x.fillStyle = b5; x.fillRect(13, 15, 5, 2); x.fillRect(4, 13, 3, 2); x.fillRect(16, 9, 2, 3); x.fillRect(11, 17, 3, 1);
     x.fillStyle = '#ffd6e2'; for (const [a, b] of [[13, 5], [4, 9], [15, 12], [9, 13]]) x.fillRect(a, b, 1, 1);
     return withShadow(outline(c, '#4a1a2a'), -12, -30, 9);
   }
@@ -370,7 +374,12 @@ function buildingSprite(b, th, village) {
       if (k !== 3) for (let sx = rx + 3 + (row % 2) * 3; sx < rx + rw - 2; sx += 6) R(roofD, sx, i + 4, 1, 1);
       R(roofL, rx, i + 4, 1, 1); R(roofD, rx + rw - 1, i + 4, 1, 1);
     }
+    if (th.snow) for (let i = r0; i < Math.min(roofH - 6, r0 + 5); i++) { // snow lying on the upper roof
+      const inset = Math.round((roofH - 6 - i) * 0.35) - (b.tower ? 10 : 0), rx = ox - 4 + inset, rw = W + 8 - inset * 2;
+      R(i === r0 ? '#ffffff' : '#eef4fa', rx, i + 4, rw, 1); if (i === r0 + 4) for (let sx = rx + 2; sx < rx + rw - 2; sx += 5) R('#d4e2ec', sx, i + 4, 2, 1);
+    }
     R(roofD, ox - 6, roofH - 4, W + 12, 4); R(roofL, ox - 6, roofH - 4, W + 12, 1);
+    if (th.snow) { R('#f4f8fc', ox - 6, roofH - 5, W + 12, 2); for (let sx = ox - 4; sx < ox + W + 4; sx += 7) R('#dfe9f2', sx, roofH - 3, 2, 1 + (sx % 3 === 0 ? 1 : 0)); }
     R('#2b1a0e', ox - 6, roofH, W + 12, 1);
     R(roofL, ox - 6, roofH - 5, 3, 1); R(roofL, ox + W + 3, roofH - 5, 3, 1); // upturned eave tips
     if (!b.tower) { const top = Math.round((roofH - 6) * 0.35); R(roofD, ox - 2 + top, 3, W + 4 - top * 2, 2); R(roofL, ox - 2 + top, 3, W + 4 - top * 2, 1); }
