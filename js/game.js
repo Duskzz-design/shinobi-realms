@@ -22,6 +22,7 @@ import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ACH, rewardText } from './rewards.js';
 import { openClan } from './clanui.js';
 import { openInvite, runInvites } from './invite.js';
+import { openHome } from './homeui.js';
 import * as presence from './presence.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
@@ -83,6 +84,7 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mProfile">My Ninja & training</button>
       <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
       <button class="btn ghost" id="mClan">🏯 Clan</button>
+      <button class="btn ghost" id="mHome">🏠 My Home</button>
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
       <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
@@ -333,6 +335,7 @@ export async function enterWorld(app, char, hooks) {
     if (id) try { clanRoom = await net.joinRoom('chat:clan:' + id, { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 }); } catch {}
   }
   root.querySelector('#mClan').onclick = () => { menu.hidden = true; openClan(root, char, { onChange: () => refreshClan(true), openProfile: (uid) => openProfile(root, { userId: uid }) }); };
+  root.querySelector('#mHome').onclick = () => { menu.hidden = true; openHome(root, char, { onChange: () => refreshPlate() }); };
   root.querySelector('#mInvite').onclick = () => { menu.hidden = true; openInvite(root, char, { onSave: () => openSaveNinja(root, char) }); };
   root.querySelector('#wakeBtn').onclick = () => toggleSleep(false);
   setTimeout(refreshSleep, 0);
