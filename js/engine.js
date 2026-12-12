@@ -789,7 +789,7 @@ export function aiTurn(s, side, maxSteps = 12) {
   }
   return ev;
 }
-function aiChoose(s, side) {
+export function aiChoose(s, side) {
   const u = s.units[side], foes = foesOf(s, u);
   const map = reachable(s, u, u.ap);
   let best = null;
