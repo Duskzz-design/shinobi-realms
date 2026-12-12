@@ -4,10 +4,17 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.23.0';
+export const VERSION = '0.24.0';
 
 export const CHANGES = [
-  { v: '0.23.0', date: '12 Dec 2026', notice: true, title: 'Daily bounties, homes, teas and invite your friends', items: [
+  { v: '0.24.0', date: '13 Dec 2026', notice: true, title: 'New Chunin missions and player homes', items: [
+    '<b>3 new Chunin missions</b>: The Ronin of Red Bridge (level 20), Hounds of the Burned Hills (level 24) and The Archer of Crow Tower (level 28), so a new B-rank mission opens every two levels.',
+    '<b>🏠 Player homes</b> (☰ Menu → My Home): buy a Hut as a Genin, then upgrade to a House (Chunin) and a Manor (Jonin). Resting at home lets your energy bar hold 110, 120 or 130 instead of 100.',
+  ] },
+  { v: '0.23.1', date: '12 Dec 2026', notice: false, title: 'A new front page', items: [
+    'A new, easier-to-read front page at shinobirealms.com, with a Join our Discord button and the invite-a-friend rewards.',
+  ] },
+  { v: '0.23.0', date: '12 Dec 2026', notice: true, title: 'Daily bounties, teas and invite your friends', items: [
     '<b>🎯 Daily bounties</b>: every day 3 missions on the Mission Board are bounties that pay <b>triple ryo</b> (once each, within your 10 full-reward missions).',
     '<b>🤝 Invite friends</b> (☰ Menu): share your own invite link. When a friend who joins through it passes the <b>Genin exam</b>, they get <b>500 ryo</b> and you get <b>1,000 ryo</b>, for up to 10 friends.',
     'Two new achievements: <b>Recruiter</b> and <b>Village Recruiter</b> (5 friends, 1,500 ryo).',
@@ -16,8 +23,6 @@ export const CHANGES = [
     '<b>3 new jutsu for duels</b>: <b>Leg Sweep</b> (Chunin taijutsu, may slow), <b>Shadow Theatre</b> (Jonin genjutsu that hits an area and weakens) and <b>Thousand Needles</b> (Jonin bukijutsu, three hits from range).',
     '<b>Gathering tools</b>: buy a ⛏️ Pickaxe, 🪤 Snare Kit or 🌾 Herb Sickle at each gathering spot and upgrade it twice. Every level brings extra materials on each trip, and a growing chance of a 💎 <b>rare find</b> (double haul plus a better material).',
     '<b>Clan perks</b>: leaders and officers can open a <b>🍵 Tea House</b> (+15% energy refill for every member for 7 days) and dedicate a <b>🧬 Bloodline Shrine</b> to one bloodline, so members are more likely to awaken it at their exams.',
-    '<b>3 new Chunin missions</b>: The Ronin of Red Bridge (level 20), Hounds of the Burned Hills (level 24) and The Archer of Crow Tower (level 28), so a new B-rank mission opens every two levels.',
-    '<b>🏠 Player homes</b> (☰ Menu → My Home): buy a Hut as a Genin, then upgrade to a House (Chunin) and a Manor (Jonin). Resting at home lets your energy bar hold 110, 120 or 130 instead of 100.',
     'Smoother first steps for new ninjas: no reward popups before your first fight, no battle prep screen until you have something to choose, and Lesson 1 says which tab Palm Strike and Kunai Throw are on.',
     'Battle prep only lists items you own, fits small phones, and the Ready button is always in view.',
   ] },
