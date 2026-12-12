@@ -22,6 +22,7 @@ import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ACH, rewardText } from './rewards.js';
 import { openClan } from './clanui.js';
 import { openInvite, runInvites } from './invite.js';
+import { recordSource } from './source.js';
 import * as presence from './presence.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
@@ -383,6 +384,7 @@ export async function enterWorld(app, char, hooks) {
     } catch {}
   };
   let invitesRun = false;
+  setTimeout(() => recordSource(net.recordSource), 2500); // v0.23.1: save which marketing link brought this player
   if (!firstVisit) setTimeout(welcomePopups, 1600);
   else setTimeout(() => { invitesRun = true; runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } }); }, 1600);
   const guide = setupGuide(root, char, { openHandbook: () => handbook(), goToSpot: (id) => { const sp = world.spots.find((s) => s.id === id); if (!sp) return; if (Math.hypot(sp.x - me.x, sp.y - me.y) < 22) interact(sp); else goTo(sp.x, sp.y, sp); } });

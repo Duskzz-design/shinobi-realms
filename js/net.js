@@ -214,6 +214,11 @@ async function inviteRpc(fn, args) {
 export const inviteJoin = (name) => inviteRpc('invite_join', { p_name: name });
 export const inviteCheck = () => inviteRpc('invite_check');
 export const inviteStatus = () => inviteRpc('invite_status');
+// v0.23.1: which marketing link brought this player (server: supabase/p48_player_sources.sql)
+export async function recordSource(src, ref, firstSeen) {
+  if (OFFLINE) return { ok: true };
+  const { data, error } = await sb.rpc('record_source', { p_src: src, p_ref: ref, p_first_seen: firstSeen }); if (error) throw new Error(error.message); return data;
+}
 // v0.21.0: ninja clans (server: supabase/p33_clans.sql)
 async function clanRpc(fn, args) {
   if (OFFLINE) return (await import('./offline.js')).mockClan(fn, args || {});

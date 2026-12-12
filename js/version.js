@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.23.0';
+export const VERSION = '0.23.1';
 
 export const CHANGES = [
+  { v: '0.23.1', date: '12 Dec 2026', notice: false, title: 'A new front page', items: [
+    'A new, easier-to-read front page at shinobirealms.com, with a Join our Discord button and the invite-a-friend rewards.',
+  ] },
   { v: '0.23.0', date: '12 Dec 2026', notice: true, title: 'Daily bounties, teas and invite your friends', items: [
     '<b>🎯 Daily bounties</b>: every day 3 missions on the Mission Board are bounties that pay <b>triple ryo</b> (once each, within your 10 full-reward missions).',
     '<b>🤝 Invite friends</b> (☰ Menu): share your own invite link. When a friend who joins through it passes the <b>Genin exam</b>, they get <b>500 ryo</b> and you get <b>1,000 ryo</b>, for up to 10 friends.',
