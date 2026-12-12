@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.23.1';
+export const VERSION = '0.23.2';
 
 export const CHANGES = [
+  { v: '0.23.2', date: '12 Dec 2026', notice: false, title: 'Front page tweak', items: [
+    'Small wording change on the front page.',
+  ] },
   { v: '0.23.1', date: '12 Dec 2026', notice: false, title: 'A new front page', items: [
     'A new, easier-to-read front page at shinobirealms.com, with a Join our Discord button and the invite-a-friend rewards.',
   ] },
