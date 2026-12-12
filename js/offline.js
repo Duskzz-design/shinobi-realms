@@ -13,6 +13,9 @@ export const MISSIONS = [
   Q('d4', 'D', 'Night Watch', 'Something has been howling near the village walls at night.', 3, 0, 'Shadow Wolf', 'beast_wolf', 4, 143, 30, 4, { tint: '#4a4a5a' }, 75, 60, 4, 'beast', null),
   Q('c1', 'C', 'Smugglers\' Cove', 'Smugglers are hiding stolen scrolls in a sea cave.', 5, 1, 'Smuggler Chief', 'ninja', 6, 172, 32, 6, { hairStyle: 0, hair: 4, skin: 3, outfit: 4, band: 2, bandSpot: 1 }, 120, 110, 10, 'ninja', 'water'),
   Q('c3', 'C', 'The Swamp Serpent', 'A huge snake is blocking the trade river.', 9, 1, 'Swamp Serpent', 'beast_snake', 10, 309, 51, 10, { tint: '#3a8a4a' }, 200, 170, 12, 'snake', null),
+  Q('b5', 'B', 'The Ronin of Red Bridge', 'A wandering swordsman demands a toll of blood from everyone who crosses the river.', 20, 2, 'Ronin Kagemaru', 'ninja', 22, 980, 76, 22, { hairStyle: 2, hair: 0, skin: 1, outfit: 3, band: 2, bandSpot: 3 }, 620, 130, 22, 'swordsman', null),
+  Q('b6', 'B', 'Hounds of the Burned Hills', 'A pack leader the size of a horse hunts the shepherds on the burned hills.', 24, 2, 'Ash Hound Alpha', 'beast_wolf', 26, 1480, 93, 26, { tint: '#6a5a52' }, 720, 155, 24, 'hound', null),
+  Q('b7', 'B', 'The Archer of Crow Tower', 'A deserter holds the old border tower and shoots at anyone on the road.', 28, 2, 'Crow Tower Archer', 'ninja', 30, 2100, 118, 29, { hairStyle: 4, hair: 5, skin: 0, outfit: 6, band: 1, bandSpot: 2 }, 840, 180, 26, 'ranged', 'wind'),
 ];
 export const EXAMS = [
   Q('eg1', 'X', 'Genin Exam · Round 1', 'Prove your basics against the exam proctor.', 5, 0, 'Proctor Ume', 'ninja', 5, 157, 24, 5, { hairStyle: 3, hair: 7, skin: 1, outfit: 1, band: 0, bandSpot: 0 }, 0, 0, 100, 'ninja', 'wind'),

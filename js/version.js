@@ -16,6 +16,7 @@ export const CHANGES = [
     '<b>3 new jutsu for duels</b>: <b>Leg Sweep</b> (Chunin taijutsu, may slow), <b>Shadow Theatre</b> (Jonin genjutsu that hits an area and weakens) and <b>Thousand Needles</b> (Jonin bukijutsu, three hits from range).',
     '<b>Gathering tools</b>: buy a ⛏️ Pickaxe, 🪤 Snare Kit or 🌾 Herb Sickle at each gathering spot and upgrade it twice. Every level brings extra materials on each trip, and a growing chance of a 💎 <b>rare find</b> (double haul plus a better material).',
     '<b>Clan perks</b>: leaders and officers can open a <b>🍵 Tea House</b> (+15% energy refill for every member for 7 days) and dedicate a <b>🧬 Bloodline Shrine</b> to one bloodline, so members are more likely to awaken it at their exams.',
+    '<b>3 new Chunin missions</b>: The Ronin of Red Bridge (level 20), Hounds of the Burned Hills (level 24) and The Archer of Crow Tower (level 28), so a new B-rank mission opens every two levels.',
     'Smoother first steps for new ninjas: no reward popups before your first fight, no battle prep screen until you have something to choose, and Lesson 1 says which tab Palm Strike and Kunai Throw are on.',
     'Battle prep only lists items you own, fits small phones, and the Ready button is always in view.',
   ] },
