@@ -59,11 +59,11 @@ export function enrich(c) {
   enrichEl(c); c.element2_prog = c.element2_prog || 0;
   const ri = Math.max(0, RANKS.indexOf(c.rank));
   c.energy_at = c.energy_at || Date.now();
-  const energy = Math.min(100, c.energy + Math.floor((Date.now() - c.energy_at) / 9000));
+  const ecap = 100 + 10 * Math.max(0, Math.min(3, c.home | 0)), energy = Math.min(ecap, c.energy + Math.floor((Date.now() - c.energy_at) / 9000));
   c.jutsu = c.jutsu || {};
   for (const k in c.jutsu) c.jutsu[k].next = jnext(c.jutsu[k].level, k);
   const bonus = new URLSearchParams(location.search).has('bonus') ? { place: 1, mult: 1.5 } : null;
-  return { ...c, energy, energy_max: 100, energy_regen_sec: bonus ? 6 : 9, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
+  return { ...c, energy, energy_max: ecap, energy_regen_sec: bonus ? 6 : 9, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
     stamina_max: 40 + c.level * 3 + c.strength * 2 + c.agility * 2, chakra_max: 40 + c.level * 3 + c.intelligence * 2 + c.willpower * 2,
     craft: CR.craftLevel(c.craft_xp || 0), materials: c.materials || {}, gather_today: c.gather_day === new Date().toDateString() ? c.gather_trips || 0 : 0, gather_limit: CR.TRIPS_PER_DAY,
     stat_cap: SCAP[ri], level_cap: LCAP[ri], rank_index: ri, train_energy: 10, train_prog: c.train_prog || {}, injured_secs: Math.max(0, Math.ceil(((c.injured_until || 0) - Date.now()) / 1000)), _loadedAt: Date.now(),
@@ -81,7 +81,7 @@ function mockGrantXp(c, xp) {
   c.xp = (c.xp || 0) + xp;
   while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
   if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
-  if (c.level > lv0) { c.energy = 100; c.energy_at = Date.now(); }
+  if (c.level > lv0) { c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); }
   return { xp, leveled: c.level - lv0, level: c.level, capped: c.level >= cap };
 }
 export function trainStat(c, s, times = 1) {
@@ -153,7 +153,7 @@ function finish(c, b, win) {
       const ryo = { Genin: 200, Chunin: 600, Jonin: 1500 }[st.exam.to]; let bl = null;
       const force = new URLSearchParams(location.search).get('bloodline');
       if ((st.exam.to === 'Genin' || st.exam.to === 'Chunin') && !c.bloodline) bl = force && G.BLOODLINES[force] ? force : G.rollBloodline(Math.random(), Math.random(), st.exam.to === 'Genin' ? 1 : 0.5);
-      c.rank = st.exam.to; c.ryo += ryo; c.energy = 100; c.energy_at = Date.now(); if (bl) c.bloodline = bl;
+      c.rank = st.exam.to; c.ryo += ryo; c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); if (bl) c.bloodline = bl;
       r = { promoted: st.exam.to, ryo, exam_round: st.exam.round, exam_rounds: st.exam.rounds, bloodline_test: st.exam.to === 'Genin' || (st.exam.to === 'Chunin' && (!!bl || !c.bloodline)), bloodline: bl };
     }
   } else if (win) {
@@ -161,7 +161,7 @@ function finish(c, b, win) {
     const gx = Math.round(m.xp * G.missionXpMult(c.level)); c.xp += gx; c.ryo += m.ryo;
     while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
     if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
-    if (c.level > before) { c.energy = 100; c.energy_at = Date.now(); }
+    if (c.level > before) { c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); }
     let gr = Math.round(m.ryo * G.missionRyoMult(c.level)); c.ryo += gr - m.ryo;
     // v0.23.0 daily bounties (mirror of p38): 3x ryo once per bounty per day
     let bounty = false;
@@ -705,4 +705,17 @@ export function mockTea(id) {
   if ((c.ryo || 0) < t.price) throw new Error('Not enough ryo.');
   c.ryo -= t.price; c.regen_boost = t.boost; c.regen_until = Date.now() + t.mins * 60e3; sessionStorage.setItem('mockChar', JSON.stringify(c));
   return { ryo: c.ryo, energy_regen_sec: +(9 / (1 + t.boost)).toFixed(2), tea_secs: t.mins * 60, drank: t };
+}
+
+// v0.23.0 player homes (matches supabase/p47_player_homes.sql)
+export function mockHome(tier) {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), price = [0, 1500, 8000, 30000][tier], ri = Math.max(0, RANKS.indexOf(c.rank));
+  if (!price) throw new Error('Unknown home.');
+  if (tier <= (c.home | 0)) throw new Error('You already have that home.');
+  if (tier > (c.home | 0) + 1) throw new Error('Upgrade your home one step at a time.');
+  if (ri < tier) throw new Error(`You need to be ${RANKS[tier]} to own that home.`);
+  if ((c.ryo || 0) < price) throw new Error(`Not enough ryo (needs ${price}).`);
+  const now = enrich(c).energy;
+  c.ryo -= price; c.home = tier; c.energy = now; c.energy_at = Date.now(); sessionStorage.setItem('mockChar', JSON.stringify(c));
+  return { ...enrich(c), bought: tier, paid: price };
 }

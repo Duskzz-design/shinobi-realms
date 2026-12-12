@@ -606,6 +606,11 @@ export async function buyTea(tea) {
   if (OFFLINE) return (await import('./offline.js')).mockTea(tea);
   const { data, error } = await sb.rpc('buy_tea', { p_tea: tea }); if (error) throw rpcErr(error); return data;
 }
+// v0.23.0: player homes (server: supabase/p47_player_homes.sql)
+export async function homeBuy(tier) {
+  if (OFFLINE) return (await import('./offline.js')).mockHome(tier);
+  const { data, error } = await sb.rpc('home_buy', { p_tier: tier }); if (error) throw rpcErr(error); return data;
+}
 export async function buyRamen(bowl) {
   if (OFFLINE) throw new Error('The Ramen Shop needs the online game.');
   const { data, error } = await sb.rpc('buy_ramen', { p_bowl: bowl }); if (error) throw rpcErr(error); return data;
