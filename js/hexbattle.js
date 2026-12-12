@@ -74,6 +74,8 @@ export function battleView(root, char, cfg) {
   root.appendChild(el);
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), sizing = { k: 1, disp: 1 }, info = el.querySelector('.hx-info'), banner = el.querySelector('.hx-banner');
   let sel = null, hover = null, busy = false, alive = true, tab = null, t = 0;
+  // test server only (?netdebug): lets the automated play-tests drive a fight through the normal server path
+  if (net.IS_TEST && new URLSearchParams(location.search).has('netdebug')) window.__hx = { G, MY, get eng() { return eng; }, get busy() { return busy; }, me, foes, send: (a) => send(a) };
   const fx = { floats: [], proj: null, flash: null, anim: {} };
   const mine = () => me().moves.filter((id) => id !== 'focus' && id !== 'guard' && !G.MOVES[id]?.counter);
   const styles = () => [...new Set(mine().map((id) => G.MOVES[id].style))].sort((a, b) => Object.keys(STYLE_INFO).indexOf(a) - Object.keys(STYLE_INFO).indexOf(b));
