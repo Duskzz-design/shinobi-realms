@@ -25,8 +25,8 @@ export function setupEvents(root, char, ev, { showModal }) {
     if (!e) { chip.hidden = true; return; }
     const low = LOW_RANKS.includes(char.rank || 'Academy Student');
     const winter = e.reason === 'winter';
-    if (low && e.double_xp && e.ends) {
-      chip.innerHTML = `<b>⚡ Double XP</b> <span>${winter ? '❄️ festival' : 'weekend'} · ${left(new Date(e.ends).getTime() - now())} left</span>`;
+    if (low && e.double_xp) {
+      chip.innerHTML = `<b>⚡ Double XP</b> <span>${winter ? '❄️ festival' : 'weekend'}${e.ends ? ` · ${left(new Date(e.ends).getTime() - now())} left` : ''}</span>`;
       chip.className = 'ev-chip on'; chip.hidden = false;
     } else if (low && !e.double_xp && e.next) {
       chip.innerHTML = `<b>⚡ Double XP weekend</b> <span>in ${left(new Date(e.next).getTime() - now())}</span>`;
