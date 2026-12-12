@@ -968,7 +968,7 @@ export const BOSSES = {
 const XMAS_CURVE = [[1, 75, 20, 1, 105], [2, 102, 20, 2, 135], [3, 130, 24, 3, 180], [4, 143, 30, 4, 225], [6, 172, 32, 6, 1639], [8, 279, 36, 8, 2186], [10, 309, 51, 10, 2732], [13, 453, 52, 13, 4098], [15, 481, 67, 15, 5508],
   [16, 540, 70, 16, 5508], [20, 774, 72, 20, 8568], [22, 980, 76, 22, 9486], [24, 1300, 90, 24, 10404], [26, 1480, 93, 26, 11016], [28, 1820, 112, 28, 11628], [30, 2100, 118, 29, 16607], [33, 3282, 160, 32, 20758],
   [38, 4900, 225, 36, 24712], [45, 6300, 300, 43, 27678], [48, 7600, 400, 46, 32620], [54, 8400, 430, 51, 31632], [60, 10000, 520, 58, 36000]];
-export const XMAS_SCALE = { elf: [0.7, 0.95, 0.95], boss: [1.5, 1.05, 1.05] }; // hp, atk, def against a regular mission enemy
+export const XMAS_SCALE = { elf: [0.7, 0.95, 0.95], boss: [1.35, 1.0, 1.0] }; // hp, atk, def against a regular mission enemy
 export function xmasFoe(level, boss) {
   const L = Math.max(1, Math.min(60, level | 0)), C = XMAS_CURVE; let i = 0; while (i < C.length - 2 && C[i + 1][0] <= L) i++;
   const a = C[i], b = C[i + 1], t = Math.max(0, Math.min(1, (L - a[0]) / (b[0] - a[0]))), lerp = (k) => a[k] + (b[k] - a[k]) * t, [fh, fa, fd] = XMAS_SCALE[boss ? 'boss' : 'elf'];
