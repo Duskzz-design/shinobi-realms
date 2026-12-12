@@ -1,5 +1,5 @@
 // v0.20.0: daily login rewards and achievements. Matches supabase/p30_daily_achievements.sql.
-import { MATERIALS } from './crafting.js';
+import { MATERIALS } from './crafting.js?v=6270485';
 
 // day 1-7 of the weekly cycle. Ryo grows with level (base = a Deluxe Ramen); materials follow rank.
 export function dailyReward(day, level, rank) {

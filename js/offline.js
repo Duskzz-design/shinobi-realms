@@ -1,5 +1,5 @@
-import * as CR from './crafting.js';
-import * as G from './engine.js';
+import * as CR from './crafting.js?v=6270485';
+import * as G from './engine.js?v=6270485';
 // Offline test mode only (?offline): local copy of the server's rules and catalogue.
 export const MOVES = Object.entries(G.MOVES).map(([id, m], i) => ({ id, name: m.name, style: m.style, tier: m.tier, power: m.power, stamina: m.stamina, chakra: m.chakra,
   acc: m.acc, crit: m.crit, element: m.element, bloodline: m.bloodline, range_min: m.range[0], range_max: m.range[1], aoe: m.aoe, ap: m.ap, target: m.target, description: m.desc, sort: i + 1 }));
@@ -591,7 +591,7 @@ export function mockCraft(c) {
 
 // ---------- v0.20.0 daily rewards and achievements (offline mock of p30) ----------
 export async function mockDaily() {
-  const R = await import('./rewards.js');
+  const R = await import('./rewards.js?v=6270485');
   const c = JSON.parse(sessionStorage.getItem('mockChar')), d = new Date().toISOString().slice(0, 10);
   const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10), week = [1, 2, 3, 4, 5, 6, 7].map((i) => R.dailyReward(i, c.level, c.rank));
   if (c.daily_last === d && !new URLSearchParams(location.search).has('daily')) return { claimed: false, day: c.daily_day, week };
@@ -602,7 +602,7 @@ export async function mockDaily() {
   return { claimed: true, day: nd, reward: r, week };
 }
 export async function mockAchievements() {
-  const c = JSON.parse(sessionStorage.getItem('mockChar')), R = await import('./rewards.js'), got = new Set(c.badges || []), add = [];
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), R = await import('./rewards.js?v=6270485'), got = new Set(c.badges || []), add = [];
   const want = { rank_genin: c.rank !== 'Academy Student', rank_chunin: ['Chunin', 'Jonin'].includes(c.rank), rank_jonin: c.rank === 'Jonin', level_20: c.level >= 20, level_40: c.level >= 40,
     beast_tamer: (c.scrolls || []).some((x) => x.startsWith('summon_')), quest_1: Object.values(c.quests || {}).some((q) => q.done) };
   for (const [k, ok] of Object.entries(want)) if (ok && !got.has(k)) { got.add(k); add.push(k); c.ryo = (c.ryo || 0) + R.ACH[k].ryo; }

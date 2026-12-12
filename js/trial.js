@@ -1,7 +1,7 @@
 // Free trial (v0.16.0, CEO 6 Dec 2026): play without an account up to level 3.
 // A trial is a guest sign-in. Saving the ninja links Google, Discord or an email to the SAME account,
 // so the ninja, its level, ryo and items all carry over.
-import * as net from './net.js';
+import * as net from './net.js?v=6270485';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

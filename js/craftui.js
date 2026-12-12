@@ -1,10 +1,10 @@
 // Crafting screens (v0.18.0): the three gathering spots, the Forge, and a small HUD chip for trips and the anvil.
 // Finished trips and finished gear are collected automatically while you play (craftWatcher).
-import * as net from './net.js';
-import * as G from './engine.js';
-import * as CR from './crafting.js';
-import { gearIconHTML } from './itemicons.js';
-import { gearLine } from './shop.js';
+import * as net from './net.js?v=6270485';
+import * as G from './engine.js?v=6270485';
+import * as CR from './crafting.js?v=6270485';
+import { gearIconHTML } from './itemicons.js?v=6270485';
+import { gearLine } from './shop.js?v=6270485';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

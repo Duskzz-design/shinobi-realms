@@ -1,7 +1,7 @@
 // Invite a friend (v0.23.0). Matches supabase/p36_invites.sql.
 // Link: shinobirealms.com/?invite=<ninja name>. A brand-new ninja who arrives through it is linked to the inviter.
 // When the new ninja passes the Genin exam (on a saved account), they get 500 ryo and the inviter 1,000 (up to 10 friends).
-import * as net from './net.js';
+import * as net from './net.js?v=6270485';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

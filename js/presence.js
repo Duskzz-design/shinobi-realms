@@ -2,7 +2,7 @@
 // Presence data comes straight from other players' browsers, so a cheater can put anything in it.
 // clean() keeps every field to a safe shape, and verify() replaces the name, rank, level, title and village
 // with what the server has on record for that ninja (and drops ninja that don't exist).
-import * as net from './net.js';
+import * as net from './net.js?v=6270485';
 
 const RANKS = ['Academy Student', 'Genin', 'Chunin', 'Jonin'];
 const VILLAGE_IDS = ['pine', 'dune', 'tide'];

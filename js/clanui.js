@@ -1,6 +1,6 @@
 // Ninja clans (v0.21.0). CEO choices: Chunin+ to found one, 10,000 ryo, up to 20 members, any village,
 // leader invites and promotes officers. Plus a clan bank, the War Banner perk, weekly clan goals and clan chat.
-import * as net from './net.js';
+import * as net from './net.js?v=6270485';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
