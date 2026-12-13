@@ -1,0 +1,42 @@
+# Ships a release to LIVE: database changes and the battle server. No pop-ups, nobody has to click approve.
+# It starts ONLY when a branch named ship-live/<version> is pushed, and that happens only after the CEO has said
+# "ship it" in chat (see CLAUDE.md). The website itself is published afterwards with tools/deploy.py live --approved.
+# Uses the same SUPABASE_ACCESS_TOKEN repository secret as the TEST workflow.
+name: Ship to LIVE
+on:
+  push:
+    branches: ['ship-live/**']
+concurrency:
+  group: live-release
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  LIVE_REF: azetseowvqyqhcnjzvnb
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Code checks and battle smoke test
+        run: |
+          for f in js/*.js tools/*.mjs; do node --check "$f" || exit 1; done
+          node tools/ci_smoke.mjs
+      - name: Apply new database changes to LIVE
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 tools/live_migrate.py
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Deploy the battle server to LIVE
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          cp js/engine.js supabase/functions/battle/engine.js
+          [ -f supabase/config.toml ] || supabase init --force > /dev/null
+          supabase functions deploy battle --project-ref "$LIVE_REF" --use-api --yes
+          printf '### LIVE\n✅ database and battle server updated from %s\n' "${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
