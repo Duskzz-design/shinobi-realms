@@ -59,11 +59,11 @@ export function enrich(c) {
   enrichEl(c); c.element2_prog = c.element2_prog || 0;
   const ri = Math.max(0, RANKS.indexOf(c.rank));
   c.energy_at = c.energy_at || Date.now();
-  const ecap = 100 + 10 * Math.max(0, Math.min(3, c.home | 0)), energy = Math.min(ecap, c.energy + Math.floor((Date.now() - c.energy_at) / 9000 * (1 + 0.1 * (c.home | 0)) * (c.asleep_since && c.home ? 1 + 0.5 * c.home : 1)));
+  const ecap = 100 + 10 * Math.max(0, Math.min(7, c.home | 0)), energy = Math.min(ecap, c.energy + Math.floor((Date.now() - c.energy_at) / 9000 * (c.asleep_since && c.home ? 1 + 0.2 * c.home : 1)));
   c.jutsu = c.jutsu || {};
   for (const k in c.jutsu) c.jutsu[k].next = jnext(c.jutsu[k].level, k);
   const bonus = new URLSearchParams(location.search).has('bonus') ? { place: 1, mult: 1.5 } : null;
-  return { ...c, energy, energy_max: ecap, energy_regen_sec: +(9 / ((bonus ? 1.5 : 1) * (1 + 0.1 * (c.home | 0)) * (c.asleep_since && c.home ? 1 + 0.5 * c.home : 1))).toFixed(2), home_regen: 1 + 0.1 * (c.home | 0), sleep_mult: c.home ? 1 + 0.5 * c.home : 1, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
+  return { ...c, energy, energy_max: ecap, energy_regen_sec: +(9 / ((bonus ? 1.5 : 1) * (c.asleep_since && c.home ? 1 + 0.2 * c.home : 1))).toFixed(2), home_regen: 1, sleep_mult: c.home ? +(1 + 0.2 * c.home).toFixed(1) : 1, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
     stamina_max: 40 + c.level * 3 + c.strength * 2 + c.agility * 2, chakra_max: 40 + c.level * 3 + c.intelligence * 2 + c.willpower * 2,
     craft: CR.craftLevel(c.craft_xp || 0), materials: c.materials || {}, gather_today: c.gather_day === new Date().toDateString() ? c.gather_trips || 0 : 0, gather_limit: CR.TRIPS_PER_DAY,
     stat_cap: SCAP[ri], level_cap: LCAP[ri], rank_index: ri, train_energy: 10, train_prog: c.train_prog || {}, injured_secs: Math.max(0, Math.ceil(((c.injured_until || 0) - Date.now()) / 1000)), _loadedAt: Date.now(),
@@ -730,11 +730,10 @@ export function mockBounties() {
 
 // v0.23.0 player homes (matches supabase/p47_player_homes.sql)
 export function mockHome(tier) {
-  const c = JSON.parse(sessionStorage.getItem('mockChar')), price = [0, 1500, 8000, 30000][tier], ri = Math.max(0, RANKS.indexOf(c.rank));
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), price = [0, 1500, 8000, 30000, 80000, 200000, 500000, 1200000][tier];
   if (!price) throw new Error('Unknown home.');
   if (tier <= (c.home | 0)) throw new Error('You already have that home.');
   if (tier > (c.home | 0) + 1) throw new Error('Upgrade your home one step at a time.');
-  if (ri < tier) throw new Error(`You need to be ${RANKS[tier]} to own that home.`);
   if ((c.ryo || 0) < price) throw new Error(`Not enough ryo (needs ${price}).`);
   const now = enrich(c).energy;
   c.ryo -= price; c.home = tier; c.energy = now; c.energy_at = Date.now(); sessionStorage.setItem('mockChar', JSON.stringify(c));

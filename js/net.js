@@ -577,7 +577,7 @@ export const warLeave = (war) => vrpc('war_leave', { p_war: war }).catch(() => {
 
 // ---------- sleep ----------
 export async function setSleep(on) {
-  if (OFFLINE) { const c = mockChar(); c.energy = Math.min(100 + 10 * (c.home | 0), c.energy + Math.floor((Date.now() - (c.energy_at || Date.now())) / 9000 * (1 + 0.1 * (c.home | 0)) * (c.asleep_since && c.home ? 1 + 0.5 * c.home : 1))); c.energy_at = Date.now(); c.asleep_since = on ? new Date().toISOString() : null; saveMock(c); return loadCharacter(); }
+  if (OFFLINE) { const c = mockChar(); c.energy = Math.min(100 + 10 * Math.min(7, c.home | 0), c.energy + Math.floor((Date.now() - (c.energy_at || Date.now())) / 9000 * (c.asleep_since && c.home ? 1 + 0.2 * c.home : 1))); c.energy_at = Date.now(); c.asleep_since = on ? new Date().toISOString() : null; saveMock(c); return loadCharacter(); }
   const { data, error } = await sb.rpc('set_sleep', { p_on: !!on }); if (error) throw rpcErr(error); return data;
 }
 

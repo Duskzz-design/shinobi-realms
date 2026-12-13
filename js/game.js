@@ -323,7 +323,7 @@ export async function enterWorld(app, char, hooks) {
   function refreshSleep() {
     const z = !!char.asleep_since;
     root.querySelector('#sleepBar').hidden = !z;
-    root.querySelector('#sleepBar span').textContent = 'You are asleep: nobody can challenge or attack you. You can chat and look around, but not fight, train or do missions. ' + (char.home ? `Your energy refills ×${1 + 0.5 * char.home} faster while you sleep at home.` : 'Buy a home to refill energy faster while you sleep.');
+    root.querySelector('#sleepBar span').textContent = 'You are asleep: nobody can challenge or attack you. You can chat and look around, but not fight, train or do missions. ' + (char.home ? `Your energy refills ×${(1 + 0.2 * char.home).toFixed(1)} as fast while you sleep in your home.` : 'Buy a home to refill energy faster while you sleep.');
     root.querySelector('#mSleep').textContent = z ? '☀️ Wake up' : '💤 Go to sleep';
     root.classList.toggle('asleep', z);
   }
@@ -348,6 +348,13 @@ export async function enterWorld(app, char, hooks) {
   function xmasOpen() { openXmas(root, char, { onChange: () => refreshPlate(), onFight: (what) => startBattle(null, () => net.startXmas(what), (r) => { if (!r || !r.train) xmasOpen(); }) }); }
   window.__xmasOpen = xmasOpen;
   root.querySelector('#mLoadout').onclick = () => { menu.hidden = true; openLoadout(root, char, { edit: true, title: 'My jutsu loadout', sub: 'Choose which jutsu and items you bring into fights. Save up to 3 loadouts with 💾 to swap between them quickly.', onReady: () => {} }); };
+  // on login: a personal message from the Kage about the priority mission (until the player has started it)
+  net.xmasInfo().then((x) => {
+    if (!x || !x.active || x.done || x.part > 1 || x.elves > 0 || sessionStorage.getItem('sr-xmas-msg')) return;
+    sessionStorage.setItem('sr-xmas-msg', '1');
+    const show = () => showModal(`<h3>📜 A message from the ${esc(VILLAGES[char.village].short)} Kage</h3><div class="xm-msg"><p><b>${esc(char.name)}</b>, I have a <b>priority mission</b> for you, and only you.</p><p>🎅 <b>Santa Claws</b> has been seen near the village, and his helper elves are running wild. Come to the <b>Kage Tower</b> and I'll tell you everything.</p></div><button class="btn primary" data-go>🏯 Go to the Kage Tower</button>`, (el) => { el.querySelector('[data-go]').onclick = () => { closeModal(); kageTower(); }; });
+    let tries = 0; const iv = setInterval(() => { if (modal.hidden || ++tries > 15) { clearInterval(iv); if (modal.hidden) show(); } }, 2000);
+  }).catch(() => {});
   root.querySelector('#mHome').onclick = () => { menu.hidden = true; openHome(root, char, { onChange: () => refreshPlate() }); };
   root.querySelector('#mInvite').onclick = () => { menu.hidden = true; openInvite(root, char, { onSave: () => openSaveNinja(root, char) }); };
   root.querySelector('#wakeBtn').onclick = () => toggleSleep(false);
