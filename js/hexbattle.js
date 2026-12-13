@@ -136,16 +136,16 @@ export function battleView(root, char, cfg) {
     const rng = m.target === 'self' ? 'Self' : m.target === 'ally' ? `You or an ally, range ${m.range[1]}` : m.range[1] === 0 ? `Around you` : m.range[0] === m.range[1] ? `Range ${m.range[1]}` : `Range ${m.range[0]}-${m.range[1]}`;
     const c = STYLE_INFO[m.style].color;
     return `<button class="mv hx ${learned ? '' : 'locked'} ${sel === id ? 'sel' : ''}" data-m="${id}" style="--c:${m.element ? G.ELEMENT_INFO[m.element].color : c}" ${learned && afford && !busy && eng.side === MY ? '' : 'disabled'}>
-      <b>${learned ? '' : '🔒 '}${esc(m.name)}${learned ? ` <span class="jl">Lv ${jl}</span>` : ''}${cdl ? ` <span class="cdb">⏳ ${cdl}</span>` : ''}</b>
+      <b>${learned ? '' : '🔒 '}<span class="sty" title="${STYLE_INFO[m.style].label}">${STYLE_INFO[m.style].icon}</span> ${esc(m.name)}${learned ? ` <span class="jl">Lv ${jl}</span>` : ''}${cdl ? ` <span class="cdb">⏳ ${cdl}</span>` : ''}</b>
       <small>${learned ? `<em class="ap">${m.ap} AP</em> ${rng}${m.aoe ? ' · Area' : ''} · ${[m.stamina ? '💪' + m.stamina : '', m.chakra ? '💧' + m.chakra : ''].join(' ').trim() || 'Free'}${G.cooldownOf(id) ? ` · ⏳${G.cooldownOf(id)}` : ''}` : `${RANKS[m.tier]} rank`}</small></button>`;
   }
   function panel() {
     const st = styles();
-    el.querySelector('.b-tabs').innerHTML = st.map((k) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}" style="--c:${STYLE_INFO[k].color}">${STYLE_INFO[k].icon} <span>${STYLE_INFO[k].label}</span></button>`).join('');
+    // v0.26.0: every jutsu is shown together (no tabs); each button carries its style icon
     const p = me();
     const locked = [];
-    el.querySelector('.hx-moves').innerHTML = mine().filter((id) => G.MOVES[id].style === tab).concat(locked).map(moveBtn).join('');
-    el.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; panel(); }));
+    const order = Object.keys(STYLE_INFO);
+    el.querySelector('.hx-moves').innerHTML = mine().slice().sort((a, b) => order.indexOf(G.MOVES[a].style) - order.indexOf(G.MOVES[b].style)).concat(locked).map(moveBtn).join('');
     el.querySelectorAll('.hx-moves [data-m]').forEach((b) => (b.onclick = () => pick(b.dataset.m)));
     const myTurn = eng.side === MY && !busy;
     const ctr = el.querySelector('.hx-ctr');
@@ -618,7 +618,7 @@ export function runRaid(root, char, raid, bossName, onEnd, lineId = null) {
       const won = res.status === 'won', r = (res.result || {}).rewards || {};
       const rw = !won ? '<p>The team was defeated. Train, regroup and try again. Defeat costs nothing.</p>'
         : r.capped ? '<p class="sub">You have already claimed this boss\'s rewards 3 times today. Thanks for helping your team!</p>'
-        : `<p class="big">+${r.xp || 0} XP &nbsp; +${r.ryo || 0} ryo</p>${dropsHTML(r.drops)}${r.scroll ? `<div class="blood"><div class="bico">📜</div><h4>Rare drop: ${esc(G.MOVES[r.scroll]?.name || r.scroll)} scroll!</h4><p>You learned a boss-only technique. Find it in your Bukijutsu tab.</p></div>` : ''}${r.gear && G.GEAR[r.gear] ? `<div class="blood"><div class="bico">${gearIconHTML(r.gear, 54, G.GEAR[r.gear].icon)}</div><h4>Rare drop: ${esc(G.GEAR[r.gear].name)}!</h4><p>${esc(G.GEAR[r.gear].note || '')}. Equip it from the menu: Equipment.</p></div>` : ''}
+        : `<p class="big">+${r.xp || 0} XP &nbsp; +${r.ryo || 0} ryo</p>${dropsHTML(r.drops)}${r.scroll ? `<div class="blood"><div class="bico">📜</div><h4>Rare drop: ${esc(G.MOVES[r.scroll]?.name || r.scroll)} scroll!</h4><p>You learned a boss-only technique. Find it in your jutsu list.</p></div>` : ''}${r.gear && G.GEAR[r.gear] ? `<div class="blood"><div class="bico">${gearIconHTML(r.gear, 54, G.GEAR[r.gear].icon)}</div><h4>Rare drop: ${esc(G.GEAR[r.gear].name)}!</h4><p>${esc(G.GEAR[r.gear].note || '')}. Equip it from the menu: Equipment.</p></div>` : ''}
            ${r.title ? `<div class="blood"><div class="bico">🏆</div><h4>New title: "${esc(r.title)}"</h4><p>It now shows under your name.</p></div>` : ''}${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}
            <p class="sub">Rewarded wins left today for this boss: ${r.claims_left ?? 0}</p>`;
       const box = h(`<div class="b-result"><div class="scroll"><h3 class="${won ? 'win' : 'lose'}">${won ? `${esc(bossName)} is defeated!` : 'Your team fell…'}</h3>${rw}

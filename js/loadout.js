@@ -33,6 +33,9 @@ export function openLoadout(root, char, opts) {
     try { const me = await net.setLoadout(jutsu, items); if (me) Object.assign(char, me, { _loadedAt: Date.now() }); } catch (e) { toast(e.message); }
     el.remove(); opts.onReady && opts.onReady();
   }
+  // v0.26.0: three saved loadouts per ninja, kept on this device
+  const PKEY = 'sr-loadouts-' + (char.id || char.name || 'x');
+  const presets = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } };
   function render() {
     const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     const jl = char.jutsu || {};
@@ -42,6 +45,7 @@ export function openLoadout(root, char, opts) {
       <div class="lo-grid">${known.map((id) => { const m = G.MOVES[id], on = jutsu.includes(id), col = m.element ? G.ELEMENT_INFO[m.element].color : '#7a4a2a';
         return `<button class="lo-j ${on ? 'on' : ''}" data-j="${id}" style="--c:${col}"><b>${STYLE_ICON[m.style] || ''} ${esc(m.name)}</b><small>${m.ap} AP · ${m.target === 'self' ? 'Self' : m.range[1] === 0 ? 'Around you' : 'Range ' + m.range[1]}${m.aoe ? ' · Area' : ''}${G.cooldownOf(id) ? ' · ⏳' + G.cooldownOf(id) : ''} · Lv ${(jl[id] && jl[id].level) || 1}</small></button>`; }).join('') || '<p class="sub">You know no jutsu yet.</p>'}
         ${slots < 8 ? '<div class="lo-lock">🔒 <b>+2 jutsu slots</b><small>Premium upgrade, coming soon</small></div>' : ''}</div>
+      <div class="lo-presets"><small>Saved loadouts:</small>${[1, 2, 3].map((n) => { const sv = presets()[n]; return `<span class="lo-slot"><button class="btn small ghost" data-load="${n}" ${sv ? '' : 'disabled'}>${sv ? `📂 ${n} <small>(${sv.j.length} jutsu)</small>` : `${n} empty`}</button><button class="btn small ghost" data-save="${n}" title="Save this loadout in slot ${n}">💾</button></span>`; }).join('')}</div>
       <h4>Items <b>${items.length}/${G.ITEM_SLOTS}</b> <small>· buy more at the Tool Shop</small></h4>
       ${Object.keys(G.ITEMS).some((id) => owned[id] > 0) ? `<div class="lo-grid">${Object.entries(G.ITEMS).filter(([id]) => owned[id] > 0).map(([id, it]) => { const n = owned[id] || 0, on = items.includes(id);
         return `<button class="lo-j it ${on ? 'on' : ''}" data-it="${id}"><b>${itemIconHTML(id, 20, it.icon)} ${esc(it.name)} <em>×${n}</em></b><small>${it.ap} AP · ${esc(it.desc)}</small></button>`; }).join('')}</div>`
@@ -55,6 +59,8 @@ export function openLoadout(root, char, opts) {
       else jutsu.push(id);
       render();
     }));
+    body.querySelectorAll('[data-save]').forEach((b) => (b.onclick = () => { const all = presets(); all[b.dataset.save] = { j: [...jutsu], i: [...items] }; try { localStorage.setItem(PKEY, JSON.stringify(all)); toast(`Saved as loadout ${b.dataset.save}.`, 'ok'); } catch (e) { toast('Could not save on this device.'); } render(); }));
+    body.querySelectorAll('[data-load]').forEach((b) => (b.onclick = () => { const sv = presets()[b.dataset.load]; if (!sv) return; jutsu = sv.j.filter((id) => known.includes(id)).slice(0, slots); items = sv.i.filter((id) => owned[id] > 0).slice(0, G.ITEM_SLOTS); render(); }));
     body.querySelectorAll('[data-it]').forEach((b) => (b.onclick = () => {
       const id = b.dataset.it;
       if (items.includes(id)) items = items.filter((x) => x !== id);

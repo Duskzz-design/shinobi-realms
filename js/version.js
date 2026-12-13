@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.25.0';
+export const VERSION = '0.26.0';
 
 export const CHANGES = [
+  { v: '0.26.0', date: '13 Dec 2026', notice: false, title: 'All your jutsu in one list, and saved loadouts', items: [
+    '<b>⚔️ One jutsu list in battle</b>: no more tabs. Every jutsu you brought is shown together, each marked with its style icon (👊 🗡️ 🌀 👁️).',
+    '<b>🎒 Saved loadouts</b>: on the Prepare for battle screen you can save your picks of jutsu and items in 3 slots (💾) and bring them back with one tap (📂).',
+  ] },
   { v: '0.25.0', date: '13 Dec 2026', notice: true, title: 'The Santa Claws Christmas quest', items: [
     '<b>🎄 Santa Claws</b>, a 3-part Christmas quest for every ninja from Academy student to Jonin (☰ Menu → 🎄 Santa Claws quest), open <b>20 December to 6 January</b>.',
     '<b>Part 1:</b> hunt down 3 helper elves to learn where Santa Claws hides. <b>Part 2:</b> gather cookies and milk and leave them out to lure him. <b>Part 3:</b> defeat Santa Claws, a ninja in red who fights with frost-claws, for the limited-edition <b>🎅 2026 Edition Santa Hat</b>.',

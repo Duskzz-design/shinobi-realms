@@ -1020,3 +1020,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .xmas .btn.primary { width: 100%; margin: 4px 0; }
 .xmas .rm-bowl .btn.primary { width: auto; }
 #menuBtn.xm-dot::after { content: ''; display: inline-block; width: 8px; height: 8px; background: #c43c32; border-radius: 50%; margin-left: 4px; vertical-align: top; box-shadow: 0 0 0 2px #fff; }
+/* v0.26.0: all jutsu are shown together, so the tab strip is gone */
+.hexb .b-tabs { display: none; }
+.mv .sty { font-size: 1.05em; margin-right: 2px; }
+.lo-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; } .lo-slot { display: inline-flex; gap: 2px; }
