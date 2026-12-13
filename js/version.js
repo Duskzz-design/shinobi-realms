@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.27.2';
+export const VERSION = '0.27.3';
 
 export const CHANGES = [
+  { v: '0.27.3', date: '13 Dec 2026', notice: false, title: 'Snow and Santa Claws start early', items: [
+    'The snow and the Santa Claws quest are open now, <b>until 6 January</b>, instead of waiting for 20 December. The daily gifts and double XP festival days are still 24 December to 1 January.',
+  ] },
   { v: '0.27.2', date: '13 Dec 2026', notice: false, title: 'Saved loadouts follow your account', items: [
     'Your 3 saved jutsu loadouts are now kept on your <b>account</b>, so they are there on every phone, tablet or computer you log in from. Loadouts you saved before are moved over automatically.',
   ] },
@@ -23,14 +26,14 @@ export const CHANGES = [
     '<b>🎒 Saved loadouts</b>: on the Prepare for battle screen you can save your picks of jutsu and items in 3 slots (💾) and bring them back with one tap (📂).',
   ] },
   { v: '0.25.0', date: '13 Dec 2026', notice: true, title: 'The Santa Claws Christmas quest', items: [
-    '<b>🎄 Santa Claws</b>, a 3-part Christmas quest, a priority mission your Kage gives you personally at the Kage Tower, open <b>20 December to 6 January</b>.',
+    '<b>🎄 Santa Claws</b>, a 3-part Christmas quest, a priority mission your Kage gives you personally at the Kage Tower, open <b>until 6 January</b>.',
     '<b>Part 1:</b> hunt down 3 helper elves to learn where Santa Claws hides. <b>Part 2:</b> gather cookies and milk and leave them out to lure him. <b>Part 3:</b> defeat Santa Claws, a ninja in red who fights with frost-claws, for the limited-edition <b>🎅 2026 Edition Santa Hat</b>.',
     'Every fight scales to your level, so it is a fair challenge whether you are an Academy student or a Jonin.',
     '<b>🍬 Candy canes</b> drop from the quest and now and then from missions and quests. Eat a <b>red</b> one for energy that refills 30% faster for 30 minutes, or a <b>green</b> one for 25% more XP for 30 minutes.',
   ] },
   { v: '0.24.0', date: '13 Dec 2026', notice: true, title: 'Double XP weekends, the winter festival, Chunin missions and homes', items: [
     '<b>⚡ Double XP weekends</b>: every Saturday and Sunday, Academy students and Genin earn <b>double XP</b> from training, missions, lessons and quests. Tap the chip on screen for the countdown.',
-    '<b>❄️ Winter festival</b>: snow falls on the villages from 20 December to 6 January. From 24 December to 1 January there\'s a <b>gift every day you log in</b> and double XP every day for Academy students and Genin. Collect 5 gifts for the title <b>Winter Wanderer</b>.',
+    '<b>❄️ Winter festival</b>: snow falls on the villages until 6 January. From 24 December to 1 January there\'s a <b>gift every day you log in</b> and double XP every day for Academy students and Genin. Collect 5 gifts for the title <b>Winter Wanderer</b>.',
     '<b>📤 Share and invite</b>: after a bloodline awakens or you win a duel, make a picture of the moment with your invite link and share it in one tap.',
     'New ninjas now go straight to their <b>first fight</b> at the Academy before training.',
     '<b>3 new Chunin missions</b>: The Ronin of Red Bridge (level 20), Hounds of the Burned Hills (level 24) and The Archer of Crow Tower (level 28), so a new B-rank mission opens every two levels.',

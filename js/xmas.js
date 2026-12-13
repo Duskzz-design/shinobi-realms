@@ -1,5 +1,5 @@
 // v0.25.0: the Santa Claws Christmas quest (server: supabase/p52_santa_claws.sql).
-// Kage Tower priority mission. Three parts, 20 December to 6 January:
+// Kage Tower priority mission. Three parts, open until 6 January 2027:
 //   1. hunt three helper elves, 2. gather cookies and milk and leave them out, 3. fight Santa Claws for the 2026 Edition Santa Hat.
 // Candy canes drop along the way: red = energy refills faster, green = bonus XP.
 import * as net from './net.js';
@@ -59,7 +59,7 @@ export function openXmas(root, char, { onChange, onFight } = {}) {
     const p = info.part, f = info.foe || {};
     const ends = info.ends_at ? `Open for another <b>${left(new Date(info.ends_at).getTime() - now())}</b>` : '';
     let main = '';
-    if (!info.active && !info.done) main = `<p>The Santa Claws quest runs from <b>20 December to 6 January</b>. Come back then, ninja!</p>`;
+    if (!info.active && !info.done) main = `<p>The Santa Claws quest is closed for now. See you next Christmas, ninja!</p>`;
     else if (p === 1) main = `<div class="xm-story"><b>Part 1: The Helper Elves</b><p>${esc(char.name)}, the Kage chose you for this. Santa Claws, a ninja in red who fights with frost-claws, has been seen near the village. His helper elves scurry about with sacks of gifts. Hunt them down and make them talk.</p></div>
       <p class="xm-prog">🧝 Elves caught: <b>${info.elves} / 3</b></p>
       <button class="btn primary" data-fight="elf" ${busy ? 'disabled' : ''}>🧝 Hunt a helper elf</button>

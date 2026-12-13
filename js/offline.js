@@ -763,7 +763,7 @@ function xmasInfoOf(c) {
 export function mockXmas(a) {
   const c = JSON.parse(sessionStorage.getItem('mockChar')), op = typeof a === 'string' ? a : a.op, x = xmasX(c), save = () => sessionStorage.setItem('mockChar', JSON.stringify(c));
   if (op === 'info') return xmasInfoOf(c);
-  if (!xmasActive()) throw new Error('The Santa Claws quest is only open from 20 December to 6 January.');
+  if (!xmasActive()) throw new Error('The Santa Claws quest is only open until 6 January.');
   if (op === 'gather') {
     if (x.elves < 3) throw new Error('Find the three helper elves first.');
     if (x.offered) throw new Error('The treats are already out. Santa Claws is on his way!');
@@ -782,7 +782,7 @@ export function mockXmas(a) {
   throw new Error('Unknown request.');
 }
 export function mockStartXmas(c, what) {
-  if (!xmasActive()) throw new Error('The Santa Claws quest is only open from 20 December to 6 January.');
+  if (!xmasActive()) throw new Error('The Santa Claws quest is only open until 6 January.');
   const x = enrich(c), xs = xmasX(c), boss = what === 'santa';
   if (xs.done) throw new Error('You already beat Santa Claws this year!');
   if (boss && !xs.offered) throw new Error('Santa Claws has not come out yet. Leave out the cookies and milk first.');
