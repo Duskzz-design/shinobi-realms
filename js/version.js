@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.27.1';
+export const VERSION = '0.27.2';
 
 export const CHANGES = [
+  { v: '0.27.2', date: '13 Dec 2026', notice: false, title: 'Saved loadouts follow your account', items: [
+    'Your 3 saved jutsu loadouts are now kept on your <b>account</b>, so they are there on every phone, tablet or computer you log in from. Loadouts you saved before are moved over automatically.',
+  ] },
   { v: '0.27.1', date: '13 Dec 2026', notice: false, title: 'Edit your jutsu loadout any time', items: [
     '<b>🎒 My jutsu loadout</b> is now in ☰ Menu: choose which jutsu and items you bring into fights without waiting for a battle, and save up to 3 loadouts to swap between.',
   ] },

@@ -33,9 +33,17 @@ export function openLoadout(root, char, opts) {
     try { const me = await net.setLoadout(jutsu, items); if (me) Object.assign(char, me, { _loadedAt: Date.now() }); } catch (e) { toast(e.message); }
     el.remove(); if (edit) toast('Loadout saved. It will be used in your next fights.', 'ok'); opts.onReady && opts.onReady();
   }
-  // v0.26.0: three saved loadouts per ninja, kept on this device
+  // v0.27.2: three saved loadouts belong to the account (characters.loadout.presets), so every device sees them.
+  // Presets saved on this device by v0.26.0/v0.27.1 are moved to the account the first time.
   const PKEY = 'sr-loadouts-' + (char.id || char.name || 'x');
-  const presets = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } };
+  const clean = (o) => { const r = {}; for (const n of [1, 2, 3]) { const v = o && o[n]; if (v && Array.isArray(v.j) && Array.isArray(v.i)) r[n] = { j: v.j.slice(0, 8), i: v.i.slice(0, 3) }; } return r; };
+  let pres = clean((char.loadout && char.loadout.presets) || {});
+  if (!Object.keys(pres).length) { try { const old = clean(JSON.parse(localStorage.getItem(PKEY))); if (Object.keys(old).length) { pres = old; net.setLoadoutPresets(pres).then((me) => { if (me) Object.assign(char, me); localStorage.removeItem(PKEY); }).catch(() => {}); } } catch (e) {} }
+  const presets = () => pres;
+  async function savePresets(next) {
+    const before = pres; pres = next; render();
+    try { const me = await net.setLoadoutPresets(next); if (me) Object.assign(char, me); } catch (e) { pres = before; render(); toast(e.message); }
+  }
   function render() {
     const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     const jl = char.jutsu || {};
@@ -60,7 +68,7 @@ export function openLoadout(root, char, opts) {
       else jutsu.push(id);
       render();
     }));
-    body.querySelectorAll('[data-save]').forEach((b) => (b.onclick = () => { const all = presets(); all[b.dataset.save] = { j: [...jutsu], i: [...items] }; try { localStorage.setItem(PKEY, JSON.stringify(all)); toast(`Saved as loadout ${b.dataset.save}.`, 'ok'); } catch (e) { toast('Could not save on this device.'); } render(); }));
+    body.querySelectorAll('[data-save]').forEach((b) => (b.onclick = () => { savePresets({ ...presets(), [b.dataset.save]: { j: [...jutsu], i: [...items] } }); toast(`Saved as loadout ${b.dataset.save}.`, 'ok'); }));
     body.querySelectorAll('[data-load]').forEach((b) => (b.onclick = () => { const sv = presets()[b.dataset.load]; if (!sv) return; jutsu = sv.j.filter((id) => known.includes(id)).slice(0, slots); items = sv.i.filter((id) => owned[id] > 0).slice(0, G.ITEM_SLOTS); render(); }));
     body.querySelectorAll('[data-it]').forEach((b) => (b.onclick = () => {
       const id = b.dataset.it;

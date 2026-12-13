@@ -583,8 +583,12 @@ export async function setSleep(on) {
 
 // ---------- loadout and items ----------
 export async function setLoadout(jutsu, items) {
-  if (OFFLINE) { const c = mockChar(); c.loadout = { jutsu, items }; saveMock(c); return loadCharacter(); }
+  if (OFFLINE) { const c = mockChar(); c.loadout = { ...(c.loadout || {}), jutsu, items }; saveMock(c); return loadCharacter(); }
   const { data, error } = await sb.rpc('set_loadout', { p_jutsu: jutsu, p_items: items }); if (error) throw rpcErr(error); return data;
+}
+export async function setLoadoutPresets(presets) {
+  if (OFFLINE) { const c = mockChar(); c.loadout = { ...(c.loadout || {}), presets }; saveMock(c); return loadCharacter(); }
+  const { data, error } = await sb.rpc('set_loadout_presets', { p_presets: presets }); if (error) throw rpcErr(error); return data;
 }
 export async function buyItem(item, qty = 1) {
   if (OFFLINE) {
