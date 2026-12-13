@@ -91,6 +91,7 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mProfile">My Ninja & training</button>
       <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
       <button class="btn ghost" id="mClan">🏯 Clan</button>
+      <button class="btn ghost" id="mLoadout">🎒 My jutsu loadout</button>
       <button class="btn ghost" id="mHome">🏠 My Home</button>
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
@@ -346,6 +347,7 @@ export async function enterWorld(app, char, hooks) {
   // v0.25.0 Christmas quest: the menu entry shows during the festival (and afterwards to anyone who finished it)
   function xmasOpen() { openXmas(root, char, { onChange: () => refreshPlate(), onFight: (what) => startBattle(null, () => net.startXmas(what), (r) => { if (!r || !r.train) xmasOpen(); }) }); }
   window.__xmasOpen = xmasOpen;
+  root.querySelector('#mLoadout').onclick = () => { menu.hidden = true; openLoadout(root, char, { edit: true, title: 'My jutsu loadout', sub: 'Choose which jutsu and items you bring into fights. Save up to 3 loadouts with 💾 to swap between them quickly.', onReady: () => {} }); };
   root.querySelector('#mHome').onclick = () => { menu.hidden = true; openHome(root, char, { onChange: () => refreshPlate() }); };
   root.querySelector('#mInvite').onclick = () => { menu.hidden = true; openInvite(root, char, { onSave: () => openSaveNinja(root, char) }); };
   root.querySelector('#wakeBtn').onclick = () => toggleSleep(false);

@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.27.0';
+export const VERSION = '0.27.1';
 
 export const CHANGES = [
+  { v: '0.27.1', date: '13 Dec 2026', notice: false, title: 'Edit your jutsu loadout any time', items: [
+    '<b>🎒 My jutsu loadout</b> is now in ☰ Menu: choose which jutsu and items you bring into fights without waiting for a battle, and save up to 3 loadouts to swap between.',
+  ] },
   { v: '0.27.0', date: '13 Dec 2026', notice: true, title: 'Homes refill your energy, sleep at home, teas retire', items: [
     '<b>🏠 Homes</b> now also make your energy refill faster (Hut +10%, House +20%, Manor +30%). <b>Go to sleep</b> at home and energy refills even faster (×1.5, ×2 or ×2.5). Wake up to train or do missions.',
     '<b>🍵 Teas are gone</b> from the Ramen Shop. Homes and sleep take their place.',
