@@ -59,11 +59,11 @@ export function enrich(c) {
   enrichEl(c); c.element2_prog = c.element2_prog || 0;
   const ri = Math.max(0, RANKS.indexOf(c.rank));
   c.energy_at = c.energy_at || Date.now();
-  const ecap = 100 + 10 * Math.max(0, Math.min(3, c.home | 0)), energy = Math.min(ecap, c.energy + Math.floor((Date.now() - c.energy_at) / 9000));
+  const ecap = 100 + 10 * Math.max(0, Math.min(3, c.home | 0)), energy = Math.min(ecap, c.energy + Math.floor((Date.now() - c.energy_at) / 9000 * (1 + 0.1 * (c.home | 0)) * (c.asleep_since && c.home ? 1 + 0.5 * c.home : 1)));
   c.jutsu = c.jutsu || {};
   for (const k in c.jutsu) c.jutsu[k].next = jnext(c.jutsu[k].level, k);
   const bonus = new URLSearchParams(location.search).has('bonus') ? { place: 1, mult: 1.5 } : null;
-  return { ...c, energy, energy_max: ecap, energy_regen_sec: bonus ? 6 : 9, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
+  return { ...c, energy, energy_max: ecap, energy_regen_sec: +(9 / ((bonus ? 1.5 : 1) * (1 + 0.1 * (c.home | 0)) * (c.asleep_since && c.home ? 1 + 0.5 * c.home : 1))).toFixed(2), home_regen: 1 + 0.1 * (c.home | 0), sleep_mult: c.home ? 1 + 0.5 * c.home : 1, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
     stamina_max: 40 + c.level * 3 + c.strength * 2 + c.agility * 2, chakra_max: 40 + c.level * 3 + c.intelligence * 2 + c.willpower * 2,
     craft: CR.craftLevel(c.craft_xp || 0), materials: c.materials || {}, gather_today: c.gather_day === new Date().toDateString() ? c.gather_trips || 0 : 0, gather_limit: CR.TRIPS_PER_DAY,
     stat_cap: SCAP[ri], level_cap: LCAP[ri], rank_index: ri, train_energy: 10, train_prog: c.train_prog || {}, injured_secs: Math.max(0, Math.ceil(((c.injured_until || 0) - Date.now()) / 1000)), _loadedAt: Date.now(),
@@ -727,15 +727,6 @@ export function mockBounties() {
   return { ids: b.ids, done: b.done, mult: 3 };
 }
 
-// ---------- v0.23.0 energy teas (offline mock of p39) ----------
-export function mockTea(id) {
-  const c = JSON.parse(sessionStorage.getItem('mockChar')), base = 20 + 8 * c.level;
-  const t = { green: { id: 'green', name: 'Green Tea', boost: 0.25, mins: 60, price: Math.max(15, Math.round(base * 1.5)) }, spirit: { id: 'spirit', name: 'Spirit Tea', boost: 0.5, mins: 60, price: Math.max(30, Math.round(base * 3)) } }[id];
-  if (!t) throw new Error('That tea is not on the menu.');
-  if ((c.ryo || 0) < t.price) throw new Error('Not enough ryo.');
-  c.ryo -= t.price; c.regen_boost = t.boost; c.regen_until = Date.now() + t.mins * 60e3; sessionStorage.setItem('mockChar', JSON.stringify(c));
-  return { ryo: c.ryo, energy_regen_sec: +(9 / (1 + t.boost)).toFixed(2), tea_secs: t.mins * 60, drank: t };
-}
 
 // v0.23.0 player homes (matches supabase/p47_player_homes.sql)
 export function mockHome(tier) {
@@ -785,7 +776,7 @@ export function mockXmas(a) {
   if (op === 'offer') { if (x.offered) throw new Error('The treats are already out.'); if (x.cookies < 8 || x.milk < 8) throw new Error('You need 8 cookies and 8 milk.'); x.offered = true; x.cookies -= 8; x.milk -= 8; save(); return xmasInfoOf(c); }
   if (op === 'cane') {
     if (!x.canes[a.kind]) throw new Error('You have none of those.');
-    if (a.kind === 'red') { if ((c.regen_until || 0) > Date.now() && (c.regen_boost || 0) > 0.3) throw new Error('The tea you are drinking is stronger. Keep the candy cane for later.'); c.regen_boost = 0.3; c.regen_until = Date.now() + 30 * 60e3; }
+    if (a.kind === 'red') { if ((c.regen_until || 0) > Date.now() && (c.regen_boost || 0) > 0.3) throw new Error('A stronger energy boost is already active. Keep the candy cane for later.'); c.regen_boost = 0.3; c.regen_until = Date.now() + 30 * 60e3; }
     else x.xp_until = Math.max(Date.now(), x.xp_until || 0) + 30 * 60e3;
     x.canes[a.kind]--; save(); return { ...enrich(c), xmas_info: xmasInfoOf(c) };
   }

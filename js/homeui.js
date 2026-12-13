@@ -66,17 +66,18 @@ export function openHome(root, char, { onChange } = {}) {
     body.innerHTML = `
       <div class="hm-pic"><canvas aria-label="${cur ? esc(cur.name) : 'An empty plot'}"></canvas></div>
       ${cur ? `<p class="hm-now"><b>${cur.icon} Your ${cur.name}</b><br><small>${esc(cur.desc)}</small></p>
-        <p class="hm-perk">💤 Resting at home: your energy bar holds <b>${cur.energy}</b> instead of 100.</p>`
-      : `<p>Buy a home in your village. Resting at home lets your <b>energy bar hold more</b>, so less energy goes to waste between visits.</p>`}
+        <p class="hm-perk">⚡ Your energy bar holds <b>${cur.energy}</b> instead of 100, and refills <b>${tier * 10}% faster</b>.</p>
+        <p class="hm-perk">💤 Go to sleep (☰ Menu → 💤 Go to sleep): energy refills <b>×${1 + tier * 0.5}</b> faster while you sleep. Wake up to train or do missions.</p>`
+      : `<p>Buy a home in your village. A home makes your <b>energy bar bigger</b> and your <b>energy refill faster</b>. Sleep in it and the energy comes back even faster.</p>`}
       ${nxt ? `<div class="hm-next">
           <b>${nxt.icon} ${tier ? 'Upgrade to a ' : 'Buy a '}${nxt.name}</b>
           <small>${esc(nxt.desc)}</small>
-          <span class="hm-gain">⚡ Energy bar ${homeEnergyCap(tier)} → <b>${nxt.energy}</b> · Needs <b>${RANKS[nxt.rank]}</b> rank</span>
+          <span class="hm-gain">⚡ Energy bar ${homeEnergyCap(tier)} → <b>${nxt.energy}</b> · refill +${tier * 10}% → <b>+${nxt.tier * 10}%</b> · sleeping ×${tier ? 1 + tier * 0.5 : 1} → <b>×${1 + nxt.tier * 0.5}</b> · Needs <b>${RANKS[nxt.rank]}</b> rank</span>
           <button class="btn primary" data-buy ${rankOk && ryoOk ? '' : 'disabled'}>${!rankOk ? `🔒 Reach ${RANKS[nxt.rank]} first` : `Buy for 💰 ${nxt.price.toLocaleString('en-GB')} ryo`}</button>
           ${rankOk && !ryoOk ? `<small class="hm-short">You have 💰 ${(char.ryo || 0).toLocaleString('en-GB')} ryo.</small>` : ''}
         </div>`
       : '<p class="sub">This is the finest home in the village. Decorations are coming soon.</p>'}
-      <ol class="hm-ladder">${HOMES.slice(1).map((x) => `<li class="${tier >= x.tier ? 'own' : ''}">${x.icon} <b>${x.name}</b> <small>${RANKS[x.rank]} · ${x.price.toLocaleString('en-GB')} ryo · energy bar ${x.energy}</small>${tier >= x.tier ? ' ✅' : ''}</li>`).join('')}</ol>`;
+      <ol class="hm-ladder">${HOMES.slice(1).map((x) => `<li class="${tier >= x.tier ? 'own' : ''}">${x.icon} <b>${x.name}</b> <small>${RANKS[x.rank]} · ${x.price.toLocaleString('en-GB')} ryo · energy bar ${x.energy}, refill +${x.tier * 10}%, sleep ×${1 + x.tier * 0.5}</small>${tier >= x.tier ? ' ✅' : ''}</li>`).join('')}</ol>`;
     drawHome(body.querySelector('canvas'), tier);
     body.querySelector('[data-buy]')?.addEventListener('click', async (e) => {
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Moving in…';

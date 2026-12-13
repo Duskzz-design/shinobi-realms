@@ -1024,3 +1024,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .hexb .b-tabs { display: none; }
 .mv .sty { font-size: 1.05em; margin-right: 2px; }
 .lo-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; } .lo-slot { display: inline-flex; gap: 2px; }
+.kg-prio { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; padding: 8px 10px; border: 2px solid #c43c32; background: #fff3e0; border-radius: 6px; }
+.kg-prio-t { font-size: 11px; font-weight: bold; color: #c43c32; letter-spacing: .5px; }
+.kg-prio small { color: #555; }
+.kg-prio .btn { align-self: flex-start; margin-top: 4px; }

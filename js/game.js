@@ -91,7 +91,6 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mProfile">My Ninja & training</button>
       <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
       <button class="btn ghost" id="mClan">🏯 Clan</button>
-      <button class="btn ghost" id="mXmas" hidden>🎄 Santa Claws quest</button>
       <button class="btn ghost" id="mHome">🏠 My Home</button>
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
@@ -323,6 +322,7 @@ export async function enterWorld(app, char, hooks) {
   function refreshSleep() {
     const z = !!char.asleep_since;
     root.querySelector('#sleepBar').hidden = !z;
+    root.querySelector('#sleepBar span').textContent = 'You are asleep: nobody can challenge or attack you. You can chat and look around, but not fight, train or do missions. ' + (char.home ? `Your energy refills ×${1 + 0.5 * char.home} faster while you sleep at home.` : 'Buy a home to refill energy faster while you sleep.');
     root.querySelector('#mSleep').textContent = z ? '☀️ Wake up' : '💤 Go to sleep';
     root.classList.toggle('asleep', z);
   }
@@ -345,8 +345,6 @@ export async function enterWorld(app, char, hooks) {
   root.querySelector('#mClan').onclick = () => { menu.hidden = true; openClan(root, char, { onChange: () => refreshClan(true), openProfile: (uid) => openProfile(root, { userId: uid }) }); };
   // v0.25.0 Christmas quest: the menu entry shows during the festival (and afterwards to anyone who finished it)
   function xmasOpen() { openXmas(root, char, { onChange: () => refreshPlate(), onFight: (what) => startBattle(null, () => net.startXmas(what), (r) => { if (!r || !r.train) xmasOpen(); }) }); }
-  root.querySelector('#mXmas').onclick = () => { menu.hidden = true; xmasOpen(); };
-  net.xmasInfo().then((x) => { if (x && (x.active || x.done)) { root.querySelector('#mXmas').hidden = false; if (x.active && !x.done) root.querySelector('#menuBtn')?.classList.add('xm-dot'); } }).catch(() => {});
   window.__xmasOpen = xmasOpen;
   root.querySelector('#mHome').onclick = () => { menu.hidden = true; openHome(root, char, { onChange: () => refreshPlate() }); };
   root.querySelector('#mInvite').onclick = () => { menu.hidden = true; openInvite(root, char, { onSave: () => openSaveNinja(root, char) }); };
@@ -443,7 +441,7 @@ export async function enterWorld(app, char, hooks) {
   }
   function kageTower(tab) {
     path = []; dest = null;
-    openKageTower(root, char, { challengeKage: (k) => duels.challenge({ id: k.id, name: k.name }, 'kage'), openWar: warAt }, tab);
+    openKageTower(root, char, { openXmas: xmasOpen, challengeKage: (k) => duels.challenge({ id: k.id, name: k.name }, 'kage'), openWar: warAt }, tab);
   }
   function worldMap(focus) {
     path = []; dest = null;

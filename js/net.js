@@ -577,7 +577,7 @@ export const warLeave = (war) => vrpc('war_leave', { p_war: war }).catch(() => {
 
 // ---------- sleep ----------
 export async function setSleep(on) {
-  if (OFFLINE) { const c = mockChar(); c.asleep_since = on ? new Date().toISOString() : null; saveMock(c); return loadCharacter(); }
+  if (OFFLINE) { const c = mockChar(); c.energy = Math.min(100 + 10 * (c.home | 0), c.energy + Math.floor((Date.now() - (c.energy_at || Date.now())) / 9000 * (1 + 0.1 * (c.home | 0)) * (c.asleep_since && c.home ? 1 + 0.5 * c.home : 1))); c.energy_at = Date.now(); c.asleep_since = on ? new Date().toISOString() : null; saveMock(c); return loadCharacter(); }
   const { data, error } = await sb.rpc('set_sleep', { p_on: !!on }); if (error) throw rpcErr(error); return data;
 }
 
@@ -619,11 +619,6 @@ export const toolUpgrade = (spot) => craftCall('tool_upgrade', { p_spot: spot },
 export const craftItem = (recipe, times = 1) => craftCall('craft_item', { p_recipe: recipe, p_times: times }, 'craftItem');
 export const forgeStart = (recipe) => craftCall('forge_start', { p_recipe: recipe }, 'forgeStart');
 export const forgeCollect = () => craftCall('forge_collect', {}, 'forgeCollect');
-// v0.23.0: energy teas (supabase/p39_energy_tea.sql)
-export async function buyTea(tea) {
-  if (OFFLINE) return (await import('./offline.js')).mockTea(tea);
-  const { data, error } = await sb.rpc('buy_tea', { p_tea: tea }); if (error) throw rpcErr(error); return data;
-}
 // v0.23.0: player homes (server: supabase/p47_player_homes.sql)
 export async function homeBuy(tier) {
   if (OFFLINE) return (await import('./offline.js')).mockHome(tier);

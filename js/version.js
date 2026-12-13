@@ -4,15 +4,20 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.26.0';
+export const VERSION = '0.27.0';
 
 export const CHANGES = [
+  { v: '0.27.0', date: '13 Dec 2026', notice: true, title: 'Homes refill your energy, sleep at home, teas retire', items: [
+    '<b>🏠 Homes</b> now also make your energy refill faster (Hut +10%, House +20%, Manor +30%). <b>Go to sleep</b> at home and energy refills even faster (×1.5, ×2 or ×2.5). Wake up to train or do missions.',
+    '<b>🍵 Teas are gone</b> from the Ramen Shop. Homes and sleep take their place.',
+    'The Santa Claws quest is now a <b>priority mission from your Kage</b>: open the Kage Tower to take it.',
+  ] },
   { v: '0.26.0', date: '13 Dec 2026', notice: false, title: 'All your jutsu in one list, and saved loadouts', items: [
     '<b>⚔️ One jutsu list in battle</b>: no more tabs. Every jutsu you brought is shown together, each marked with its style icon (👊 🗡️ 🌀 👁️).',
     '<b>🎒 Saved loadouts</b>: on the Prepare for battle screen you can save your picks of jutsu and items in 3 slots (💾) and bring them back with one tap (📂).',
   ] },
   { v: '0.25.0', date: '13 Dec 2026', notice: true, title: 'The Santa Claws Christmas quest', items: [
-    '<b>🎄 Santa Claws</b>, a 3-part Christmas quest for every ninja from Academy student to Jonin (☰ Menu → 🎄 Santa Claws quest), open <b>20 December to 6 January</b>.',
+    '<b>🎄 Santa Claws</b>, a 3-part Christmas quest for every ninja from Academy student to Jonin (a priority mission from your Kage, at the Kage Tower), open <b>20 December to 6 January</b>.',
     '<b>Part 1:</b> hunt down 3 helper elves to learn where Santa Claws hides. <b>Part 2:</b> gather cookies and milk and leave them out to lure him. <b>Part 3:</b> defeat Santa Claws, a ninja in red who fights with frost-claws, for the limited-edition <b>🎅 2026 Edition Santa Hat</b>.',
     'Every fight scales to your level, so it is a fair challenge whether you are an Academy student or a Jonin.',
     '<b>🍬 Candy canes</b> drop from the quest and now and then from missions and quests. Eat a <b>red</b> one for energy that refills 30% faster for 30 minutes, or a <b>green</b> one for 25% more XP for 30 minutes.',

@@ -1,5 +1,5 @@
 // v0.25.0: the Santa Claws Christmas quest (server: supabase/p52_santa_claws.sql).
-// ☰ Menu → 🎄 Santa Claws. Three parts, open to every rank, 20 December to 6 January:
+// Kage Tower priority mission. Three parts, open to every rank, 20 December to 6 January:
 //   1. hunt three helper elves, 2. gather cookies and milk and leave them out, 3. fight Santa Claws for the 2026 Edition Santa Hat.
 // Candy canes drop along the way: red = energy refills faster, green = bonus XP.
 import * as net from './net.js';
@@ -23,7 +23,7 @@ export function xmasResultHTML(x) {
   if (!x) return '';
   const canes = Object.entries(x.canes || {}).filter(([, n]) => n > 0).map(([k, n]) => `${gearIconHTML(CANES[k].icon, 22)} ${n} ${CANES[k].name}${n > 1 ? 's' : ''}`).join(', ');
   if (x.what === 'elf') return `<p class="lvl">🧝 Helper elf ${x.elves} of 3 caught!</p><p class="xm-clue">${esc(CLUES[Math.min(2, (x.elves || 1) - 1)])}</p>
-    ${x.elves >= 3 ? '<p class="lvl">🗺️ You know where Santa Claws is hiding. Next: gather cookies and milk to lure him out. (☰ Menu → 🎄 Santa Claws)</p>' : ''}${canes ? `<p class="drops">🍬 Found: ${canes}</p>` : ''}`;
+    ${x.elves >= 3 ? '<p class="lvl">🗺️ You know where Santa Claws is hiding. Next: gather cookies and milk to lure him out. (Kage Tower → Priority mission)</p>' : ''}${canes ? `<p class="drops">🍬 Found: ${canes}</p>` : ''}`;
   if (x.hat) return `<div class="xm-hat">${gearIconHTML('santa_hat_2026', 64)}</div><p class="lvl">🎅 <b>You defeated Santa Claws!</b><br>You won the <b>2026 Edition Santa Hat</b> (limited edition!) and the title <b>${esc(x.title)}</b>.<br>Wear it from ☰ Menu → Equipment.</p>${canes ? `<p class="drops">🍬 Found: ${canes}</p>` : ''}`;
   return '';
 }

@@ -26,11 +26,12 @@ export function openKageTower(root, char, hooks = {}, startTab = 'wars') {
   el.querySelector('[data-x]').onclick = close;
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
   const body = el.querySelector('.kg-body');
-  let tab = startTab, data = null, busy = false;
+  let tab = startTab, data = null, busy = false, xm = null;
 
   async function load() {
     try { data = await net.villageInfo(); } catch (e) { data = { error: e.message }; }
     render();
+    try { const x = await net.xmasInfo(); if (x && (x.active || x.done)) { xm = x; render(); } } catch {}
   }
   async function act(fn, ok) {
     if (busy) return; busy = true;
@@ -123,9 +124,11 @@ export function openKageTower(root, char, hooks = {}, startTab = 'wars') {
     if (!data) { body.innerHTML = '<div class="spinner"></div>'; return; }
     if (data.error) { body.innerHTML = `<p class="sub">${esc(data.error)}</p>`; return; }
     const tabs = [['wars', '🏆 Wars'], ['village', `👑 ${VILLAGES[data.mine].short}`], ['room', '⚔️ War Room'], ['anbu', '🎭 ANBU']];
-    body.innerHTML = `<div class="ttabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div>
+    const xmBanner = xm && hooks.openXmas ? `<div class="kg-prio"><span class="kg-prio-t">📜 PRIORITY MISSION from the ${esc(VILLAGES[data.mine].short)} Kage</span><b>🎄 Santa Claws</b><small>${xm.done ? 'Completed. Thank you, hero!' : 'The Kage needs a ninja to track down Santa Claws before Christmas. Every rank may take it.'}</small><button class="btn small primary" data-xmas>${xm.done ? 'View' : xm.part > 1 || xm.elves ? 'Continue mission' : 'Accept mission'}</button></div>` : '';
+    body.innerHTML = `${xmBanner}<div class="ttabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div>
       ${tab === 'wars' ? boardTab() : tab === 'village' ? villageTab() : tab === 'room' ? warTab() : anbuTab()}`;
     body.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; if (tab === 'anbu' && !anbu) loadAnbu(); render(); }));
+    body.querySelector('[data-xmas]') && (body.querySelector('[data-xmas]').onclick = () => hooks.openXmas());
     if (tab === 'anbu') wireAnbu();
     body.querySelectorAll('[data-em]').forEach((s) => s.appendChild(emblem(s.dataset.em, 16)));
     body.querySelectorAll('canvas[data-look]').forEach((cv) => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; try { drawNinjaFit(cv, JSON.parse(cv.dataset.look)); } catch {} });
