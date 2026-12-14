@@ -565,6 +565,7 @@ export function pvpScale(level) {
   return PVP_TABLE[PVP_TABLE.length - 1][1];
 }
 // expected / rolled damage of move m from u to t
+const FATIGUE_FROM = 25; // duels: round after which hits grow 6% stronger each round
 export function damage(s, u, t, m, roll = true) {
   let base;
   if (u.npc) base = u.atk * (m.f || 1) * (roll ? 0.85 + rand(s) * 0.3 : 1);
@@ -586,7 +587,9 @@ export function damage(s, u, t, m, roll = true) {
   if (el && t.gear && t.gear.resist && t.gear.resist[el]) mult *= 1 - t.gear.resist[el];
   mult *= (1 + bloodBonus(u, 'dmg')) * (1 - bloodBonus(t, 'dr'));
   if (s.pvp && (!u.npc || u.summon) && (!t.npc || t.summon)) mult *= pvpScale(u.level); // ninja vs ninja (and their summons): longer, more tactical duels
-  return { dmg: Math.max(1, Math.round(base * mult - defenceOf(t) * 0.5)), mult: elementMult(el, t.elements[0]) };
+  if (s.pvp && s.turn > FATIGUE_FROM && !u.npc) mult *= 1 + (s.turn - FATIGUE_FROM) * 0.06; // v0.27.4: duels that drag on get more dangerous every round, so nobody can out-heal forever
+  const raw = base * mult; // v0.27.4: armour can soak at most 80% of a blow, so high-level duels cannot stall at 1-2 damage a hit
+  return { dmg: Math.max(1, Math.round(Math.max(raw * 0.2, raw - defenceOf(t) * 0.5))), mult: elementMult(el, t.elements[0]) };
 }
 
 // ---------- actions ----------
