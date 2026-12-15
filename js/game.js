@@ -407,6 +407,13 @@ export async function enterWorld(app, char, hooks) {
     // v0.23.0: link a new ninja to the friend who invited them, and pay the invite reward at Genin
     if (!invitesRun) await runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } });
     invitesRun = true;
+    try { // v0.34.1 Arena seasons: last month's top 10 collect their prize
+      const z = await net.arenaSeasonClaim();
+      if (z && z.claimed) {
+        if (typeof z.new_ryo === 'number') { char.ryo = z.new_ryo; refreshPlate(); }
+        queueModal(`<div class="dp-ico">🏟️</div><h3>Arena season: ${esc(z.season)}</h3><p>You finished <b>#${z.place}</b> among the ${esc(z.rank)} ninja and win <b>${Number(z.ryo).toLocaleString('en-GB')} ryo</b>!</p>${z.title ? `<p>🏆 New title: <b>${esc(z.title)}</b>. Pick it on your profile.</p>` : ''}`);
+      }
+    } catch {}
     try {
       const a = await net.checkAchievements();
       if (a && a.new && a.new.length) {

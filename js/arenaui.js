@@ -25,7 +25,8 @@ export function openArena(root, char) {
     const acad = char.rank === 'Academy Student' ? `<div class="ar-mybonus acad">🎓 <b>Academy students can't enter the Arena.</b> Practise in the sparring lessons at the Academy, then pass the Genin exam to compete.</div>` : '';
     return `${acad}${mine}<div class="ar-bonus"><b>Daily rewards:</b> finish in your rank's <b>top 10</b> today to win ryo and faster energy all day tomorrow.
       <div class="ar-tiers">${BONUS.map(([a, b2, m, ryo]) => `<span>${a === b2 ? `#${a}` : `#${a}–${b2}`} <b>${m} ⚡ · ${ryo} 💰</b></span>`).join('')}</div>
-      <small>Ryo shown for Genin; Chunin win double, Jonin four times as much. Ranked by Arena points won in duels today (losses count against you). Resets at midnight, UK time.</small></div>`;
+      <small>Ryo shown for Genin; Chunin win double, Jonin four times as much. Ranked by Arena points won in duels today (losses count against you). Resets at midnight, UK time.</small>
+      <div class="ar-tiers"><span><b>🏆 Monthly season:</b> the top 10 of each month win ryo (#1 20,000, #2 12,000, #3 8,000, #4-10 3,000, same rank multipliers) and the #1 of each rank earns an Arena Champion title. Collect it when you log in after the month ends.</span></div></div>`;
   }
   async function load() {
     loading = true; render();

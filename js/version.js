@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.34.0';
+export const VERSION = '0.35.0';
 
 export const CHANGES = [
+  { v: '0.35.0', date: '16 Dec 2026', notice: true, title: 'Arena seasons, more badges, stronger chat filter', items: [
+    '<b>🏟️ Arena seasons:</b> every month is a season. The top 10 of each rank win ryo when it ends (1st 20,000, 2nd 12,000, 3rd 8,000, 4th to 10th 3,000; Chunin win double, Jonin four times), and the winner of each rank gets an <b>Arena Champion</b> title.',
+    '<b>🏅 Four more badges:</b> Jutsu Master (a jutsu at level 10), Summon Master (a summon at level 8), Fully Forged (a whole crafted armour set) and Stormbound (the whole Storm-Forged set).',
+    '<b>💬 Stronger chat filter:</b> rude words are now caught even when letters are swapped for numbers and symbols, or spaced out one by one.',
+  ] },
   { v: '0.34.0', date: '16 Dec 2026', notice: true, title: 'Clan ranking, Battle Cry and crafted tonics', items: [
     '<b>🏆 Clan ranking:</b> a new Ranking tab in your clan shows the top clans this week and last week, scored by fights their members win. The top 3 of each week win 6,000, 4,000 and 2,000 ryo for their clan bank.',
     '<b>📣 Battle Cry</b> (Chunin taijutsu): you or a teammate up to 3 hexes away deal 30% more damage for 2 turns. The damage role\'s partner for tanks (Provoke) and healers (Mending Light) in boss raids.',
