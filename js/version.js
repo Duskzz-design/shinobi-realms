@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.33.0';
+export const VERSION = '0.34.0';
 
 export const CHANGES = [
+  { v: '0.34.0', date: '16 Dec 2026', notice: true, title: 'Clan ranking, Battle Cry and crafted tonics', items: [
+    '<b>🏆 Clan ranking:</b> a new Ranking tab in your clan shows the top clans this week and last week, scored by fights their members win. The top 3 of each week win 6,000, 4,000 and 2,000 ryo for their clan bank.',
+    '<b>📣 Battle Cry</b> (Chunin taijutsu): you or a teammate up to 3 hexes away deal 30% more damage for 2 turns. The damage role\'s partner for tanks (Provoke) and healers (Mending Light) in boss raids.',
+    '<b>🧃 Tonics</b>, crafted at the Forge: Tonic of Might (+30% damage, 2 turns, Chunin), Iron Skin Tonic (much less damage taken, 1 turn, Chunin) and Eagle Eye Tonic (better aim and crits, 3 turns, Jonin).',
+  ] },
   { v: '0.33.0', date: '16 Dec 2026', notice: false, title: 'Seven new achievements', items: [
     '<b>New badges with ryo prizes:</b> 🏠 Home Sweet Home (buy a home), 🏰 Palace Dweller (own the Palace, 20,000 ryo), 🛡️ Clan Member, 👑 Clan Founder, 🧬 Awakened (a bloodline), 💎 Chosen Blood (an S-tier bloodline) and 🌩️ Legend Forged (own Stormbrand). If you already qualify, you get them the next time the game checks.',
   ] },
