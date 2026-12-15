@@ -1,3 +1,4 @@
+import { openSoundSettings } from './sound.js';
 import { BODY_FAMILY } from './fonts.js';
 // The live village: movement, camera, other players, chat, interactions.
 import * as net from './net.js';
@@ -96,6 +97,7 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
       <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
+      <button class="btn ghost" id="mSound">🔊 Sound</button>
       <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
       <button class="btn ghost" id="mSleep">💤 Go to sleep</button>
       <button class="btn ghost" id="mUnmute" hidden>🔊 Unmute everyone</button>
@@ -313,6 +315,7 @@ export async function enterWorld(app, char, hooks) {
       };
     });
   };
+  root.querySelector('#mSound').onclick = () => { menu.hidden = true; openSoundSettings(root); };
   root.querySelector('#mAccount').onclick = () => {
     menu.hidden = true;
     showModal(`<h3>⚙️ Account settings</h3>

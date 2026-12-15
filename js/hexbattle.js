@@ -1,3 +1,4 @@
+import { sfx, sfxStyle } from './sound.js';
 import { xmasResultHTML } from './xmas.js';
 import { TITLE_FAMILY, BODY_FAMILY, isTitleFamily } from './fonts.js';
 // Hex tactical battle screen (missions and exams). The battle server decides every roll; this file draws and animates.
@@ -305,10 +306,12 @@ export function battleView(root, char, cfg) {
         if (ev.self) lg.push(ev.self.map((k) => `${G.STATUS[k].icon} ${G.STATUS[k].label}`).join(', '));
         if (ev.cured) { float(ev.who, ev.cured.length ? '✨ Cleansed' : '✨ Nothing to clear', '#9fe0a0', 14); u.effects = (u.effects || []).filter((x) => !ev.cured.includes(x.k)); }
         if (ev.self) ev.self.forEach((k, i) => setTimeout(() => float(ev.who, G.STATUS[k].icon + ' ' + G.STATUS[k].label, '#ffe07a', 12 + i * 10), i * 150));
+        sfxStyle(ev.style); if (ev.heal) sfx('heal');
         for (const hit of ev.hits || []) {
           if (hit.sub) { lg.push(`${whoN(hit.who)} escaped with 🪵 Substitution`); const v = unit(hit.who); float(hit.who, '🪵 Substitution!', '#ffe07a'); if (hit.to) { v.c = hit.to[0]; v.r = hit.to[1]; } say(`<b>${esc(v.name)}</b> swapped with a log and vanished!`); continue; }
           if (hit.dispelled) { float(hit.who, hit.dispelled.length ? '🚫 Dispelled!' : '🚫 Nothing to dispel', '#e0a0ff'); const v = unit(hit.who); v.effects = (v.effects || []).filter((x) => !hit.dispelled.includes(x.k)); continue; }
-          if (!hit.hit) { float(hit.who, hit.dodge ? 'DODGE' : 'MISS', hit.dodge ? '#9fe0a0' : '#c9ccd4'); lg.push(hit.dodge ? `${whoN(hit.who)} dodged` : `missed ${hit.who === MY ? 'you' : whoN(hit.who)}`); continue; }
+          if (!hit.hit) { sfx('miss'); float(hit.who, hit.dodge ? 'DODGE' : 'MISS', hit.dodge ? '#9fe0a0' : '#c9ccd4'); lg.push(hit.dodge ? `${whoN(hit.who)} dodged` : `missed ${hit.who === MY ? 'you' : whoN(hit.who)}`); continue; }
+          sfx(hit.crit ? 'crit' : 'hit');
           const v = unit(hit.who); v.hp = Math.max(0, v.hp - hit.dmg); fx.hurt = { who: hit.who, start: t };
           if (hit.absorbed) { float(hit.who, `🫧 -${hit.absorbed}`, '#7cc4ff', 28); if (hit.shieldBroken) { v.effects = (v.effects || []).filter((x) => x.k !== 'shield'); setTimeout(() => float(hit.who, '🫧 Barrier broken', '#7cc4ff', 40), 250); } }
           if (hit.moved) { v.c = hit.moved[0]; v.r = hit.moved[1]; fx.anim[hit.who] = t; }
@@ -348,9 +351,9 @@ export function battleView(root, char, cfg) {
       } else if (ev.t === 'heal') { const u = unit(ev.who); u.hp = Math.min(u.hpmax, u.hp + ev.amount); float(ev.who, `💚 +${ev.amount}`, '#7ce08a'); log(ev.by ? `${whoN(ev.by)} healed ${whoN(ev.who)} for ${ev.amount}.` : `${whoN(ev.who)} regenerated ${ev.amount}.`, sideOf(ev.who)); cards(); await pause(380);
       } else if (ev.t === 'stunned') { float(ev.who, '💫 Stunned!', '#ffe07a'); log(`💫 ${whoN(ev.who)} ${ev.who === MY ? 'are' : 'is'} stunned and lose${ev.who === MY ? '' : 's'} the turn.`, sideOf(ev.who) === 'me' ? 'foe' : 'me'); await pause(450);
       } else if (ev.t === 'turn') { eng.side = ev.who; log(`${ev.who === MY ? 'Your turn' : esc(eng.units[ev.who].name) + "'s turn"}`, 'turn'); showBanner(ev.who === MY ? 'Your turn' : cfg.duel || cfg.raid ? turnName(ev.who) : 'Enemy turn', ev.who === MY ? 'a' : 'b'); cards(); await pause(ev.who !== MY ? 500 : 250);
-      } else if (ev.t === 'down') { unit(ev.who).hp = 0; float(ev.who, '💀 Down!', '#ff8f7a'); say(ev.who === MY ? '<span class="bad">You are down!</span>' : `${esc(unit(ev.who).name)} is down!`); cards(); await pause(500);
+      } else if (ev.t === 'down') { sfx('ko'); unit(ev.who).hp = 0; float(ev.who, '💀 Down!', '#ff8f7a'); say(ev.who === MY ? '<span class="bad">You are down!</span>' : `${esc(unit(ev.who).name)} is down!`); cards(); await pause(500);
       } else if (ev.t === 'timeout') { float(ev.who, '⏱ Too slow!', '#ff8f7a'); say(ev.who === MY ? `<span class="bad">Time ran out: your turn was skipped (${ev.n}/3).</span>` : `${esc(name)} ran out of time (${ev.n}/3).`); await pause(600);
-      } else if (ev.t === 'end') { if (!eng.raid) fx.dead = ev.winner === 'a' ? 'b' : 'a'; fx.deadAt = t; await pause(1500); }
+      } else if (ev.t === 'end') { if (!eng.raid) fx.dead = ev.winner === 'a' ? 'b' : 'a'; sfx((eng.raid ? ev.winner === team() : fx.dead !== MY) ? 'win' : 'lose'); fx.deadAt = t; await pause(1500); }
     }
   }
   function shoot(from, to, col, kind, big) {
