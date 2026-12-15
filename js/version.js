@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.32.0';
+export const VERSION = '0.33.0';
 
 export const CHANGES = [
+  { v: '0.33.0', date: '16 Dec 2026', notice: false, title: 'Seven new achievements', items: [
+    '<b>New badges with ryo prizes:</b> 🏠 Home Sweet Home (buy a home), 🏰 Palace Dweller (own the Palace, 20,000 ryo), 🛡️ Clan Member, 👑 Clan Founder, 🧬 Awakened (a bloodline), 💎 Chosen Blood (an S-tier bloodline) and 🌩️ Legend Forged (own Stormbrand). If you already qualify, you get them the next time the game checks.',
+  ] },
   { v: '0.32.0', date: '16 Dec 2026', notice: true, title: 'Seven new jutsu', items: [
     '<b>👊 Taijutsu:</b> <b>Low Kick</b> (Academy, may slow) and <b>Crushing Heel</b> (Chunin, may break armour).',
     '<b>🗡️ Bukijutsu:</b> <b>Smoke Bomb</b> (Genin, an area that may confuse) and <b>Wire Snare</b> (Chunin, may pin their feet).',

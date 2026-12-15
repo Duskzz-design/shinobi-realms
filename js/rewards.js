@@ -31,6 +31,13 @@ export const ACHIEVEMENTS = [
   { id: 'smith_15', icon: '⚒️', name: 'Master Smith', how: 'Reach crafting level 15.', ryo: 3000 },
   { id: 'recruiter', icon: '🤝', name: 'Recruiter', how: 'Invite a friend who passes the Genin exam.', ryo: 0 },
   { id: 'recruiter_5', icon: '🎌', name: 'Village Recruiter', how: 'Invite 5 friends who pass the Genin exam.', ryo: 1500 },
+  { id: 'home_1', icon: '🏠', name: 'Home Sweet Home', how: 'Buy your first home.', ryo: 500 },
+  { id: 'home_7', icon: '🏰', name: 'Palace Dweller', how: 'Own the Palace, the seventh home.', ryo: 20000 },
+  { id: 'clan_join', icon: '🛡️', name: 'Clan Member', how: 'Join a clan.', ryo: 300 },
+  { id: 'clan_leader', icon: '👑', name: 'Clan Founder', how: 'Lead a clan.', ryo: 1000 },
+  { id: 'bloodline_awake', icon: '🧬', name: 'Awakened', how: 'Awaken a bloodline.', ryo: 500 },
+  { id: 'bloodline_s', icon: '💎', name: 'Chosen Blood', how: 'Awaken an S-tier bloodline.', ryo: 3000 },
+  { id: 'legend_gear', icon: '🌩️', name: 'Legend Forged', how: 'Own a legendary weapon (Stormbrand).', ryo: 2500 },
   { id: 'devoted', icon: '📅', name: 'Devoted', how: 'Collect all 7 daily rewards in a row.', ryo: 1000 },
 ];
 export const ACH = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
