@@ -100,7 +100,7 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mSleep">💤 Go to sleep</button>
       <button class="btn ghost" id="mUnmute" hidden>🔊 Unmute everyone</button>
       <button class="btn ghost" id="mOut">Sign out</button>
-      <button class="btn ghost danger-text" id="mDelete">Delete my account</button>
+      <button class="btn ghost" id="mAccount">⚙️ Account settings</button>
       <button class="btn ghost" id="mClose">Close</button>
       <p class="ver">Shinobi Realms v${VERSION}${net.IS_TEST ? ' · test server' : ''}</p>
     </div>
@@ -298,8 +298,7 @@ export async function enterWorld(app, char, hooks) {
   const unmuteBtn = root.querySelector('#mUnmute');
   root.querySelector('#menuBtn').addEventListener('click', () => { unmuteBtn.hidden = !muted.size; unmuteBtn.textContent = `🔊 Unmute ${muted.size} player${muted.size === 1 ? '' : 's'}`; });
   unmuteBtn.onclick = () => { muted.clear(); saveMuted(); menu.hidden = true; addMsg({ sys: true, text: 'Everyone is unmuted. New messages from them will show again.' }); };
-  root.querySelector('#mDelete').onclick = () => {
-    menu.hidden = true;
+  const openDeleteAccount = () => {
     showModal(`<h3>Delete my account</h3>
       <p>This permanently deletes <b>${esc(char.name)}</b>, everything they own, your chat messages and your login. It cannot be undone, and we cannot bring it back.</p>
       <label class="lbl">Type your ninja's name to confirm<input id="delName" autocomplete="off" maxlength="16" placeholder="${esc(char.name)}"></label>
@@ -312,6 +311,15 @@ export async function enterWorld(app, char, hooks) {
         try { await net.deleteAccount(); await leave(); el.innerHTML = '<h3>Account deleted</h3><p>Your ninja and your data are gone. Thank you for playing Shinobi Realms.</p>'; setTimeout(() => location.reload(), 2500); }
         catch (err) { go.disabled = false; go.textContent = 'Delete everything'; go.insertAdjacentHTML('afterend', `<p class="err">${esc(err.message)}</p>`); }
       };
+    });
+  };
+  root.querySelector('#mAccount').onclick = () => {
+    menu.hidden = true;
+    showModal(`<h3>⚙️ Account settings</h3>
+      <p>Signed in as <b>${esc(char.name)}</b>.</p>
+      <p class="sub">Danger zone: deleting your account permanently removes your ninja and your data.</p>
+      <button class="btn ghost danger-text" id="accDel">Delete my account…</button>`, (el) => {
+      el.querySelector('#accDel').onclick = () => { el.querySelector('[data-close]').click(); openDeleteAccount(); };
     });
   };
   root.querySelector('#mProfile').onclick = () => { menu.hidden = true; train(); };

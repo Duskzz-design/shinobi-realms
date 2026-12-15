@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.28.2';
+export const VERSION = '0.28.3';
 
 export const CHANGES = [
+  { v: '0.28.3', date: '15 Dec 2026', notice: false, title: 'Delete my account moved', items: [
+    '"Delete my account" is no longer on the main menu. It now lives under <b>⚙️ Account settings</b>, so it is harder to tap by mistake. It still asks you to type your ninja\'s name first.',
+  ] },
   { v: '0.28.2', date: '15 Dec 2026', notice: false, title: 'A clear knockout', items: [
     'At the end of a fight the beaten ninja no longer just flickers: they tip over, turn grey and lie on the ground with stars circling, under a big <b>K.O.!</b>, before the result appears.',
   ] },
