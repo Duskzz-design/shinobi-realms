@@ -48,17 +48,40 @@ export function sfx(name) {
 }
 export const sfxStyle = (style) => sfx(style === 'genjutsu' ? 'gen' : style === 'taijutsu' ? 'tai' : style === 'bukijutsu' ? 'buki' : 'nin');
 
-// ---- music: a soft looping tune in a Japanese-sounding scale (village: slow, fights: faster with drums) ----
-const SCALE = [220, 233.1, 293.7, 329.6, 349.2, 440, 466.2, 587.3]; // A, Bb, D, E, F, A, Bb, D (in-scale)
-let mode = null, beat = 0, nextT = 0, timer = null;
-const PAT = { village: [0, 3, 2, 3, 4, 3, 2, 1, 0, 2, 3, 5, 4, 3, 2, 3], battle: [0, 0, 3, 0, 4, 0, 3, 2, 0, 0, 5, 0, 6, 5, 4, 3] };
+// ---- music: slow and tranquil, in a Japanese pentatonic scale (D E G A B). Plucked koto notes that wander through the
+// scale, a breathy bamboo flute holding long notes, and a soft low drone. Fights keep the same instruments with a quiet taiko drum.
+const D = [146.8, 164.8, 196, 220, 246.9, 293.7, 329.6, 392, 440, 493.9, 587.3]; // low D up to high D: E G A B D E G A B D
+let mode = null, beat = 0, nextT = 0, timer = null, pos = 5;
+function koto(f, t, dur, vol = 0.55) {
+  tone(f, t, dur, { type: 'triangle', vol, dest: musicGain }); tone(f * 2.004, t, dur * 0.4, { type: 'sine', vol: vol * 0.25, dest: musicGain });
+  noise(t, 0.03, { vol: 0.08, hp: 2500, dest: musicGain }); // the pluck
+}
+function flute(f, t, dur) {
+  const a = ac, o = a.createOscillator(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+  o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5; lg.gain.value = f * 0.006; lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.28, t + 0.5); g.gain.setValueAtTime(0.28, t + dur - 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(musicGain); o.start(t); lfo.start(t); o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+  noise(t, Math.min(dur, 1.2), { vol: 0.05, hp: 3500, dest: musicGain }); // breath
+}
+function pad(f, t, dur) {
+  const a = ac, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + dur + 0.1);
+}
 function schedule() {
   if (!ac || !mode) return;
-  const bpm = mode === 'battle' ? 150 : 72, step = 60 / bpm / (mode === 'battle' ? 2 : 1);
-  while (nextT < ac.currentTime + 0.5) {
-    const p = PAT[mode], n = p[beat % p.length];
-    if (mode === 'village') { if (beat % 2 === 0) tone(SCALE[n], nextT, step * 1.8, { type: 'triangle', vol: 0.5, dest: musicGain }); if (beat % 8 === 0) tone(SCALE[0] / 2, nextT, step * 7, { type: 'sine', vol: 0.5, dest: musicGain }); }
-    else { tone(SCALE[n], nextT, step * 0.9, { type: 'square', vol: 0.18, dest: musicGain }); if (beat % 2 === 0) { noise(nextT, 0.06, { vol: 0.4, hp: 200, dest: musicGain }); tone(70, nextT, 0.1, { type: 'sine', vol: 0.6, to: 40, dest: musicGain }); } }
+  const bpm = mode === 'battle' ? 84 : 52, step = 60 / bpm;
+  while (nextT < ac.currentTime + 0.6) {
+    const walk = () => { pos = Math.max(0, Math.min(D.length - 1, pos + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)])); return D[pos]; };
+    if (beat % 8 === 0) { pad(D[0], nextT, step * 8.5); pad(D[3] / 2 * 1.5, nextT, step * 8.5); } // D and A drone
+    if (mode === 'village') {
+      if (Math.random() < 0.7) koto(walk(), nextT + (Math.random() < 0.3 ? step / 2 : 0), step * 3.2);
+      if (beat % 4 === 2) flute(D[[5, 6, 4, 3][Math.floor(Math.random() * 4)]], nextT, step * 3.6);
+    } else {
+      koto(walk(), nextT, step * 1.6, 0.5); if (Math.random() < 0.5) koto(walk(), nextT + step / 2, step * 1.2, 0.4);
+      if (beat % 2 === 0) { tone(90, nextT, 0.35, { type: 'sine', vol: 0.5, to: 45, dest: musicGain }); noise(nextT, 0.1, { vol: 0.12, hp: 150, dest: musicGain }); }
+      if (beat % 8 === 4) flute(D[[6, 5, 7][Math.floor(Math.random() * 3)]], nextT, step * 3.5);
+    }
     nextT += step; beat++;
   }
 }

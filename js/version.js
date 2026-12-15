@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.30.0';
+export const VERSION = '0.30.1';
 
 export const CHANGES = [
+  { v: '0.30.1', date: '15 Dec 2026', notice: false, title: 'Calmer music', items: [
+    'The music is now slow and tranquil: plucked koto notes, a breathy bamboo flute and a soft low drone in the village, with a quiet taiko drum added in fights.',
+  ] },
   { v: '0.30.0', date: '15 Dec 2026', notice: true, title: 'Sound and music', items: [
     '<b>🔊 Sound and music!</b> Hits, critical hits, misses, heals, jutsu by style, knockouts, victory and defeat jingles, button clicks, and a calm tune in the village that turns into a faster beat in fights. Turn sound effects and music on or off and change the volume in ☰ Menu → 🔊 Sound.',
   ] },
