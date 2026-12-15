@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.30.2';
+export const VERSION = '0.31.0';
 
 export const CHANGES = [
+  { v: '0.31.0', date: '15 Dec 2026', notice: true, title: 'Fairer elements in duels', items: [
+    'Wind and Lightning were winning far more early duels than Fire and Earth. To even it out: <b>Tailwind</b> now gives +2 AP on your next turn only, <b>Thunder Cloak</b> gives accuracy and crits but no extra AP, <b>Chain Bolt</b> hits harder but only rarely stuns, and <b>Vacuum Shot</b> breaks armour less often.',
+    'Fire and Earth got a lift: <b>Ember Shot</b>, <b>Flame Wall</b>, <b>Stone Fist</b> and <b>Mud Swamp</b> hit harder, and <b>Blazing Spirit</b> and <b>Rock Armour</b> last 4 turns instead of 3.',
+  ] },
   { v: '0.30.2', date: '15 Dec 2026', notice: false, title: 'Music off by default', items: [
     'Music is now off until better tracks arrive. Sound effects stay on. You can switch music on in ☰ Menu → 🔊 Sound.',
   ] },
