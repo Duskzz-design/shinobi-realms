@@ -8,7 +8,7 @@ function ninja(lv, el) {
   const known = G.knownMoves({ rankIndex: ri, elements: [el], bloodline: null, scrolls: [] });
   const jl = {}; for (const m of known) jl[m] = 3;
   const spec = G.playerSpec(c, jl, G.poolsOf(c));
-  spec.moves = [...new Set([...known.filter((m) => !G.MOVES[m].counter).sort().slice(0, 8), 'focus', 'guard'])]; return spec;
+  spec.moves = [...new Set([...known.filter((m) => !G.MOVES[m].counter && !G.MOVES[m].summon).sort((a, b) => G.MOVES[b].tier - G.MOVES[a].tier).slice(0, 6), 'focus', 'guard'])]; return spec;
 }
 function duel(lv, a, b, sd) {
   const s = G.newBattle({ seed: sd, a: ninja(lv, a), b: ninja(lv, b), aStarts: sd % 2 === 0 }); s.pvp = true;
