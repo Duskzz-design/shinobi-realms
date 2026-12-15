@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.27.4';
+export const VERSION = '0.27.5';
 
 export const CHANGES = [
+  { v: '0.27.5', date: '15 Dec 2026', notice: false, title: 'The Hospital now heals lost health', items: [
+    'Fixed: after losing a fight that does not injure you (a lesson, an exam or the free-trial fights) the Hospital said you were in good health even though your health was low. The Hospital now shows your health bar and can heal you to full whenever you are hurt, for a small fee (the price grows with how much health is missing).',
+  ] },
   { v: '0.27.4', date: '14 Dec 2026', notice: false, title: 'No more endless duels', items: [
     'High-level duels can no longer drag on for ever: armour now soaks up at most 80% of a hit, and after round 25 every hit grows 6% stronger each round, so a duel always ends.',
   ] },

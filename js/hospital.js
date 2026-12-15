@@ -1,5 +1,6 @@
 // Hospital: ninja who lose a fight are injured for 15 minutes. Rest for free, or pay to be healed now.
 import * as net from './net.js';
+import { hpFrac, hpBarHTML } from './ramen.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -13,9 +14,12 @@ export function injuredLeft(char) {
 }
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // the heal price falls as the injury wears off (same formula as the server)
+// ...or, for plain lost health (no injury), the price of the missing health. The higher of the two is charged.
 export function healCost(char) {
-  const left = injuredLeft(char); if (!left) return 0;
-  return Math.max(5, Math.ceil((20 + char.level * 8) * left / 900));
+  const left = injuredLeft(char), f = hpFrac(char), base = 20 + char.level * 8;
+  const injury = left ? Math.max(5, Math.ceil(base * left / 900)) : 0;
+  const health = f >= 0.99 ? 0 : Math.max(5, Math.ceil(base * (1 - f)));
+  return Math.max(injury, health);
 }
 
 export function openHospital(root, char, onChange) {
@@ -27,13 +31,14 @@ export function openHospital(root, char, onChange) {
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
   const body = el.querySelector('.sh-body');
   function render() {
-    const left = injuredLeft(char), cost = healCost(char);
-    body.innerHTML = left
-      ? `<div class="hp-card hurt"><div class="hp-ic">🤕</div><b>You are injured</b><p>You're resting in the Hospital. You can't train, take missions, quests, exams, boss fights or duels until you heal. Chat and the shops still work.</p>
-          <div class="hp-timer">Healed naturally in <b>${mmss(left)}</b></div></div>
+    const left = injuredLeft(char), cost = healCost(char), hurt = hpFrac(char) < 0.99;
+    body.innerHTML = left || hurt
+      ? `<div class="hp-card hurt"><div class="hp-ic">🤕</div><b>${left ? 'You are injured' : 'You are hurt'}</b>${hpBarHTML(char, 'big')}
+          ${left ? `<p>You're resting in the Hospital. You can't train, take missions, quests, exams, boss fights or duels until you heal. Chat and the shops still work.</p>
+          <div class="hp-timer">Healed naturally in <b>${mmss(left)}</b></div>` : `<p>Your health is low after a fight. It refills by itself, or the Hospital can heal you to full right now.</p>`}</div>
           <div class="sh-ryo">💰 ${n(char.ryo)} ryo</div>
-          <button class="btn primary hp-heal" data-heal ${busy || char.ryo < cost ? 'disabled' : ''}>Heal now · ${n(cost)} ryo</button>
-          <p class="sub">${char.ryo < cost ? 'Not enough ryo: rest instead, the timer keeps running.' : 'The price drops as you recover.'}</p>`
+          <button class="btn primary hp-heal" data-heal ${busy || char.ryo < cost ? 'disabled' : ''}>Heal to full · ${n(cost)} ryo</button>
+          <p class="sub">${char.ryo < cost ? 'Not enough ryo: rest instead, your health keeps refilling.' : 'The price drops as you recover.'}</p>`
       : `<div class="hp-card"><div class="hp-ic">💚</div><b>You are in good health</b><p>Losing a mission, quest, duel, war fight or boss fight leaves you injured for 15 minutes. Rest it off for free, or come here to be healed straight away for a fee. For everyday knocks between fights, visit the 🍜 Ramen Shop.</p></div>`;
     const b = body.querySelector('[data-heal]');
     if (b) b.onclick = async () => {
