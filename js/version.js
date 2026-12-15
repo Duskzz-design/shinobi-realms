@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.29.0';
+export const VERSION = '0.29.1';
 
 export const CHANGES = [
+  { v: '0.29.1', date: '15 Dec 2026', notice: false, title: 'Front page fits big screens', items: [
+    'The front page now grows on full HD and ultrawide monitors instead of sitting small in the middle. Phones, tablets and normal laptop windows are unchanged.',
+  ] },
   { v: '0.29.0', date: '15 Dec 2026', notice: false, title: 'The game fits big screens', items: [
     'On big PC screens (full HD, ultrawide and above) the menus, buttons, chat, guide and text now grow with the screen instead of staying tiny, and fights use the whole width. Phones, tablets and normal laptop windows look exactly as before.',
   ] },

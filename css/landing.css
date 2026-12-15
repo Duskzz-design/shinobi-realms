@@ -153,3 +153,8 @@ section { padding: 64px 18px; }
 .act-list b { color: #ffe07a; }
 .act-list small { display: block; font-size: 14px; color: #b9c0e0; }
 @media (max-width: 760px) { .act-list { grid-template-columns: 1fr; } }
+
+/* Big screens (v0.29.1): the whole front page grows on full HD and ultrawide monitors instead of floating small in the middle */
+@media (min-width: 1700px) and (min-height: 900px) { body { zoom: 1.25; } }
+@media (min-width: 2400px) and (min-height: 1100px) { body { zoom: 1.5; } }
+@media (min-width: 3000px) and (min-height: 1300px) { body { zoom: 1.75; } }
