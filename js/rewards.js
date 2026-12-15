@@ -38,6 +38,10 @@ export const ACHIEVEMENTS = [
   { id: 'bloodline_awake', icon: '🧬', name: 'Awakened', how: 'Awaken a bloodline.', ryo: 500 },
   { id: 'bloodline_s', icon: '💎', name: 'Chosen Blood', how: 'Awaken an S-tier bloodline.', ryo: 3000 },
   { id: 'legend_gear', icon: '🌩️', name: 'Legend Forged', how: 'Own a legendary weapon (Stormbrand).', ryo: 2500 },
+  { id: 'jutsu_master', icon: '📖', name: 'Jutsu Master', how: 'Train any jutsu to level 10.', ryo: 1500 },
+  { id: 'summon_master', icon: '🐺', name: 'Summon Master', how: 'Train a summoning jutsu to level 8.', ryo: 2000 },
+  { id: 'full_set', icon: '🛡️', name: 'Fully Forged', how: 'Own all four pieces of a crafted armour set.', ryo: 1500 },
+  { id: 'storm_set', icon: '⛈️', name: 'Stormbound', how: 'Own all four pieces of the Storm-Forged set.', ryo: 5000 },
   { id: 'devoted', icon: '📅', name: 'Devoted', how: 'Collect all 7 daily rewards in a row.', ryo: 1000 },
 ];
 export const ACH = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
