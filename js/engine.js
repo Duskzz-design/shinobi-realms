@@ -7,12 +7,12 @@ export const ELEMENT_INFO = {
   lightning: { label: 'Lightning', icon: '⚡', color: '#e8c22c' }, earth: { label: 'Earth', icon: '🪨', color: '#9a6a3a' },
   water: { label: 'Water', icon: '💧', color: '#3a8fd0' },
 };
-// each element beats the next one; water beats fire
+// each element beats the PREVIOUS one in the list (reversed 15 Dec 2026): fire beats water, water beats earth, earth beats lightning, lightning beats wind, wind beats fire
 export function elementMult(att, def) {
   if (!att || !def) return 1;
   const i = ELEMENTS.indexOf(att), j = ELEMENTS.indexOf(def);
-  if ((i + 1) % 5 === j) return 1.25;
-  if ((j + 1) % 5 === i) return 0.8;
+  if ((j + 1) % 5 === i) return 1.25;
+  if ((i + 1) % 5 === j) return 0.8;
   return 1;
 }
 export const STATUS = {

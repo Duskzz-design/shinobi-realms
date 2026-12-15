@@ -125,10 +125,10 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
     }).join('');
     const els = [c.element, c.element2].filter(Boolean), known = G.knownMoves({ rankIndex: c.rank_index, elements: els, bloodline: c.bloodline });
     const EI = G.ELEMENT_INFO, chip = (k) => `<span class="elc" style="--c:${EI[k].color}">${EI[k].icon} ${EI[k].label}</span>`;
-    const beats = (k) => EI[G.ELEMENTS[(G.ELEMENTS.indexOf(k) + 1) % 5]].label, weakTo = (k) => EI[G.ELEMENTS[(G.ELEMENTS.indexOf(k) + 4) % 5]].label;
+    const beats = (k) => EI[G.ELEMENTS[(G.ELEMENTS.indexOf(k) + 4) % 5]].label, weakTo = (k) => EI[G.ELEMENTS[(G.ELEMENTS.indexOf(k) + 1) % 5]].label;
     const tgt = c.element2_target, prog2 = c.element2_prog || 0;
     const elemBox = `<div class="elbox"><b>Chakra nature</b> ${els.map(chip).join(' ')}
-      <small>${els.map((k) => `${EI[k].label} beats ${beats(k)}, weak to ${weakTo(k)}.`).join(' ')} Fire › Wind › Lightning › Earth › Water › Fire.</small>
+      <small>${els.map((k) => `${EI[k].label} beats ${beats(k)}, weak to ${weakTo(k)}.`).join(' ')} Fire › Water › Earth › Lightning › Wind › Fire.</small>
       ${c.bloodline ? `<small class="bl">${G.BLOODLINES[c.bloodline].icon} <b>${G.BLOODLINES[c.bloodline].label}</b> <span class="btier sm" style="--bt:${G.BLOOD_TIERS[G.BLOODLINES[c.bloodline].tier].color}">${G.BLOODLINES[c.bloodline].tier}</span>: ${G.BLOODLINES[c.bloodline].desc} <b>Passive:</b> ${G.BLOODLINES[c.bloodline].passive}</small>` : ''}
       ${c.element2 ? '' : c.rank_index < 2 ? `<small class="nx">🔒 Learn a second element at Chunin rank.</small>` : `<div class="el2"><small>Train a second element (1000 energy):</small>
         <div class="el2b">${G.ELEMENTS.filter((k) => k !== c.element).map((k) => `<button class="btn small ${tgt === k ? 'primary' : 'ghost'}" data-el="${k}" ${e < 10 || busy ? 'disabled' : ''}>${EI[k].icon} ${EI[k].label}${tgt === k ? `<br><small>${prog2}/1000</small>` : ''}</button>`).join('')}</div>
