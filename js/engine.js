@@ -186,6 +186,10 @@ export const ITEMS = {
   // crafted only (Forge, Jonin): no shop price
   pill_heal2: { name: 'Greater Healing Pill', icon: '❤️‍🩹', ap: 2, crafted: true, rank: 3, desc: 'Heal 50% of your health. Crafted at the Forge.' },
   pill_chakra2: { name: 'Greater Chakra Pill', icon: '💠', ap: 1, crafted: true, rank: 3, desc: 'Restore 70% of your chakra and stamina. Crafted at the Forge.' },
+  // v0.34.0 crafted tonics: a team-sport style boost for a few turns
+  tonic_might: { name: 'Tonic of Might', icon: '🧃', ap: 2, crafted: true, rank: 2, buff: { k: 'atk_up', turns: 2 }, desc: 'Deal 30% more damage for 2 turns. Crafted at the Forge.' },
+  tonic_iron: { name: 'Iron Skin Tonic', icon: '🥛', ap: 2, crafted: true, rank: 2, buff: { k: 'def_up', turns: 1 }, desc: 'Take much less damage for 1 turn. Crafted at the Forge.' },
+  tonic_eagle: { name: 'Eagle Eye Tonic', icon: '🍵', ap: 1, crafted: true, rank: 3, buff: { k: 'focus_up', turns: 3 }, desc: 'Better accuracy and more crits for 3 turns. Crafted at the Forge.' },
   // thrown weapons: aimed like a weapon technique, then used up
   kunai: { name: 'Kunai', icon: '🔪', ap: 1, price: 40, rank: 0, range: [1, 3], power: 12, acc: 0.95, crit: 0.1, effects: [], desc: 'A thrown blade. Range 1-3.' },
   shuriken: { name: 'Shuriken', icon: '✴️', ap: 1, price: 30, rank: 0, range: [2, 4], power: 10, acc: 0.95, crit: 0.25, effects: [], desc: 'A throwing star that often lands a critical hit. Range 2-4.' },
@@ -712,6 +716,7 @@ export function act(s, side, a) {
     if (a.item === 'pill_heal' || a.item === 'pill_heal2') { const h = Math.round(u.hpmax * (a.item === 'pill_heal2' ? 0.5 : 0.3)); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
     if (a.item === 'pill_chakra' || a.item === 'pill_chakra2') { const f = a.item === 'pill_chakra2' ? 0.7 : 0.4, g = Math.round(u.chmax * f), g2 = Math.round(u.stmax * f); u.ch = Math.min(u.chmax, u.ch + g); u.st = Math.min(u.stmax, u.st + g2); e.focus = g; }
     if (a.item === 'antidote') { const bad = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse']; e.cured = u.effects.filter((x) => bad.includes(x.k)).map((x) => x.k); u.effects = u.effects.filter((x) => !bad.includes(x.k)); }
+    if (it.buff) { addStatus(u, it.buff.k, it.buff.turns + 1); e.self = [it.buff.k]; }
     if (a.item === 'smoke') for (const f of foesOf(s, u)) if (dist([u.c, u.r], [f.c, f.r]) <= 1) { if (!(f.boss && rand(s) < 0.5)) { addStatus(f, 'confuse', 2); e.hits.push({ who: f.id, effects: ['confuse'] }); } }
     ev.push(e);
     return ev;
