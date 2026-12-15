@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.31.1';
+export const VERSION = '0.32.0';
 
 export const CHANGES = [
+  { v: '0.32.0', date: '16 Dec 2026', notice: true, title: 'Seven new jutsu', items: [
+    '<b>👊 Taijutsu:</b> <b>Low Kick</b> (Academy, may slow) and <b>Crushing Heel</b> (Chunin, may break armour).',
+    '<b>🗡️ Bukijutsu:</b> <b>Smoke Bomb</b> (Genin, an area that may confuse) and <b>Wire Snare</b> (Chunin, may pin their feet).',
+    '<b>👁️ Genjutsu:</b> <b>Phantom Double</b> (Genin, a decoy takes the next hit), <b>Dream Drain</b> (Chunin, heals you as you hit) and <b>Hell Viewing</b> (Jonin, weakens and may seal chakra).',
+    'You learn them automatically when you reach the rank. Pick them in ☰ Menu → 🎒 My jutsu loadout.',
+  ] },
   { v: '0.31.1', date: '15 Dec 2026', notice: false, title: 'Element balance, high levels', items: [
     'At high levels Water was winning far too many duels and Wind far too few. <b>Water Barrier</b> now soaks 7% of your health (was 18%), <b>Tempest</b> hits much harder and costs 3 AP, and <b>Vacuum Shot</b> and <b>Water Prison</b> hit harder. <b>Stone Fist</b>, <b>Mud Swamp</b> and <b>Static Field</b> were eased back a little.',
   ] },

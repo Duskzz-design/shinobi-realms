@@ -78,6 +78,14 @@ export const MOVES = {
   shadowplay: J({ name: 'Shadow Theatre', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 4], aoe: 1, target: 'hex', power: 34, acc: 0.95, effects: [E('weaken', 2, 0.6), E('confuse', 1, 0.35)], desc: 'Puppets of shadow dance through an area: everyone caught is weakened and may be confused.' }),
   legsweep: J({ name: 'Leg Sweep', style: 'taijutsu', tier: 2, ap: 2, stamina: 10, power: 20, effects: [E('slow', 1, 0.5)], desc: 'Knock their legs out: may slow them for a turn (-2 AP).' }),
   needles: J({ name: 'Thousand Needles', style: 'bukijutsu', tier: 3, ap: 4, stamina: 14, chakra: 4, range: [1, 4], power: 20, hits: 3, crit: 0.15, desc: 'A storm of senbon: three quick hits (power 20 each) from range, each can crit.' }),
+  // ---- v0.32.0 (15 Dec 2026): 7 more jutsu, no stuns ----
+  lowkick: J({ name: 'Low Kick', style: 'taijutsu', tier: 0, ap: 2, stamina: 4, power: 12, acc: 0.95, effects: [E('slow', 1, 0.3)], desc: 'A quick kick at the knees. May slow.' }),
+  heel: J({ name: 'Crushing Heel', style: 'taijutsu', tier: 2, ap: 3, stamina: 12, power: 30, effects: [E('armor_break', 2, 0.5)], desc: 'A heel drop that may break their armour.' }),
+  smokebomb: J({ name: 'Smoke Bomb', style: 'bukijutsu', tier: 1, ap: 2, stamina: 6, range: [1, 3], aoe: 1, target: 'hex', power: 6, acc: 0.95, effects: [E('confuse', 1, 0.5)], desc: 'A burst of smoke over an area. May confuse everyone in it (they miss more).' }),
+  wiresnare: J({ name: 'Wire Snare', style: 'bukijutsu', tier: 2, ap: 3, stamina: 8, range: [2, 4], power: 14, effects: [E('root', 2, 0.6)], desc: 'Throw ninja wire that may pin their feet for 2 turns.' }),
+  phantom: J({ name: 'Phantom Double', style: 'genjutsu', tier: 1, ap: 2, chakra: 14, target: 'self', cd: 3, effects: [E('sub', 3)], desc: 'An illusory double takes the next hit meant for you, and you reappear away from the attacker.' }),
+  dreamdrain: J({ name: 'Dream Drain', style: 'genjutsu', tier: 2, ap: 3, chakra: 16, range: [1, 4], power: 24, acc: 0.95, drain: 0.4, desc: 'Feed on their dreams: you heal for 40% of the damage.' }),
+  hellview: J({ name: 'Hell Viewing', style: 'genjutsu', tier: 3, ap: 4, chakra: 26, range: [1, 5], power: 40, acc: 0.95, effects: [E('weaken', 2, 0.6), E('silence', 2, 0.4)], desc: 'A vision of hell: weakens them and may seal their chakra.' }),
   // ---- v0.19.0 (8 Dec 2026): new techniques with new mechanics ----
   dynamic: J({ name: 'Dynamic Entry', style: 'taijutsu', tier: 1, ap: 3, stamina: 8, range: [1, 4], power: 18, dash: true, effects: [E('slow', 1, 0.3)], desc: 'Leap up to 4 hexes to an enemy and kick them as you land. May slow.' }),
   lotus: J({ name: 'Hidden Lotus', style: 'taijutsu', tier: 3, ap: 4, stamina: 22, chakra: 6, power: 16, hits: 4, crit: 0.12, recoil: 0.05, desc: 'Four lightning-fast blows (power 16 each). The strain costs you 5% of your health.' }),
