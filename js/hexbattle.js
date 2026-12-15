@@ -350,7 +350,7 @@ export function battleView(root, char, cfg) {
       } else if (ev.t === 'turn') { eng.side = ev.who; log(`${ev.who === MY ? 'Your turn' : esc(eng.units[ev.who].name) + "'s turn"}`, 'turn'); showBanner(ev.who === MY ? 'Your turn' : cfg.duel || cfg.raid ? turnName(ev.who) : 'Enemy turn', ev.who === MY ? 'a' : 'b'); cards(); await pause(ev.who !== MY ? 500 : 250);
       } else if (ev.t === 'down') { unit(ev.who).hp = 0; float(ev.who, '💀 Down!', '#ff8f7a'); say(ev.who === MY ? '<span class="bad">You are down!</span>' : `${esc(unit(ev.who).name)} is down!`); cards(); await pause(500);
       } else if (ev.t === 'timeout') { float(ev.who, '⏱ Too slow!', '#ff8f7a'); say(ev.who === MY ? `<span class="bad">Time ran out: your turn was skipped (${ev.n}/3).</span>` : `${esc(name)} ran out of time (${ev.n}/3).`); await pause(600);
-      } else if (ev.t === 'end') { if (!eng.raid) fx.dead = ev.winner === 'a' ? 'b' : 'a'; await pause(600); }
+      } else if (ev.t === 'end') { if (!eng.raid) fx.dead = ev.winner === 'a' ? 'b' : 'a'; fx.deadAt = t; await pause(1500); }
     }
   }
   function shoot(from, to, col, kind, big) {
@@ -439,7 +439,6 @@ export function battleView(root, char, cfg) {
       let [x, y] = hx(th.c, th.r);
       if (th.rock) { rock(x, y, th.c, th.r); continue; }
       const u = th.u, foeU = Object.values(eng.units).filter((x) => x.team !== u.team && x.hp > 0).sort((p, q) => G.dist([u.c, u.r], [p.c, p.r]) - G.dist([u.c, u.r], [q.c, q.r]))[0] || u;
-      if (fx.dead === th.id && t % 8 < 4) continue;
       if (fx.lunge && fx.lunge.who === th.id) { const [tx, ty] = hx(...fx.lunge.to), k = Math.sin(Math.min(1, (t - fx.lunge.start) / 14) * Math.PI) * 0.45; x += (tx - x) * k; y += (ty - y) * k; }
       const hurt = fx.hurt && fx.hurt.who === th.id && t - fx.hurt.start < 16;
       const dir = foeU.c < u.c || (foeU.c === u.c && th.id === 'b') ? 1 : 2;
@@ -450,6 +449,9 @@ export function battleView(root, char, cfg) {
       if (u.kind === 'ninja') spr = ninjaSprite(lookFor(th.id, u), dir, moving ? 1 + ((t >> 3) & 1) : fx.lunge && fx.lunge.who === th.id ? 3 : 0);
       else spr = beastSprite(u.kind, u.look?.tint, (t >> 4) % 2, beastVariant(u.name));
       ctx.save(); if (hurt && t % 4 < 2) ctx.globalAlpha = 0.35;
+      // knockout: the beaten ninja tips over backwards, goes grey and lies flat with stars circling
+      const ko = fx.dead === th.id ? Math.min(1, (t - (fx.deadAt || t)) / 16) : 0;
+      if (ko) { ctx.translate(x, y + 7); ctx.rotate(ko * ko * (Math.PI / 2) * (dir === 1 ? 1 : -1)); ctx.translate(-x, -(y + 7)); ctx.filter = `grayscale(${0.85 * ko}) brightness(${1 - 0.15 * ko})`; }
       const giant = u.boss && spr.width > 40, k = u.boss && !giant ? 2 : 1, sw = spr.width * k, sh = spr.height * k;
       if (u.boss) { // boss aura: a pulsing ring in its element colour, and a heavy shadow
         const ac = u.elements[0] ? G.ELEMENT_INFO[u.elements[0]].color : '#c43c32', pulse = 0.5 + 0.5 * Math.sin(t / 8);
@@ -460,6 +462,10 @@ export function battleView(root, char, cfg) {
       if (u.kind !== 'ninja' && dir === 2) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(spr, -sw / 2, y + 7 - sh, sw, sh); }
       else ctx.drawImage(spr, Math.round(x - sw / 2), Math.round(y + 7 - sh), sw, sh);
       ctx.restore();
+      if (ko >= 1) { // stars and the K.O. banner
+        ctx.fillStyle = '#ffe07a'; for (let i = 0; i < 4; i++) { const a = t / 10 + i * 1.57; ctx.fillRect(Math.round(x + Math.cos(a) * 9 - 1), Math.round(y - 4 + Math.sin(a) * 3), 2, 2); }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; outlined('K.O.!', x, y + 7 - sh - 12 - Math.abs(Math.sin(t / 7)) * 3, '#ffe07a', tsz(22, 11, 17), BODY_FAMILY);
+      }
       // mini hp bar
       const bw = u.boss ? 34 : 22, by = y + 7 - sh - 5; ctx.fillStyle = '#24160e'; ctx.fillRect(x - bw / 2 - 1, by, bw + 2, 4);
       ctx.fillStyle = th.id === MY ? '#5ccf5c' : u.team === team() ? '#9fd88a' : '#e8542c'; ctx.fillRect(x - bw / 2, by + 1, Math.max(0, bw * u.hp / u.hpmax), 2);
