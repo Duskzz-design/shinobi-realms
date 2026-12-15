@@ -287,7 +287,7 @@ export const LESSONS = [
 export function mockStartLesson(c, id) {
   const L = LESSONS.find((x) => x.id === id), x = enrich(c), E5 = G.ELEMENTS, i = E5.indexOf(x.element);
   if (c.level < L.min_level) throw new Error(`You need to be level ${L.min_level} for this lesson.`);
-  const el = L.el === 'weak' ? E5[(i + 4) % 5] : L.el === 'strong' ? E5[(i + 1) % 5] : L.el === 'random' ? E5[(Math.random() * 5) | 0] : null;
+  const el = L.el === 'weak' ? E5[(i + 1) % 5] : L.el === 'strong' ? E5[(i + 4) % 5] : L.el === 'random' ? E5[(Math.random() * 5) | 0] : null;
   const elemMove = el ? Object.keys(G.MOVES).find((k) => G.MOVES[k].element === el && G.MOVES[k].tier === 0) : null;
   const st = { php: x.hp_max, pmax: x.hp_max, pst: x.stamina_max, pstmax: x.stamina_max, pch: x.chakra_max, pchmax: x.chakra_max,
     foe: { kit: 'student', atk: L.atk, level: L.enemy_level, element: el, moves: L.moves.map((m) => (m === 'ELEM' ? elemMove : m)), ranged: L.ranged },

@@ -4,11 +4,11 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.28.0';
+export const VERSION = '0.28.1';
 
 export const CHANGES = [
-  { v: '0.28.0', date: '15 Dec 2026', notice: true, title: 'The elements now go the other way round', items: [
-    '<b>The element circle is reversed.</b> Fire now beats Water, Water beats Earth, Earth beats Lightning, Lightning beats Wind, and Wind beats Fire (each deals +25%, and takes -20% from the one it beats). Every hint, guide and lesson in the game follows the new circle.',
+  { v: '0.28.1', date: '15 Dec 2026', notice: false, title: 'Element circle confirmed', items: [
+    'The element circle stays Fire beats Wind, Wind beats Lightning, Lightning beats Earth, Earth beats Water, Water beats Fire. Nothing changes for players.',
   ] },
   { v: '0.27.5', date: '15 Dec 2026', notice: false, title: 'The Hospital now heals lost health', items: [
     'Fixed: after losing a fight that does not injure you (a lesson, an exam or the free-trial fights) the Hospital said you were in good health even though your health was low. The Hospital now shows your health bar and can heal you to full whenever you are hurt, for a small fee (the price grows with how much health is missing).',

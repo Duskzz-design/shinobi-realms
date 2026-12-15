@@ -39,7 +39,7 @@ export const PAGES = [
     <ul><li>🪵 <b>Substitution</b> escapes a hit.</li><li>✨ <b>Chakra Release</b> breaks a stun.</li><li>🚫 <b>Dispel</b> removes the enemy's buffs.</li></ul>` },
   { id: 'elements', icon: '🔥', title: 'Elements & bloodlines', body: `
     <p>Every ninja is born with one <b>element</b>. Each element deals <b>+25% damage</b> to the next one in the circle:</p>
-    <p class="hb-wheel">🔥 Fire → 💧 Water → 🪨 Earth → ⚡ Lightning → 🌪️ Wind → 🔥 Fire</p>
+    <p class="hb-wheel">🔥 Fire → 🌪️ Wind → ⚡ Lightning → 🪨 Earth → 💧 Water → 🔥 Fire</p>
     <p>At <b>Chunin</b> you can train a <b>second element</b>.</p>
     <p><b>Bloodlines</b> are inherited powers. Your blood is tested when you pass the <b>Genin exam</b>; if nothing awakens, the <b>Chunin exam</b> tests it once more at half the odds. A bloodline gives a passive bonus and its own jutsu, but it never makes a ninja unbeatable.</p>
     <table class="hb-tiers"><tr><th>Tier</th><th>Chance</th><th>What you get</th></tr>
