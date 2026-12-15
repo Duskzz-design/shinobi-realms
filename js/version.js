@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.28.3';
+export const VERSION = '0.29.0';
 
 export const CHANGES = [
+  { v: '0.29.0', date: '15 Dec 2026', notice: false, title: 'The game fits big screens', items: [
+    'On big PC screens (full HD, ultrawide and above) the menus, buttons, chat, guide and text now grow with the screen instead of staying tiny, and fights use the whole width. Phones, tablets and normal laptop windows look exactly as before.',
+  ] },
   { v: '0.28.3', date: '15 Dec 2026', notice: false, title: 'Delete my account moved', items: [
     '"Delete my account" is no longer on the main menu. It now lives under <b>⚙️ Account settings</b>, so it is harder to tap by mistake. It still asks you to type your ninja\'s name first.',
   ] },

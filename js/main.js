@@ -1,3 +1,4 @@
+import './uizoom.js';
 import * as net from './net.js';
 import { sharpenText } from './crisp.js';
 import { startPixify } from './pixemoji.js';

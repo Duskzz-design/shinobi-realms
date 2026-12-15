@@ -201,7 +201,7 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 /* ---------- overlays: board / training / battle ---------- */
 .ov { position: absolute; inset: 0; z-index: 20; }
 .board-wrap { background: rgba(20,12,6,.5); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
-.board { width: min(560px, 100%); max-height: calc(100dvh - 60px); overflow-y: auto; text-align: center; }
+.board { width: min(560px, 100%); max-height: calc((100dvh - 60px) / var(--ui, 1)); overflow-y: auto; text-align: center; }
 .board h3 { font-family: var(--title); font-size: 15px; margin: 2px 0 6px; }
 .board .sub { margin: 0 0 12px; font-size: 16px; color: var(--ink2); }
 .mlist { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; text-align: left; }
@@ -797,7 +797,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
    Nothing moves when you hover an enemy, pick a jutsu or a turn passes. Used on every landscape screen 640px+ wide (PCs, sideways tablets and phones). */
 @media (orientation: landscape) and (min-width: 640px) {
   .battle.hexb { display: grid; height: 100%; overflow: hidden; grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 420px);
-    grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr) auto; padding-inline: max(0px, calc((100vw - 2200px) / 2)); }
+    grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr) auto; padding-inline: max(0px, calc((100vw - 2200px * var(--ui, 1)) / 2)); }
   .hexb > .b-top { grid-column: 1 / -1; grid-row: 1; }
   .hexb > .hx-arena { grid-column: 1; grid-row: 2 / -1; min-height: 0; align-items: center; justify-content: center; container-type: size; }
   .hexb > :not(.b-top):not(.hx-arena) { grid-column: 2; }
@@ -1029,3 +1029,10 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .kg-prio small { color: #555; }
 .kg-prio .btn { align-self: flex-start; margin-top: 4px; }
 .xm-msg { text-align: left; }
+
+/* ---- Big screens (v0.29.0): boxes, buttons and text grow with the screen height, set by js/uizoom.js (--ui is 1 on phones, tablets and 1280x800) ---- */
+.world .hud-top, .world .vname, .world .ev-chip, .world .sleep-bar, .world .prompt, .world .chat, .world .chat-toggle, .world .menu, .world .guide, .toast, .modal-wrap > *, .ov > * { zoom: var(--ui, 1); }
+@media (orientation: landscape) and (min-width: 640px) {
+  .battle.hexb { grid-template-columns: minmax(0, 1fr) calc(clamp(340px, 26vw, 420px) * var(--ui, 1)); }
+  .hexb > :not(.hx-arena):not(.b-result) { zoom: var(--ui, 1); }
+}
