@@ -19,7 +19,7 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
   el.querySelector('[data-x]').onclick = close;
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
   const body = el.querySelector('.cl-body');
-  let data = null, perks = null, tab = 'home', busy = false;
+  let data = null, perks = null, tab = 'home', busy = false, lb = null;
   const changed = (d) => { data = d; if (d && d.perks) perks = d.perks; if (typeof d.ryo === 'number') char.ryo = d.ryo; char.clan = d.clan ? { id: d.clan.id, tag: d.clan.tag, name: d.clan.name, emblem: d.clan.emblem, role: d.me } : null; onChange && onChange(); render(); };
   async function run(fn, ok) {
     if (busy) return; busy = true;
@@ -39,6 +39,20 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
         ${staff ? `<form class="cl-shrine"><select aria-label="Bloodline">${(perks.choices || []).map((b) => `<option value="${esc(b.id)}" ${b.id === perks.shrine ? 'selected' : ''}>${esc(b.tier)} · ${esc(b.label)}</option>`).join('')}</select>
           <button class="btn small primary" ${k.bank < SHRINE_PRICE ? 'disabled' : ''}>${perks.shrine ? 'Rededicate' : 'Dedicate'} · ${n(SHRINE_PRICE)} ryo</button></form>` : ''}</div>`;
   }
+  // v0.34.0 clan leaderboard: fights won by each clan's members this week; the top 3 of last week are paid into their banks
+  const rows = (list, mine) => (list || []).map((c, i) => `<div class="cl-m ${c.clan === mine ? 'on' : ''}"><b>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</b> <span class="cl-emb sm">${emblemOf(c.emblem)}</span>
+      <span>${esc(c.name)} <span class="cl-tag">[${esc(c.tag)}]</span></span><small>${c.size} members · <b>${n(c.score)}</b> wins</small></div>`).join('') || '<p class="sub">No wins counted yet.</p>';
+  function rankHTML() {
+    if (!lb) return '<p class="sub">Loading the ranking…</p>';
+    const p = lb.prizes || [6000, 4000, 2000];
+    return `<h4>This week <small>ends ${new Date(lb.week_ends).toLocaleDateString('en-GB', { weekday: 'long' })}</small></h4>${rows(lb.this_week, lb.mine)}
+      <h4>Last week</h4>${rows(lb.last_week, lb.mine)}
+      <p class="sub">A clan's score is the fights its members win in the week (missions, quests, lessons). The top 3 of each week win ${n(p[0])}, ${n(p[1])} and ${n(p[2])} ryo for the clan bank (at least 5 wins to qualify).</p>`;
+  }
+  async function loadRank() {
+    try { lb = await net.clanLeaderboard(); changed(await net.clanMy()); } catch (e) { toast(e.message); lb = { this_week: [], last_week: [], mine: null }; }
+    if (tab === 'rank') render();
+  }
   function render() {
     if (!data) return;
     if (!data.clan) return renderNone();
@@ -47,7 +61,7 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
     body.innerHTML = `
       <div class="cl-head"><span class="cl-emb">${emblemOf(k.emblem)}</span><div><b class="cl-name">${esc(k.name)} <span class="cl-tag">[${esc(k.tag)}]</span></b>
         <small>${k.motto ? `"${esc(k.motto)}" · ` : ''}${k.size}/${k.max} members · you are ${ROLE[me]}</small></div></div>
-      <div class="cl-tabs">${[['home', '🏠 Clan'], ['members', '👥 Members'], ['log', '📜 Log']].map(([id, l]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="cl-tabs">${[['home', '🏠 Clan'], ['members', '👥 Members'], ['rank', '🏆 Ranking'], ['log', '📜 Log']].map(([id, l]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="cl-pane">${tab === 'home' ? `
         <div class="cl-bank"><div>🏦 Clan bank: <b>${n(k.bank)} ryo</b></div>
           <form class="cl-don"><input type="number" min="1" step="1" placeholder="Ryo" aria-label="Ryo to donate" required><button class="btn small">Donate</button></form>
@@ -71,10 +85,10 @@ export function openClan(root, char, { onChange, openProfile } = {}) {
             ${lead ? `<button class="btn tiny" data-do="leader" data-u="${esc(m.user_id)}" data-n="${esc(m.name)}">Make leader</button>` : ''}
             ${lead || (me === 'officer' && m.role === 'member') ? `<button class="btn tiny danger" data-do="kick" data-u="${esc(m.user_id)}" data-n="${esc(m.name)}">Remove</button>` : ''}</span>`}
         </div>`).join('')}</div>
-        <button class="btn small danger" data-leave>${lead && k.size === 1 ? 'Close the clan' : 'Leave the clan'}</button>` : `
+        <button class="btn small danger" data-leave>${lead && k.size === 1 ? 'Close the clan' : 'Leave the clan'}</button>` : tab === 'rank' ? rankHTML() : `
         <div class="cl-log">${(data.log || []).map((l) => `<p><small>${ago(l.at)}</small> ${esc(l.text)}</p>`).join('') || '<p class="sub">Nothing yet.</p>'}</div>`}
       </div>`;
-    body.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
+    body.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); if (tab === 'rank') loadRank(); }));
     const don = body.querySelector('.cl-don');
     if (don) don.onsubmit = (e) => { e.preventDefault(); const v = Math.floor(+don.querySelector('input').value); if (v > 0) run(() => net.clanDonate(v), `Donated ${n(v)} ryo.`); };
     const bn = body.querySelector('[data-banner]'); if (bn) bn.onclick = () => run(() => net.clanBanner(), 'The War Banner is flying!');

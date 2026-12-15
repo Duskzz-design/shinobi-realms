@@ -658,6 +658,7 @@ export function mockClan(fn, a) {
   };
   const me = { user_id: c.user_id, name: c.name, level: c.level, rank: c.rank, village: c.village, online: true };
   const bots = [['Ren', 14, 'Genin'], ['Aya', 27, 'Chunin'], ['Taro', 9, 'Genin']].map(([name, level, rank], i) => ({ user_id: 'bot' + i, name, level, rank, village: 'tide', role: i === 1 ? 'officer' : 'member', online: i === 0 }));
+  if (fn === 'clan_leaderboard') { const mk = (i, name, tag, em, score) => ({ clan: i === 2 && k ? k.id : 'c' + i, name, tag, emblem: em, size: 8 + i, score }); const top = [mk(0, 'Crimson Leaf', 'CRL', 'leaf', 61), mk(1, 'Storm Crows', 'CRW', 'bolt', 44), mk(2, k ? k.name : 'Night Foxes', k ? k.tag : 'NFX', 'fox', 37), mk(3, 'Iron Tide', 'ITD', 'wave', 21)]; return { mine: k ? k.id : null, this_week: top, last_week: top.slice(0, 3), week_ends: new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10), prizes: [6000, 4000, 2000] }; }
   if (fn === 'clan_my') return view();
   if (fn === 'clan_create') {
     if (!['Chunin', 'Jonin'].includes(c.rank)) throw new Error('Only a Chunin or Jonin can found a clan.');

@@ -74,6 +74,7 @@ export const MOVES = {
   // ---- v0.23.0 (12 Dec 2026): team roles for boss raids (tank and healer) ----
   provoke: J({ name: 'Provoke', style: 'taijutsu', tier: 1, ap: 2, stamina: 10, target: 'self', effects: [E('taunt', 2), E('def_up', 1)], desc: 'Shout a challenge: enemies must attack you for 2 turns, and you brace to take less damage. For tanking bosses so your team can strike.' }),
   mendlight: J({ name: 'Mending Light', style: 'ninjutsu', tier: 1, ap: 3, chakra: 16, range: [0, 3], target: 'ally', heal: 0.16, effects: [E('regen', 2)], desc: 'Medical ninjutsu any ninja can learn: heal yourself or a teammate up to 3 hexes away by 16%, then a little each turn.' }),
+  warcry: J({ name: 'Battle Cry', style: 'taijutsu', tier: 2, ap: 2, stamina: 12, range: [0, 3], target: 'ally', effects: [E('atk_up', 2)], desc: 'A rallying shout: you or a teammate up to 3 hexes away deal 30% more damage for 2 turns. The damage role\'s partner for tanks and healers in boss raids.' }),
   // ---- v0.23.0 (12 Dec 2026): more depth for duels: area, control and burst (no stuns) ----
   shadowplay: J({ name: 'Shadow Theatre', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 4], aoe: 1, target: 'hex', power: 34, acc: 0.95, effects: [E('weaken', 2, 0.6), E('confuse', 1, 0.35)], desc: 'Puppets of shadow dance through an area: everyone caught is weakened and may be confused.' }),
   legsweep: J({ name: 'Leg Sweep', style: 'taijutsu', tier: 2, ap: 2, stamina: 10, power: 20, effects: [E('slow', 1, 0.5)], desc: 'Knock their legs out: may slow them for a turn (-2 AP).' }),
@@ -773,7 +774,7 @@ export function act(s, side, a) {
       ally.hp = Math.min(ally.hpmax, ally.hp + hl);
       for (const x of m.effects) addStatus(ally, x.k, x.turns + (ally === u ? 1 : 0));
       if (ally === u) { e.heal = ally.hp - before; e.self = m.effects.map((x) => x.k); }
-      else { e.ally = ally.id; ev.push({ t: 'heal', who: ally.id, amount: ally.hp - before, by: side }); }
+      else { e.ally = ally.id; if (m.heal) ev.push({ t: 'heal', who: ally.id, amount: ally.hp - before, by: side }); else e.buff = ally.id; }
       return ev;
     }
     if (wallKeys) { s.rocks.push(...wallKeys); s.walls = s.walls || []; s.walls.push({ owner: side, ttl: m.wall + 1, keys: wallKeys }); ev.push({ t: 'wall', who: side, keys: wallKeys }); return ev; }
@@ -818,6 +819,7 @@ export function aiChoose(s, side) {
     const m = { ...m0, id };
     if (canUse(s, u, id)) continue;
     if (m.dispel || m.cleanse || m.wall) continue; // left to human players
+    if (m.target === 'ally' && !m.heal) continue; // team buffs (Battle Cry) are left to human players
     if (m.target === 'ally') { // heal the most hurt teammate in reach (yourself included), if anyone is below half health
       const hurt = Object.values(s.units).filter((x) => x.team === u.team && x.hp > 0 && x.hp < x.hpmax * 0.5 && inRange(m, [u.c, u.r], [x.c, x.r]) && canHitFrom(s, m, [u.c, u.r], [x.c, x.r]))
         .sort((a, b) => a.hp / a.hpmax - b.hp / b.hpmax)[0];

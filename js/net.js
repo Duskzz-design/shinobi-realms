@@ -238,6 +238,7 @@ async function clanRpc(fn, args) {
   const { data, error } = await sb.rpc(fn, args || {}); if (error) throw new Error(error.message); return data;
 }
 export const clanMy = () => clanRpc('clan_my');
+export const clanLeaderboard = () => clanRpc('clan_leaderboard');
 export const clanCreate = (name, tag, emblem, motto) => clanRpc('clan_create', { p_name: name, p_tag: tag, p_emblem: emblem, p_motto: motto });
 export const clanInvite = (name) => clanRpc('clan_invite', { p_name: name });
 export const clanAnswer = (clan, accept) => clanRpc('clan_answer', { p_clan: clan, p_accept: accept });
