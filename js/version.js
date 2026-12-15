@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.30.1';
+export const VERSION = '0.30.2';
 
 export const CHANGES = [
+  { v: '0.30.2', date: '15 Dec 2026', notice: false, title: 'Music off by default', items: [
+    'Music is now off until better tracks arrive. Sound effects stay on. You can switch music on in ☰ Menu → 🔊 Sound.',
+  ] },
   { v: '0.30.1', date: '15 Dec 2026', notice: false, title: 'Calmer music', items: [
     'The music is now slow and tranquil: plucked koto notes, a breathy bamboo flute and a soft low drone in the village, with a quiet taiko drum added in fights.',
   ] },

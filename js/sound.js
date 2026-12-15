@@ -1,7 +1,7 @@
 // Sound (v0.30.0, CEO 14 Dec 2026): every sound and the music are made live in the browser (Web Audio), so nothing is
 // downloaded and there is no copyright to worry about. Settings (sound effects on/off, music on/off, volume) are kept on the device.
-const KEY = 'sr-sound';
-const st = (() => { try { return { sfx: true, music: true, vol: 0.6, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { sfx: true, music: true, vol: 0.6 }; } })();
+const KEY = 'sr-sound2'; // new key (v0.30.2): music is off until real tracks replace the in-browser tune, so earlier saved settings are ignored
+const st = (() => { try { return { sfx: true, music: false, vol: 0.6, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { sfx: true, music: false, vol: 0.6 }; } })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 let ac = null, master = null, musicGain = null;
 
