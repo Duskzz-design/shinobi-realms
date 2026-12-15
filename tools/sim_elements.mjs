@@ -10,7 +10,10 @@ function ninja(lv, el) {
   const known = G.knownMoves({ rankIndex: ri, elements: [el], bloodline: null, scrolls: [] });
   const jl = {}; for (const m of known) jl[m] = 3;
   const spec = G.playerSpec(c, jl, G.poolsOf(c));
-  spec.moves = [...new Set([...known.filter((m) => !G.MOVES[m].counter && !G.MOVES[m].summon).sort((a, b) => G.MOVES[b].tier - G.MOVES[a].tier).slice(0, 6), 'focus', 'guard'])]; return spec;
+  const usable = known.filter((m) => !G.MOVES[m].counter && !G.MOVES[m].summon).sort((a, b) => G.MOVES[b].tier - G.MOVES[a].tier);
+  // LOADOUT=element (default): a player who builds around their element (up to 4 element jutsu, then the best of the rest). LOADOUT=generic: the six highest-tier jutsu.
+  const mine = process.env.LOADOUT === 'generic' ? [] : usable.filter((m) => G.MOVES[m].element === el).slice(0, 4);
+  spec.moves = [...new Set([...mine, ...usable.filter((m) => !mine.includes(m))].slice(0, 6).concat(['focus', 'guard']))]; return spec;
 }
 function duel(lv, a, b, sd) {
   const s = G.newBattle({ seed: sd, a: ninja(lv, a), b: ninja(lv, b), aStarts: sd % 2 === 0 }); s.pvp = true;

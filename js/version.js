@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.31.0';
+export const VERSION = '0.31.1';
 
 export const CHANGES = [
+  { v: '0.31.1', date: '15 Dec 2026', notice: false, title: 'Element balance, high levels', items: [
+    'At high levels Water was winning far too many duels and Wind far too few. <b>Water Barrier</b> now soaks 7% of your health (was 18%), <b>Tempest</b> hits much harder and costs 3 AP, and <b>Vacuum Shot</b> and <b>Water Prison</b> hit harder. <b>Stone Fist</b>, <b>Mud Swamp</b> and <b>Static Field</b> were eased back a little.',
+  ] },
   { v: '0.31.0', date: '15 Dec 2026', notice: true, title: 'Fairer elements in duels', items: [
     'Wind and Lightning were winning far more early duels than Fire and Earth. To even it out: <b>Tailwind</b> now gives +2 AP on your next turn only, <b>Thunder Cloak</b> gives accuracy and crits but no extra AP, <b>Chain Bolt</b> hits harder but only rarely stuns, and <b>Vacuum Shot</b> breaks armour less often.',
     'Fire and Earth got a lift: <b>Ember Shot</b>, <b>Flame Wall</b>, <b>Stone Fist</b> and <b>Mud Swamp</b> hit harder, and <b>Blazing Spirit</b> and <b>Rock Armour</b> last 4 turns instead of 3.',
