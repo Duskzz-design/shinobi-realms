@@ -29,8 +29,15 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
 5. Report: when the CEO is away, game-design choices are made by Claude and listed under "Decisions to review" in the
    report, so the CEO can overrule them before anything goes live. When the CEO is present, ask.
 6. LIVE still needs the CEO's "ship it" in chat (CEO's choice, 10 Dec 2026). Before asking, list the whole bundle.
-   Only after a clear yes: apply the bundle's migrations to LIVE in order (Supabase connector, CEO present), deploy the
-   battle server to LIVE, then `python3 tools/deploy.py live --approved`. The script refuses any version not already on test.
+   Only after a clear yes, with no pop-ups and nobody clicking approve:
+   a. Make sure the exact commit is on test (`python3 tools/deploy.py`) and the version in `js/version.js` is new.
+   b. Push a branch named `ship-live/v<version>` at that commit (`git push origin <commit>:refs/heads/ship-live/v<version>`).
+      `.github/workflows/live-release.yml` then runs: a safety check (the branch name, the version number and the code
+      must match what is currently published on TEST, and the version must not have gone live with different code),
+      the code checks and smoke test, applies the new `supabase/p*.sql` files to LIVE (`tools/live_migrate.py`), and
+      deploys the battle server to LIVE. Wait for the run to finish green.
+   c. Publish the website: `python3 tools/deploy.py live --approved` (it also saves `release/v<version>` for rollback).
+   Never push a `ship-live/*` branch without the CEO's clear yes. Do not apply live migrations through the Supabase connector.
 7. Check live, tell the CEO it is out, and update `claude/changelog.md`.
 
 ### Nightly work (CEO, 10 Dec 2026)
@@ -58,3 +65,7 @@ urgent and why. A fix can go to test and live straight after each other once the
   dashboard (Restore project) before testing.
 - Keep the two databases' structure identical: every migration that lands on live must have landed on test first.
 - Never copy real player data into test.
+- Rollback branches `release/v*` are permanent: never delete or rewrite them. Old `ship-live/*` branches can be deleted after a release.
+- Commits use GitHub's private address (353151502+Duskzz-design@users.noreply.github.com). Never put the CEO's real email in a commit.
+- `deploy.py` removes CLAUDE.md, README.md, `.github`, `tools`, `supabase` and other working files from the published website.
+- The `main` branch is protected in GitHub against force-pushes and deletion (see README).

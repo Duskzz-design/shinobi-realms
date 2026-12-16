@@ -89,9 +89,9 @@ try:
                 s2 = css_ref.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={ver}{m.group(3)}", s)
                 if s2 != s: open(p, 'w', encoding='utf-8').write(s2)
     # working files that are not part of the website
-    for f in ('CLAUDE.md', 'netlify.toml'):
+    for f in ('CLAUDE.md', 'README.md', 'netlify.toml', '.gitignore'):
         if os.path.exists(os.path.join(site, f)): os.remove(os.path.join(site, f))
-    for d in ('tools', 'supabase'):
+    for d in ('tools', 'supabase', '.github'):
         shutil.rmtree(os.path.join(site, d), ignore_errors=True)
     open(os.path.join(site, 'CNAME'), 'w').write(cfg['domain'] + '\n')
     if cfg['hidden']:
@@ -99,7 +99,7 @@ try:
         for f in ('sitemap.xml',):
             if os.path.exists(os.path.join(site, f)): os.remove(os.path.join(site, f))
     run('git', 'add', '-A', cwd=site)
-    run('git', '-c', 'user.name=Duskzz-design', '-c', 'user.email=shinobirealms.game@gmail.com', 'commit', '-q', '-m', f'Publish v{version} {ver}', cwd=site)
+    run('git', '-c', 'user.name=Duskzz-design', '-c', 'user.email=353151502+Duskzz-design@users.noreply.github.com', 'commit', '-q', '-m', f'Publish v{version} {ver}', cwd=site)
     run('git', 'push', '-q', '-f', cfg['remote'], 'HEAD:refs/heads/gh-pages', cwd=site)
     if target == 'live':
         # each live release is saved as a branch release/vX.Y.Z (this workspace can't push git tags)

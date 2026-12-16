@@ -18,6 +18,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Safety check (is this the exact version that was tried on TEST?)
+        run: |
+          set -e
+          sha7="${GITHUB_SHA::7}"
+          ver=$(sed -n "s/.*VERSION = '\([0-9.]*\)'.*/\1/p" js/version.js | head -1)
+          branch="${GITHUB_REF_NAME}"
+          case "$branch" in "ship-live/v$ver"|"ship-live/v$ver-"*) ;; *) echo "Branch name $branch does not match version $ver. Refusing."; exit 1;; esac
+          git fetch -q --depth=1 https://github.com/Duskzz-design/shinobi-realms-test.git gh-pages
+          test_msg=$(git log -1 --format=%s FETCH_HEAD)
+          echo "TEST currently shows: $test_msg"
+          [ "$test_msg" = "Publish v$ver $sha7" ] || { echo "This code ($sha7, v$ver) is not what is on TEST right now. Publish it to test first. Refusing to touch LIVE."; exit 1; }
+          released=$(git ls-remote origin "refs/heads/release/v$ver" | cut -c1-7)
+          if [ -n "$released" ] && [ "$released" != "$sha7" ]; then echo "v$ver already went live with different code ($released). Raise the version. Refusing."; exit 1; fi
+          echo "Safety check passed: v$ver ($sha7) matches TEST."
       - uses: actions/setup-node@v5
         with:
           node-version: 22
