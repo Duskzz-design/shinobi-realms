@@ -1,5 +1,6 @@
 // Hospital: ninja who lose a fight are injured for 15 minutes. Rest for free, or pay to be healed now.
 import * as net from './net.js';
+import { setHTML } from './morph.js';
 import { hpFrac, hpBarHTML } from './ramen.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,14 +33,14 @@ export function openHospital(root, char, onChange) {
   const body = el.querySelector('.sh-body');
   function render() {
     const left = injuredLeft(char), cost = healCost(char), hurt = hpFrac(char) < 0.99;
-    body.innerHTML = left || hurt
+    setHTML(body, left || hurt
       ? `<div class="hp-card hurt"><div class="hp-ic">🤕</div><b>${left ? 'You are injured' : 'You are hurt'}</b>${hpBarHTML(char, 'big')}
           ${left ? `<p>You're resting in the Hospital. You can't train, take missions, quests, exams, boss fights or duels until you heal. Chat and the shops still work.</p>
           <div class="hp-timer">Healed naturally in <b>${mmss(left)}</b></div>` : `<p>Your health is low after a fight. It refills by itself, or the Hospital can heal you to full right now.</p>`}</div>
           <div class="sh-ryo">💰 ${n(char.ryo)} ryo</div>
           <button class="btn primary hp-heal" data-heal ${busy || char.ryo < cost ? 'disabled' : ''}>Heal to full · ${n(cost)} ryo</button>
           <p class="sub">${char.ryo < cost ? 'Not enough ryo: rest instead, your health keeps refilling.' : 'The price drops as you recover.'}</p>`
-      : `<div class="hp-card"><div class="hp-ic">💚</div><b>You are in good health</b><p>Losing a mission, quest, duel, war fight or boss fight leaves you injured for 15 minutes. Rest it off for free, or come here to be healed straight away for a fee. For everyday knocks between fights, visit the 🍜 Ramen Shop.</p></div>`;
+      : `<div class="hp-card"><div class="hp-ic">💚</div><b>You are in good health</b><p>Losing a mission, quest, duel, war fight or boss fight leaves you injured for 15 minutes. Rest it off for free, or come here to be healed straight away for a fee. For everyday knocks between fights, visit the 🍜 Ramen Shop.</p></div>`);
     const b = body.querySelector('[data-heal]');
     if (b) b.onclick = async () => {
       busy = true; render();

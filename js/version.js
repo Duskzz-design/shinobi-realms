@@ -9,6 +9,7 @@ export const VERSION = '0.37.0';
 export const CHANGES = [
   { v: '0.37.0', date: '16 Dec 2026', notice: true, title: 'Boss blasts, Smith\'s Orders and three more badges', items: [
     '<b>💥 Boss blast:</b> the big Jonin raid bosses (level 30 and up) now wind up for a turn, then hit the whole team for 9% of everyone\'s health. <b>Guard</b>, a shield or a heal softens it, so a balanced team (a tank, a healer and a damage dealer) now clearly does better than three attackers.',
+    '<b>🧰 Steadier windows:</b> the Santa Claws, Hospital and Ramen Shop windows no longer jump, flicker or swallow button taps while their countdowns tick.',
     '<b>📜 Smith\'s Order:</b> every day the Forge asks for one item you can make. Hand it in from the Forge\'s Items tab for ryo and crafting XP, once a day.',
     '<b>🏅 Three more badges:</b> 🌋 Thousand Victories (win 1,000 fights, 8,000 ryo), 🏟️ Arena Veteran (win 100 duels, 4,000 ryo) and 🦁 Beast Hunter (beat five different lair bosses, 3,000 ryo).',
   ] },

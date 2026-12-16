@@ -3,6 +3,7 @@
 //   1. hunt three helper elves, 2. gather cookies and milk and leave them out, 3. fight Santa Claws for the 2026 Edition Santa Hat.
 // Candy canes drop along the way: red = energy refills faster, green = bonus XP.
 import * as net from './net.js';
+import { setHTML } from './morph.js';
 import { gearIconHTML } from './itemicons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,7 +50,7 @@ export function openXmas(root, char, { onChange, onFight } = {}) {
   const caneRow = () => {
     const c = info.canes || {}, tot = (c.red || 0) + (c.green || 0);
     return `<h4 class="rm-h">🍬 Candy canes</h4><p class="sub">They drop from the quest fights, and now and then from missions and quests. Eat one to play longer and level faster.</p>
-      ${info.xp_secs > 0 ? `<p class="rm-timer">🟢 Bonus XP active: <b>${mmss(info.xp_secs)}</b> left</p>` : ''}${info.regen_secs > 0 ? `<p class="rm-timer">🔴 Faster energy active (+${Math.round((info.regen_boost || 0) * 100)}%): <b>${mmss(info.regen_secs)}</b> left</p>` : ''}
+      ${info.xp_secs > 0 ? `<p class="rm-timer">🟢 Bonus XP active: <b data-tk="xp">${mmss(info.xp_secs)}</b> left</p>` : ''}${info.regen_secs > 0 ? `<p class="rm-timer">🔴 Faster energy active (+${Math.round((info.regen_boost || 0) * 100)}%): <b data-tk="rg">${mmss(info.regen_secs)}</b> left</p>` : ''}
       <div class="rm-list">${['red', 'green'].map((k) => `<div class="rm-bowl"><div class="rm-ic">${gearIconHTML(CANES[k].icon, 34)}</div>
         <div class="rm-txt"><b>${CANES[k].name} × ${c[k] || 0}</b><small>${CANES[k].blurb}</small></div>
         <button class="btn small primary" data-cane="${k}" ${busy || !(c[k] > 0) ? 'disabled' : ''}>Eat</button></div>`).join('')}</div>${tot ? '' : '<p class="sub">You have no candy canes yet.</p>'}`;
@@ -57,7 +58,7 @@ export function openXmas(root, char, { onChange, onFight } = {}) {
   function render() {
     if (!info) return;
     const p = info.part, f = info.foe || {};
-    const ends = info.ends_at ? `Open for another <b>${left(new Date(info.ends_at).getTime() - now())}</b>` : '';
+    const ends = info.ends_at ? `Open for another <b data-tk="end">${left(new Date(info.ends_at).getTime() - now())}</b>` : '';
     let main = '';
     if (!info.active && !info.done) main = `<p>The Santa Claws quest is closed for now. See you next Christmas, ninja!</p>`;
     else if (p === 1) main = `<div class="xm-story"><b>Part 1: The Helper Elves</b><p>${esc(char.name)}, the Kage chose you for this. Santa Claws, a ninja in red who fights with frost-claws, has been seen near the village. His helper elves scurry about with sacks of gifts. Hunt them down and make them talk.</p></div>
@@ -71,7 +72,8 @@ export function openXmas(root, char, { onChange, onFight } = {}) {
           <div><span class="xm-big">${gearIconHTML('cookie', 30)}</span><b>Cookies</b><span>${info.cookies} / ${info.need}</span><button class="btn small" data-trip="cookies" ${busy || trip ? 'disabled' : ''}>Bake (90 s)</button></div>
           <div><span class="xm-big">${gearIconHTML('milk', 30)}</span><b>Milk</b><span>${info.milk} / ${info.need}</span><button class="btn small" data-trip="milk" ${busy || trip ? 'disabled' : ''}>Fetch (90 s)</button></div>
         </div>
-        ${trip ? `<p class="rm-timer">${trip.kind === 'cookies' ? '🍪 Baking' : '🥛 Fetching milk'}… ${ready ? '<b>done!</b>' : `<b>${mmss(tl)}</b>`}</p>${ready ? '<button class="btn primary" data-collect>Bring it home</button>' : ''}` : ''}
+        <p class="rm-timer xm-trip">${trip ? `${trip.kind === 'cookies' ? '🍪 Baking' : '🥛 Fetching milk'}… ${ready ? '<b>done!</b>' : `<b data-tk="trip">${mmss(tl)}</b>`}` : '&nbsp;'}</p>
+        ${ready ? '<button class="btn primary" data-collect>Bring it home</button>' : ''}
         <button class="btn primary" data-offer ${busy || !both ? 'disabled' : ''}>🔥 Leave the treats by the fire</button>
         ${both ? '' : '<p class="sub">Each trip brings back 3 or 4. You can only do one trip at a time.</p>'}`;
     } else if (p === 3) main = `<div class="xm-story"><b>Part 3: Santa Claws</b><p>The cookies are out, the milk is poured… and the chimney rattles. <b>Santa Claws</b> drops into the room, claws gleaming. He fights alone, with Frostbite Claws, Gift Bombs and a mug of hot cocoa to heal. Beat him for the <b>2026 Edition Santa Hat</b>!</p></div>
@@ -81,7 +83,7 @@ export function openXmas(root, char, { onChange, onFight } = {}) {
     else main = `<div class="xm-story"><b>🎅 Quest complete!</b><p>You beat Santa Claws and won the <b>2026 Edition Santa Hat</b>, a limited edition that is only handed out this Christmas. Wear it from ☰ Menu → Equipment.</p></div>
       <div class="xm-boss">${gearIconHTML('santa_hat_2026', 48)}<div><b>2026 Edition Santa Hat</b><small>Limited edition: Christmas 2026</small></div></div>
       <p class="sub">Candy canes keep dropping from missions and quests until the festival ends.</p>`;
-    body.innerHTML = `${info.active || info.done ? steps(p) : ''}${main}${caneRow()}<p class="sub xm-end">${info.active ? ends : ''}</p>`;
+    setHTML(body, `${info.active || info.done ? steps(p) : ''}${main}${caneRow()}<p class="sub xm-end">${info.active ? ends : ''}</p>`);
     body.querySelectorAll('[data-fight]').forEach((b) => (b.onclick = async () => {
       b.disabled = true; try { close(); await onFight(b.dataset.fight); } catch (e) { toast(e.message || 'Could not start.'); }
     }));
@@ -93,7 +95,20 @@ export function openXmas(root, char, { onChange, onFight } = {}) {
   (async () => {
     try { set(await net.xmasInfo()); } catch (e) { body.innerHTML = `<p>${esc(e.message)}</p>`; }
     // a finished trip can be collected straight away; tick the clocks
-    timer = setInterval(() => { if (!el.isConnected) return clearInterval(timer); if (!busy && info) { if (info.xp_secs > 0) info.xp_secs--; if (info.regen_secs > 0) info.regen_secs--; render(); } }, 1000);
+    // tick the clocks in place (no rebuild, so nothing jumps or loses a click); rebuild only when a clock runs out
+    timer = setInterval(() => {
+      if (!el.isConnected) return clearInterval(timer);
+      if (busy || !info) return;
+      let redo = false;
+      if (info.xp_secs > 0 && !--info.xp_secs) redo = true;
+      if (info.regen_secs > 0 && !--info.regen_secs) redo = true;
+      if (info.part === 2 && info.trip && secs(info.trip.ends_at) <= 0 && body.querySelector('[data-tk="trip"]')) redo = true;
+      if (redo) return render();
+      const t = (k, v) => { const n = body.querySelector(`[data-tk="${k}"]`); if (n && n.textContent !== v) n.textContent = v; };
+      t('xp', mmss(info.xp_secs)); t('rg', mmss(info.regen_secs));
+      if (info.trip) t('trip', mmss(secs(info.trip.ends_at)));
+      if (info.ends_at) t('end', left(new Date(info.ends_at).getTime() - now()));
+    }, 1000);
   })();
   return { close };
 }

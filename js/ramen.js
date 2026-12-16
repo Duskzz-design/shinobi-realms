@@ -1,6 +1,7 @@
 // Health that lasts between fights (v0.15.0) and the Ramen Shop.
 // Health is a share of your maximum (char.hp_frac from the server) that refills fully in 15 minutes.
 import * as net from './net.js';
+import { setHTML } from './morph.js';
 import { poolsOf, gearStats } from './engine.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,7 +50,7 @@ export function openRamen(root, char, onChange) {
   const body = el.querySelector('.sh-body');
   function render() {
     const full = hpFrac(char) >= 0.999, left = hpFullIn(char);
-    body.innerHTML = `<p class="sub">Your health carries over from fight to fight and refills on its own, fully in 15 minutes. A hot bowl gets you back out faster.</p>
+    setHTML(body, `<p class="sub">Your health carries over from fight to fight and refills on its own, fully in 15 minutes. A hot bowl gets you back out faster.</p>
       ${hpBarHTML(char, 'big')}
       <p class="rm-timer">${full ? '💚 Full health' : `Full again in <b>${mmss(left)}</b>`}</p>
       <div class="sh-ryo">💰 ${n(char.ryo)} ryo</div>
@@ -58,7 +59,7 @@ export function openRamen(root, char, onChange) {
         <div class="rm-txt"><b>${esc(b.name)}</b><small>${b.heal >= 100 ? 'Heals to full' : `Heals ${b.heal}% of your health`} · ${esc(BLURB[b.id] || '')}</small></div>
         <button class="btn small primary" data-eat="${esc(b.id)}" ${busy || full || char.ryo < b.price ? 'disabled' : ''}>${n(b.price)} ryo</button>
       </div>`).join('')}</div>
-      ${full ? '<p class="sub">You\'re at full health. Come back after a fight!</p>' : ''}`;
+      ${full ? '<p class="sub">You\'re at full health. Come back after a fight!</p>' : ''}`);
     body.querySelectorAll('[data-eat]').forEach((btn) => btn.onclick = async () => {
       busy = true; render();
       try { const me = await net.buyRamen(btn.dataset.eat); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`${me.ate ? me.ate.name : 'Ramen'}: delicious! Health restored.`, 'ok'); onChange && onChange(); }

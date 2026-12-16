@@ -1045,3 +1045,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* v0.37.0: Santa Claws window no longer jumps or flickers: pinned to the top, stable scrollbar, fixed-height clock row */
+.board-wrap:has(.xmas) { align-items: start; justify-items: center; }
+.xmas { scrollbar-gutter: stable; overflow-x: hidden; width: min(560px, 100%); }
+.xmas .xm-trip { min-height: 1.4em; }
