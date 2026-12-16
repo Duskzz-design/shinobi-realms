@@ -7,7 +7,8 @@
 export const VERSION = '0.38.0';
 
 export const CHANGES = [
-  { v: '0.38.0', date: '16 Dec 2026', title: 'Stats window and connection message fixes', items: [
+  { v: '0.38.0', date: '16 Dec 2026', title: 'Stats window and connection message fixes, plus rank-up missions', items: [
+    '<b>🎖 Rank-up missions:</b> every promotion now brings a brand-new mission the moment you get it: A Genin\'s First Orders (level 5), The Chunin\'s Vest (level 15) and The Jonin\'s Burden (level 30), each with a bigger reward than the missions around it.',
     '<b>🛠 Stats window:</b> a wooden bar no longer slides across the Intelligence row, and the window stops rebuilding itself every few seconds.',
     '<b>📡 Village chat:</b> "Connection lost / Reconnected" notes now only appear after a real drop of 20 seconds or more, once per drop. A flaky connection also retries more gently.',
   ] },
