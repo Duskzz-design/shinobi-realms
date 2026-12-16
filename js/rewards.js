@@ -42,6 +42,9 @@ export const ACHIEVEMENTS = [
   { id: 'summon_master', icon: '🐺', name: 'Summon Master', how: 'Train a summoning jutsu to level 8.', ryo: 2000 },
   { id: 'full_set', icon: '🛡️', name: 'Fully Forged', how: 'Own all four pieces of a crafted armour set.', ryo: 1500 },
   { id: 'storm_set', icon: '⛈️', name: 'Stormbound', how: 'Own all four pieces of the Storm-Forged set.', ryo: 5000 },
+  { id: 'fights_1000', icon: '🌋', name: 'Thousand Victories', how: 'Win 1,000 fights.', ryo: 8000 },
+  { id: 'duel_100', icon: '🏟️', name: 'Arena Veteran', how: 'Win 100 duels.', ryo: 4000 },
+  { id: 'boss_5', icon: '🦁', name: 'Beast Hunter', how: 'Defeat five different lair bosses.', ryo: 3000 },
   { id: 'devoted', icon: '📅', name: 'Devoted', how: 'Collect all 7 daily rewards in a row.', ryo: 1000 },
 ];
 export const ACH = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));

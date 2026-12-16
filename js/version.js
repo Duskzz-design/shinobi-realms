@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.36.0';
+export const VERSION = '0.37.0';
 
 export const CHANGES = [
+  { v: '0.37.0', date: '16 Dec 2026', notice: true, title: 'Boss blasts and three more badges', items: [
+    '<b>💥 Boss blast:</b> the big Jonin raid bosses (level 30 and up) now wind up for a turn, then hit the whole team for 9% of everyone\'s health. <b>Guard</b>, a shield or a heal softens it, so a balanced team (a tank, a healer and a damage dealer) now clearly does better than three attackers.',
+    '<b>🏅 Three more badges:</b> 🌋 Thousand Victories (win 1,000 fights, 8,000 ryo), 🏟️ Arena Veteran (win 100 duels, 4,000 ryo) and 🦁 Beast Hunter (beat five different lair bosses, 3,000 ryo).',
+  ] },
   { v: '0.36.0', date: '16 Dec 2026', notice: true, title: 'Five new element jutsu and an easier game to use', items: [
     '<b>🔥 Five new element jutsu:</b> <b>Fire Blossoms</b> (fire, Chunin: three small fireballs), <b>Wind Scythe</b> (wind, Genin: a high-crit blade), <b>Rock Spear</b> (earth, Chunin: may break armour), <b>Rain Spear</b> (water, Genin: long range) and <b>Thunder Palm</b> (lightning, Chunin: may weaken). You learn them automatically at the rank.',
     '<b>🎓 Exam reminder:</b> when a Genin reaches level 15 the guide now says clearly to take the Chunin Exam at the Academy.',

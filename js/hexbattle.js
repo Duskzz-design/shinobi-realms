@@ -352,6 +352,11 @@ export function battleView(root, char, cfg) {
       } else if (ev.t === 'stunned') { float(ev.who, '💫 Stunned!', '#ffe07a'); log(`💫 ${whoN(ev.who)} ${ev.who === MY ? 'are' : 'is'} stunned and lose${ev.who === MY ? '' : 's'} the turn.`, sideOf(ev.who) === 'me' ? 'foe' : 'me'); await pause(450);
       } else if (ev.t === 'turn') { eng.side = ev.who; log(`${ev.who === MY ? 'Your turn' : esc(eng.units[ev.who].name) + "'s turn"}`, 'turn'); showBanner(ev.who === MY ? 'Your turn' : cfg.duel || cfg.raid ? turnName(ev.who) : 'Enemy turn', ev.who === MY ? 'a' : 'b'); cards(); await pause(ev.who !== MY ? 500 : 250);
       } else if (ev.t === 'down') { sfx('ko'); unit(ev.who).hp = 0; float(ev.who, '💀 Down!', '#ff8f7a'); say(ev.who === MY ? '<span class="bad">You are down!</span>' : `${esc(unit(ev.who).name)} is down!`); cards(); await pause(500);
+      } else if (ev.t === 'charge') {
+        float(ev.who, '⚠️ Charging!', '#ffb347', 30); showBanner('Team blast next turn: guard, shield or heal!', 'b'); say(`<b>${esc(unit(ev.who).name)}</b> is gathering power: a blast will hit the whole team next turn. <b>Guard</b>, raise a shield or be ready to heal!`); await pause(900);
+      } else if (ev.t === 'blast') {
+        for (const h of ev.hits) { const u = unit(h.who); u.hp = Math.max(0, u.hp - h.dmg); float(h.who, h.dmg ? `💥 ${h.dmg}` : '🛡️ Blocked', '#ff6a4a'); }
+        log(`💥 <b>${esc(unit(ev.who).name)}</b> blasts the whole team (${ev.hits.map((h) => `${h.who === MY ? 'you' : esc(unit(h.who).name)} -${h.dmg}`).join(', ')}).`, 'foe'); cards(); await pause(800);
       } else if (ev.t === 'timeout') { float(ev.who, '⏱ Too slow!', '#ff8f7a'); say(ev.who === MY ? `<span class="bad">Time ran out: your turn was skipped (${ev.n}/3).</span>` : `${esc(name)} ran out of time (${ev.n}/3).`); await pause(600);
       } else if (ev.t === 'end') { if (!eng.raid) fx.dead = ev.winner === 'a' ? 'b' : 'a'; sfx((eng.raid ? ev.winner === team() : fx.dead !== MY) ? 'win' : 'lose'); fx.deadAt = t; await pause(1500); }
     }

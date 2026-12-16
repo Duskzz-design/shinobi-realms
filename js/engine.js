@@ -492,8 +492,30 @@ function startTurn(s, side, ev) {
   if (bloodBonus(u, 'regen') && u.hp > 0 && u.hp < u.hpmax) { const h = Math.max(1, Math.round(u.hpmax * bloodBonus(u, 'regen') * (s.pvp ? pvpScale(u.level) : 1))); u.hp = Math.min(u.hpmax, u.hp + h); ev.push({ t: 'heal', who: side, amount: h, bl: true }); }
   if (hasStatus(u, 'regen')) { const h = Math.round(u.hpmax * 0.06 * (s.pvp && !u.npc ? pvpScale(u.level) : 1)); u.hp = Math.min(u.hpmax, u.hp + h); ev.push({ t: 'heal', who: side, amount: h }); }
   if (u.hp <= 0) { ev.push({ t: 'down', who: side }); if (checkWipe(s, ev)) return; return endTurn(s, ev); }
+  if (s.raid && u.boss && u.level >= BLAST_MIN_LEVEL) { // v0.37.0: a telegraphed team blast every 4th boss turn
+    u.bt = (u.bt || 0) + 1;
+    if (u.bt % 4 === 3) { s.charging = true; ev.push({ t: 'charge', who: side }); }
+    else if (u.bt % 4 === 0) { s.charging = false; blastTeam(s, u, ev); if (checkWipe(s, ev)) return; }
+  }
   if (hasStatus(u, 'stun')) { u.ap = 0; addStatus(u, 'steady', 2); ev.push({ t: 'stunned', who: side }); }
   ev.push({ t: 'turn', who: side, ap: u.ap });
+}
+// Boss Blast (v0.37.0): high-level raid bosses wind up for a turn, then hit the whole team for 9% of each
+// ninja's health. Armour or a shield cuts it, and the team's healer tops everyone up. Needs a balanced team.
+const BLAST_MIN_LEVEL = 30, BLAST_PCT = 0.09;
+function blastTeam(s, boss, ev) {
+  const hits = [];
+  for (const t of Object.values(s.units)) {
+    if (t.team === boss.team || t.hp <= 0 || t.summon) continue;
+    let d = Math.round(t.hpmax * BLAST_PCT);
+    if (hasStatus(t, 'def_up')) d = Math.round(d * 0.5);
+    let absorbed = 0;
+    if (hasStatus(t, 'shield') && t.shieldHp > 0) { absorbed = Math.min(d, t.shieldHp); t.shieldHp -= absorbed; d -= absorbed; if (t.shieldHp <= 0) t.effects = t.effects.filter((x) => x.k !== 'shield'); }
+    t.hp = Math.max(0, t.hp - d);
+    hits.push({ who: t.id, dmg: d, absorbed });
+    if (t.hp <= 0) ev.push({ t: 'down', who: t.id });
+  }
+  ev.push({ t: 'blast', who: boss.id, hits });
 }
 function endTurn(s, ev) {
   summonActs(s, s.side, ev); if (s.status !== 'active') return;
@@ -823,6 +845,7 @@ export function aiTurn(s, side, maxSteps = 12) {
 }
 export function aiChoose(s, side) {
   const u = s.units[side], foes = foesOf(s, u);
+  if (s.raid && s.charging && !u.npc && !u.summon && !hasStatus(u, 'def_up') && !hasStatus(u, 'shield') && !canUse(s, u, 'guard') && !(u.guarded === s.turn)) { u.guarded = s.turn; return { t: 'use', move: 'guard' }; }
   const map = reachable(s, u, u.ap);
   let best = null;
   for (const id of u.moves) {
