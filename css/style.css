@@ -738,7 +738,8 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
   .hud-right { gap: 6px; }
   .online .ow, #menuBtn .ml { display: none; }
   .plate { gap: 6px; padding-right: 8px; }
-  .plate b, .plate small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plate b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plate small { overflow: visible; white-space: normal; line-height: 1.15; display: block; } /* v0.37.0: the rank line wraps instead of being cut off */
   .hud-right .btn.small { padding-left: 9px; padding-right: 9px; }
 }
 @media (max-width: 400px) {
