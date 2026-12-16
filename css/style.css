@@ -1036,3 +1036,11 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
   .battle.hexb { grid-template-columns: minmax(0, 1fr) calc(clamp(340px, 26vw, 420px) * var(--ui, 1)); }
   .hexb > :not(.hx-arena):not(.b-result) { zoom: var(--ui, 1); }
 }
+
+/* Accessibility (v0.36.0, backlog item 20): a clear ring on whatever the keyboard has selected, and calmer motion for
+   anyone whose device asks for reduced motion. */
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--gold, #f5c542); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
