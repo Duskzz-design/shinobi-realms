@@ -317,7 +317,7 @@ export async function savePosition(x, y) {
 // it refreshes the login and rejoins with back-off, then re-announces this player.
 export async function joinRoom(name, { me, onEvent, onPresence, onStatus, events = [], pauseWhenHidden = 0 }) {
   if (OFFLINE) return mockRoom(name, { me, onEvent, onPresence });
-  let ch = null, state = 'connecting', lastMeta = me, closed = false, retry = null, tries = 0;
+  let ch = null, state = 'connecting', lastMeta = me, closed = false, retry = null, tries = 0, stable = null; // tries only resets after 30s of steady connection, so a flapping link backs off instead of hammering
   const debug = new URLSearchParams(location.search).has('netdebug');
   const setState = (s, why) => { if (state === s) return; state = s; if (debug) console.log('[room]', name, s, why || ''); onStatus && onStatus(s, why); };
   async function connect() {
@@ -339,8 +339,8 @@ export async function joinRoom(name, { me, onEvent, onPresence, onStatus, events
       const t = setTimeout(() => { if (c === ch && state !== 'live') { setState('error', 'timeout'); schedule(); } res(); }, 8000);
       c.subscribe(async (status, err) => {
         if (c !== ch) return;
-        if (status === 'SUBSCRIBED') { tries = 0; clearTimeout(t); setState('live'); if (lastMeta) await c.track(lastMeta); res(); }
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') { clearTimeout(t); if (!closed) { setState('error', status + (err ? ': ' + err.message : '')); schedule(); } res(); }
+        if (status === 'SUBSCRIBED') { clearTimeout(t); clearTimeout(stable); stable = setTimeout(() => { tries = 0; }, 30000); setState('live'); if (lastMeta) await c.track(lastMeta); res(); }
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') { clearTimeout(t); clearTimeout(stable); if (!closed) { setState('error', status + (err ? ': ' + err.message : '')); schedule(); } res(); }
       });
     });
   }

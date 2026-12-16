@@ -28,6 +28,9 @@ button { font-family: inherit; }
   box-shadow: 0 -4px 0 0 var(--woodD), 0 4px 0 0 var(--woodD), -4px 0 0 0 var(--woodD), 4px 0 0 0 var(--woodD), inset 0 3px 0 0 #a8683a;
 }
 .scroll::before { top: -14px; } .scroll::after { bottom: -14px; }
+/* v0.38.0: scrolling windows keep the wooden frame outside, so the wood bars can't slide across the text */
+.scroll.board::before, .scroll.board::after { display: none; }
+.scroll.board { outline: 8px solid var(--wood); outline-offset: var(--px); }
 .scroll.small { max-width: 320px; margin: 0 auto; text-align: center; }
 
 /* ---------- buttons ---------- */

@@ -1,5 +1,6 @@
 // Mission board, turn-based battle screen, and training (stat points) panel.
 import * as net from './net.js';
+import { setHTML } from './morph.js';
 import { hpFrac, hpBarHTML } from './ramen.js';
 import { injuredLeft, mmss } from './hospital.js';
 import { VILLAGES } from './sprites.js';
@@ -146,7 +147,7 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
           ${locked ? '' : `<div class="tbtns"><button class="btn small primary" data-j="${id}" data-n="1" ${maxed || e < 10 || busy ? 'disabled' : ''}>${maxed ? 'Mastered' : 'Train<br><small>⚡10</small>'}</button>
           ${maxed ? '' : `<button class="btn small ghost" data-j="${id}" data-n="99" ${e < 10 || busy ? 'disabled' : ''}>Max<br><small>⚡${Math.floor(e / 10) * 10}</small></button>`}</div>`}</div>`;
       }).join('')).join('');
-    el.querySelector('.board').innerHTML = `
+    setHTML(el.querySelector('.board'), `
       <h3>${esc(c.name)}</h3>
       <p class="sub" style="color:${v.dark}"><b>${v.name}</b> · ${esc(c.rank)} · Level ${c.level}</p>
       <div class="xp"><div style="width:${Math.min(100, (c.xp / need) * 100)}%"></div></div>
@@ -158,7 +159,7 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
         ${c.arena_bonus ? `<small class="ebonus">🏆 Arena bonus: refilling ${c.arena_bonus.mult}× faster today (#${c.arena_bonus.place} yesterday)</small>` : ''}</div>
       <div class="ttabs"><button data-tab="stats" class="${tab === 'stats' ? 'on' : ''}">General stats</button><button data-tab="jutsu" class="${tab === 'jutsu' ? 'on' : ''}">Jutsu</button></div>
       <div class="tstyles">${tab === 'stats' ? statRows : jutsuRows}</div>
-      <button class="btn ghost" data-x>Close</button>`;
+      <button class="btn ghost" data-x>Close</button>`);
     el.querySelector('[data-x]').onclick = close;
     el.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
     const hurt = injuredLeft(getChar());

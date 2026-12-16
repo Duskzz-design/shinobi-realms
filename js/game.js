@@ -621,14 +621,20 @@ export async function enterWorld(app, char, hooks) {
   const injBtn = root.querySelector('#injured');
   injBtn.onclick = () => openHospital(root, char, () => refreshPlate());
   const injTick = setInterval(() => { const left = injuredLeft(char); injBtn.hidden = !left; if (left) injBtn.querySelector('span').textContent = mmss(left); }, 1000);
-  let wasLive = null;
+  // v0.38.0: only tell the player about a drop that lasts (20s+), once per outage, never for brief flickers
+  let wasLive = null, lostTimer = null, toldLost = false;
   const onStatus = (st, why) => {
     const live = st === 'live';
     countBtn && countBtn.classList.toggle('net-bad', !live);
     if (countBtn) countBtn.title = live ? 'Connected: players in your village can see you' : 'Reconnecting to your village…';
-    if (st === 'paused') { wasLive = null; others.clear(); countEl.textContent = 1; return; }
-    if (wasLive === true && !live) addMsg({ sys: true, text: 'Connection to the village lost. Reconnecting…' });
-    if (wasLive === false && live) addMsg({ sys: true, text: 'Reconnected. You can see other players again.' });
+    if (st === 'paused') { clearTimeout(lostTimer); lostTimer = null; toldLost = false; wasLive = null; others.clear(); countEl.textContent = 1; return; }
+    if (!live && wasLive === true && !lostTimer && !toldLost) {
+      lostTimer = setTimeout(() => { lostTimer = null; if (!(room && room.ready())) { toldLost = true; addMsg({ sys: true, text: 'Connection to the village lost. Reconnecting…' }); } }, 20000);
+    }
+    if (live) {
+      clearTimeout(lostTimer); lostTimer = null;
+      if (toldLost) { toldLost = false; addMsg({ sys: true, text: 'Reconnected. You can see other players again.' }); }
+    }
     wasLive = live;
     if (live) { room && room.track(meta()); lastTrack = performance.now(); sayHello(); }
   };

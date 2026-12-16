@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.37.0';
+export const VERSION = '0.38.0';
 
 export const CHANGES = [
+  { v: '0.38.0', date: '16 Dec 2026', title: 'Stats window and connection message fixes', items: [
+    '<b>🛠 Stats window:</b> a wooden bar no longer slides across the Intelligence row, and the window stops rebuilding itself every few seconds.',
+    '<b>📡 Village chat:</b> "Connection lost / Reconnected" notes now only appear after a real drop of 20 seconds or more, once per drop. A flaky connection also retries more gently.',
+  ] },
   { v: '0.37.0', date: '16 Dec 2026', notice: true, title: 'Boss blasts, Smith\'s Orders and three more badges', items: [
     '<b>💥 Boss blast:</b> the big Jonin raid bosses (level 30 and up) now wind up for a turn, then hit the whole team for 9% of everyone\'s health. <b>Guard</b>, a shield or a heal softens it, so a balanced team (a tank, a healer and a damage dealer) now clearly does better than three attackers.',
     '<b>🧰 Steadier windows:</b> the Santa Claws, Hospital and Ramen Shop windows no longer jump, flicker or swallow button taps while their countdowns tick.',
