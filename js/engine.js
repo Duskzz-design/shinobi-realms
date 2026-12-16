@@ -80,6 +80,12 @@ export const MOVES = {
   legsweep: J({ name: 'Leg Sweep', style: 'taijutsu', tier: 2, ap: 2, stamina: 10, power: 20, effects: [E('slow', 1, 0.5)], desc: 'Knock their legs out: may slow them for a turn (-2 AP).' }),
   needles: J({ name: 'Thousand Needles', style: 'bukijutsu', tier: 3, ap: 4, stamina: 14, chakra: 4, range: [1, 4], power: 20, hits: 3, crit: 0.15, desc: 'A storm of senbon: three quick hits (power 20 each) from range, each can crit.' }),
   // ---- v0.32.0 (15 Dec 2026): 7 more jutsu, no stuns ----
+  // ---- v0.36.0 (16 Dec 2026): 5 more element jutsu, no stuns ----
+  fireblossom: J({ name: 'Fire Blossoms', style: 'ninjutsu', element: 'fire', tier: 2, ap: 3, chakra: 18, range: [2, 4], power: 14, hits: 3, effects: [E('burn', 2, 0.3)], desc: 'Three small fireballs from range. Each may set them alight.' }),
+  windscythe: J({ name: 'Wind Scythe', style: 'ninjutsu', element: 'wind', tier: 1, ap: 3, chakra: 12, range: [1, 3], power: 20, crit: 0.25, desc: 'A curved blade of wind with a high chance to crit.' }),
+  rockspear: J({ name: 'Rock Spear', style: 'ninjutsu', element: 'earth', tier: 2, ap: 3, chakra: 16, range: [1, 3], power: 31, effects: [E('armor_break', 2, 0.3)], desc: 'A spear of stone that may break armour.' }),
+  rainspear: J({ name: 'Rain Spear', style: 'ninjutsu', element: 'water', tier: 1, ap: 3, chakra: 13, range: [2, 4], power: 29, desc: 'A lance of rain from a distance.' }),
+  stormpalm: J({ name: 'Thunder Palm', style: 'ninjutsu', element: 'lightning', tier: 2, ap: 3, chakra: 16, range: [1, 2], power: 34, crit: 0.1, effects: [E('weaken', 1, 0.3)], desc: 'A crackling palm strike that may weaken.' }),
   lowkick: J({ name: 'Low Kick', style: 'taijutsu', tier: 0, ap: 2, stamina: 4, power: 12, acc: 0.95, effects: [E('slow', 1, 0.3)], desc: 'A quick kick at the knees. May slow.' }),
   heel: J({ name: 'Crushing Heel', style: 'taijutsu', tier: 2, ap: 3, stamina: 12, power: 30, effects: [E('armor_break', 2, 0.5)], desc: 'A heel drop that may break their armour.' }),
   smokebomb: J({ name: 'Smoke Bomb', style: 'bukijutsu', tier: 1, ap: 2, stamina: 6, range: [1, 3], aoe: 1, target: 'hex', power: 6, acc: 0.95, effects: [E('confuse', 1, 0.5)], desc: 'A burst of smoke over an area. May confuse everyone in it (they miss more).' }),
