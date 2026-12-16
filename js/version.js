@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.35.0';
+export const VERSION = '0.36.0';
 
 export const CHANGES = [
+  { v: '0.36.0', date: '16 Dec 2026', notice: true, title: 'Five new element jutsu and an easier game to use', items: [
+    '<b>🔥 Five new element jutsu:</b> <b>Fire Blossoms</b> (fire, Chunin: three small fireballs), <b>Wind Scythe</b> (wind, Genin: a high-crit blade), <b>Rock Spear</b> (earth, Chunin: may break armour), <b>Rain Spear</b> (water, Genin: long range) and <b>Thunder Palm</b> (lightning, Chunin: may weaken). You learn them automatically at the rank.',
+    '<b>🎓 Exam reminder:</b> when a Genin reaches level 15 the guide now says clearly to take the Chunin Exam at the Academy.',
+    '<b>♿ Easier to use:</b> a clear gold ring shows which button the keyboard has selected, screen readers get names for pictures and pop-ups, and players whose device asks for less motion see fewer animations.',
+    '<b>📖 Handbook:</b> now covers Arena seasons, the clan ranking, tonics and Battle Cry.',
+  ] },
   { v: '0.35.0', date: '16 Dec 2026', notice: true, title: 'Arena seasons, more badges, stronger chat filter', items: [
     '<b>🏟️ Arena seasons:</b> every month is a season. The top 10 of each rank win ryo when it ends (1st 20,000, 2nd 12,000, 3rd 8,000, 4th to 10th 3,000; Chunin win double, Jonin four times), and the winner of each rank gets an <b>Arena Champion</b> title.',
     '<b>🏅 Four more badges:</b> Jutsu Master (a jutsu at level 10), Summon Master (a summon at level 8), Fully Forged (a whole crafted armour set) and Stormbound (the whole Storm-Forged set).',

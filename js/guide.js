@@ -36,6 +36,8 @@ export function setupGuide(root, char, { goToSpot, openHandbook }) {
   let cur = null, lastHtml = '';
 
   function current() {
+    // v0.36.0 (loops review): a Genin who has hit the level cap is told clearly that the Chunin exam is next
+    if (char.rank === 'Genin' && (char.level || 1) >= 15 && !f.examHidden) return { exam: true, spot: 'academy', icon: '🎓', title: 'Take the Chunin Exam', text: 'You\'re level 15, the top of the Genin ranks! Take the <b>Chunin Exam</b> at the Academy: pass it to reach level 30 and unlock clans, tougher missions and new jutsu.' };
     if (f.finished) return null;
     const i = STEPS.findIndex((s) => !s.done(char, f));
     return i < 0 ? { final: true } : { ...STEPS[i], n: i + 1 };
@@ -47,11 +49,11 @@ export function setupGuide(root, char, { goToSpot, openHandbook }) {
     f.seen = true;
     if (cur.btn && !f.min) root.querySelector('#' + cur.btn)?.classList.add('guide-glow');
     let html;
-    if (f.min) html = `<button class="guide-chip" data-open>🧭 Next step${cur.final ? '' : ` ${cur.n}/${STEPS.length}`}</button>`;
+    if (f.min) html = `<button class="guide-chip" data-open>🧭 ${cur.exam ? 'Next goal' : 'Next step'}${cur.final || cur.exam ? '' : ` ${cur.n}/${STEPS.length}`}</button>`;
     else if (cur.final) html = `<div class="g-head"><span>🎉 Academy complete!</span></div>
       <p>You're a <b>Genin</b> now. Duels, the Arena, bosses and quests are open to you. Need a reminder of how something works? Tap <b>📖</b> for the Ninja Handbook.</p>
       <div class="g-btns"><button class="btn small primary" data-end>Got it</button></div>`;
-    else html = `<div class="g-head"><span>🧭 Next step ${cur.n}/${STEPS.length}</span><button class="g-min" data-min aria-label="Hide guide">–</button></div>
+    else html = `<div class="g-head"><span>🧭 ${cur.exam ? 'Next goal' : `Next step ${cur.n}/${STEPS.length}`}</span><button class="g-min" data-min aria-label="Hide guide">–</button></div>
       <b class="g-title">${cur.icon} ${esc(cur.title)}</b>
       <p>${typeof cur.text === 'function' ? cur.text(char) : cur.text}</p>
       <div class="g-btns">${cur.spot ? '<button class="btn small primary" data-go>Show me the way</button>' : ''}<button class="btn small ghost" data-help>📖 Handbook</button></div>`;

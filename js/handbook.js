@@ -23,7 +23,7 @@ export const PAGES = [
     <p>Gather materials on <b>2-minute trips</b> to the ⛏️ <b>Mine</b>, 🏹 <b>Hunting Grounds</b> and 🌿 <b>Herb Garden</b> in your village. You can keep playing while you're out; your haul is collected automatically. Your first <b>12 trips each day</b> bring full hauls, then 20%.</p>
     <p>Each spot sells a <b>tool</b> (⛏️ Pickaxe, 🪤 Snare Kit, 🌾 Herb Sickle) for ryo and materials. Levels 1 to 3 add +1, +1, +2 materials to every full trip and raise your chance of a 💎 <b>rare find</b>: a double haul plus one of the next, better material. Level 2 needs Chunin, level 3 needs Jonin.</p>
     <p>Won missions, quests and boss raids also drop materials: beasts drop leather and hides, enemy ninja drop ore and sometimes <b>Blast Powder</b>, serpents drop herbs. Chunin and Jonin unlock better areas and better materials.</p>
-    <p>At the 🔨 <b>Forge</b>, make kunai, shuriken, pills, antidotes and smoke bombs on the spot, for far less than the shop. Weapons and armour take <b>5 to 30 minutes</b> on the anvil, plus a small fee. Each crafted set beats the shop's gear for your rank, and a full set adds health. Jonin can make <b>Greater Healing</b> and <b>Greater Chakra Pills</b>, which no shop sells.</p>
+    <p>At the 🔨 <b>Forge</b>, make kunai, shuriken, pills, antidotes, smoke bombs and <b>🧃 tonics</b> (might, iron skin and eagle eye: a short boost in a fight) on the spot, for far less than the shop. Weapons and armour take <b>5 to 30 minutes</b> on the anvil, plus a small fee. Each crafted set beats the shop's gear for your rank, and a full set adds health. Jonin can make <b>Greater Healing</b> and <b>Greater Chakra Pills</b>, which no shop sells.</p>
     <p>Every trip and craft raises your <b>crafting level</b> (up to 20), which opens better recipes. Sell spare materials and crafted gear at the ⚖️ Auction House.</p>` },
   { id: 'ranks', icon: '🎓', title: 'Ranks & exams', body: `
     <table class="hb-t"><tr><th>Rank</th><th>Exam at level</th><th>Unlocks</th></tr>
@@ -50,6 +50,7 @@ export const PAGES = [
   { id: 'pvp', icon: '🏟️', title: 'Duels & the Arena', body: `
     <p>From <b>Genin</b> on, tap another ninja in the village to <b>challenge them to a duel</b>.</p>
     <p>The <b>Arena</b> has ranked fights for Arena points. The top ninja get a statue in the village.</p>
+    <p><b>🏆 Seasons:</b> every month is an Arena season. When it ends, the top 10 of your rank win ryo (Chunin double, Jonin four times), and the winner earns an <b>Arena Champion</b> title. Prizes arrive automatically the next time you log in.</p>
     <p>Want a break? Choose <b>💤 Go to sleep</b> in the menu, and nobody can challenge you.</p>` },
   { id: 'hospital', icon: '🍜', title: 'Health, Ramen & the Hospital', body: `
     <p><b>Your health carries over</b> from one fight to the next: missions, quests, lessons, exams, duels, the Arena and boss fights all start with the health you have now. The ❤ bar under your name shows it.</p>
@@ -68,12 +69,12 @@ export const PAGES = [
     <ul><li><b>Clan chat:</b> a Clan tab in the chat box, just for members.</li><li><b>Clan bank:</b> members donate ryo. Weekly goals add more.</li>
       <li><b>🚩 War Banner:</b> 15,000 ryo from the bank gives every member +10% mission XP and ryo for 7 days.</li>
       <li><b>🍵 Tea House:</b> 12,000 ryo: every member's energy refills 15% faster for 7 days.</li><li><b>🧬 Bloodline Shrine:</b> 20,000 ryo: pick an A, B or C-tier bloodline. Members are more likely to awaken it at the Genin and Chunin exams.</li>
-      <li><b>Weekly goals:</b> win fights, quest fights and lair bosses together. New goals every Monday.</li><li>Your clan tag shows beside your name in the village.</li></ul>
+      <li><b>🏆 Ranking:</b> the Ranking tab shows the top clans this week and last week, scored by fights members win. The top 3 each week win ryo for their bank.</li><li><b>Weekly goals:</b> win fights, quest fights and lair bosses together. New goals every Monday.</li><li>Your clan tag shows beside your name in the village.</li></ul>
     <p><b>🎁 Daily rewards:</b> log in each day for ryo or materials. Day 7 is the big one. Miss a day and the week starts again.</p>
     <p><b>🏅 Achievements:</b> milestones like your first duel win or reaching level 20 earn a badge on your profile and a one-off ryo prize.</p>
     <p><b>🤝 Invite friends</b> (☰ Menu → Invite friends): share your invite link. When a friend who joins through it passes the Genin exam, they get 500 ryo and you get 1,000 ryo (up to 10 friends).</p>` },
   { id: 'world', icon: '🗺️', title: 'Quests, bosses & villages', body: `
-    <p>Leave through the <b>Village Gate</b> to open the <b>World Map</b>. Quest lines tell a story over several fights and end with a <b>boss</b>, which can drop rare gear. Bosses can be fought by a team of up to 3: one ninja can <b>😤 Provoke</b> to draw the boss's attacks while another heals the team with <b>Mending Light</b> (both learned at Genin). <b>Genin</b> can take <b>The Missing Caravan</b> from level 6 and <b>Wolves of the Old Forest</b> from level 10. Chunin quest lines start at level 15, and Jonin lines open at levels 30, 40 and 50.</p>
+    <p>Leave through the <b>Village Gate</b> to open the <b>World Map</b>. Quest lines tell a story over several fights and end with a <b>boss</b>, which can drop rare gear. Bosses can be fought by a team of up to 3: one ninja can <b>😤 Provoke</b> to draw the boss's attacks while another heals the team with <b>Mending Light</b> (both learned at Genin), and a third rallies the team with <b>📣 Battle Cry</b> (Chunin) for 30% more damage. <b>Genin</b> can take <b>The Missing Caravan</b> from level 6 and <b>Wolves of the Old Forest</b> from level 10. Chunin quest lines start at level 15, and Jonin lines open at levels 30, 40 and 50.</p>
     <p><b>End-game (Jonin, level 55+):</b> <b>The Thousand-Year Storm</b> leads to <b>Raiju, the Storm Dragon</b>. Level-55+ enemies and bosses drop rare <b>Storm Scales</b>, used to forge the legendary <b>Storm-Forged</b> set and the <b>Stormbrand</b> sword.</p>
     <p>Everything you do earns points for your <b>village</b>. In the <b>Kage Tower</b> you can see your village's standing, its <b>Kage</b>, its upgrades, and its wars over territory.</p>` },
 ];
