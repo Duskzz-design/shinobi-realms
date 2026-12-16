@@ -94,3 +94,11 @@ export const RECIPE = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 // what a won fight can drop: material family by enemy kind, tier by enemy level
 export function dropTier(enemyLevel) { return enemyLevel < 16 ? 1 : enemyLevel < 30 ? 2 : 3; }
 export const TIER_MATS = { mine: ['iron_ore', 'steel_ore', 'chakra_ore'], hunt: ['leather', 'hide', 'thunder_hide'], garden: ['herb', 'blossom', 'moonpetal'] };
+
+// v0.37.0 Smith's Order (mirror of p75): today's item recipe, picked from what the ninja can make. Day = days since 1970 by London date.
+export const orderDay = (now = new Date()) => Math.floor(Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(now)) / 864e5);
+export function todaysOrder(rankIndex, craftLv, day = orderDay()) {
+  const list = RECIPES.filter((r) => r.kind === 'item' && r.rank <= rankIndex && r.lv <= craftLv).sort((a, b) => a.lv - b.lv || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  if (!list.length) return null;
+  const r = list[day % list.length]; return { recipe: r, ryo: 120 + 30 * r.lv, xp: 15 };
+}

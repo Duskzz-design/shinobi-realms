@@ -629,6 +629,7 @@ export const toolUpgrade = (spot) => craftCall('tool_upgrade', { p_spot: spot },
 export const craftItem = (recipe, times = 1) => craftCall('craft_item', { p_recipe: recipe, p_times: times }, 'craftItem');
 export const forgeStart = (recipe) => craftCall('forge_start', { p_recipe: recipe }, 'forgeStart');
 export const forgeCollect = () => craftCall('forge_collect', {}, 'forgeCollect');
+export const smithOrderClaim = () => craftCall('smith_order_claim', {}, 'orderClaim');
 // v0.23.0: player homes (server: supabase/p47_player_homes.sql)
 export async function homeBuy(tier) {
   if (OFFLINE) return (await import('./offline.js')).mockHome(tier);

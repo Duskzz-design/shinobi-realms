@@ -613,6 +613,12 @@ export function mockCraft(c) {
       if (c.ryo < r.fee) throw new Error(`The smith's fee is ${r.fee} ryo.`); pay(r.mats, 1); c.ryo -= r.fee;
       c.forge = { recipe: id, out: r.out, ready_at: new Date(Date.now() + (fast ? 5 : r.mins * 60) * 1000).toISOString() }; return {};
     },
+    orderClaim() {
+      const d = CR.orderDay(), o = CR.todaysOrder(ri, lv()); if (!o) throw new Error('No order today.'); if (c.order_day === d) throw new Error("You already filled today's order.");
+      const have = (c.items || {})[o.recipe.out] || 0; if (have < 1) throw new Error(`You need 1 ${o.recipe.out} in your pouch.`);
+      c.items = { ...c.items, [o.recipe.out]: have - 1 }; c.ryo = (c.ryo || 0) + o.ryo; c.order_day = d;
+      return { order_done: { item: o.recipe.out, ryo: o.ryo }, craft_xp: o.xp, craft_up: addXp(o.xp) };
+    },
     forgeCollect() {
       if (!c.forge) throw new Error('Nothing is on the anvil.'); if (new Date(c.forge.ready_at) > new Date()) throw new Error('Not ready yet.');
       const r = CR.RECIPE[c.forge.recipe]; c.owned_gear = [...(c.owned_gear || []), r.out]; c.forge = null;

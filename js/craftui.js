@@ -107,8 +107,13 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
       ? `<div class="cr-anvil busy">${icon(f.out, 32)}<span><b>Forging ${esc(G.GEAR[f.out]?.name || f.out)}</b><i><b style="width:${pct}%"></b></i><small>Ready in ${clock(left)}. Collected automatically.</small></span></div>`
       : `<div class="cr-anvil done">${icon(f.out, 32)}<span><b>${esc(G.GEAR[f.out]?.name || f.out)} is ready!</b></span><button class="btn small primary" data-fcollect>Collect</button></div>`;
   }
+  function orderCard() {
+    const o = CR.todaysOrder(ri(char), craftInfo(char).level); if (!o) return '';
+    const it = G.ITEMS[o.recipe.out], done = char.order_day === CR.orderDay(), have = (char.items || {})[o.recipe.out] || 0;
+    return `<div class="cr-anvil ${done ? 'done' : ''}">${icon(o.recipe.out, 32)}<span><b>📜 Smith's Order: 1 ${esc(it.name)}</b><small>${done ? 'Filled today. A new order comes tomorrow.' : `Hand one in for 💰 ${n(o.ryo)} ryo and ${o.xp} crafting XP, once a day. You have ${have}.`}</small></span>${done ? '' : `<button class="btn small primary" data-order ${busy || have < 1 ? 'disabled' : ''}>Hand in</button>`}</div>`;
+  }
   function itemsTab() {
-    return `<p class="sub">Made on the spot. Your pouch holds 10 of each item.</p><div class="sh-list">${CR.RECIPES.filter((r) => r.kind === 'item').map((r) => {
+    return `${orderCard()}<p class="sub">Made on the spot. Your pouch holds 10 of each item.</p><div class="sh-list">${CR.RECIPES.filter((r) => r.kind === 'item').map((r) => {
       const it = G.ITEMS[r.out], have = (char.items || {})[r.out] || 0, lock = lockText(r), room = Math.floor((10 - have) / r.qty);
       const act = lock ? `<small>${lock}</small>` : `<button class="btn small primary" data-make="${r.id}" data-t="1" ${busy || room < 1 || !hasMats(char, r.mats) ? 'disabled' : ''}>Make ×${r.qty}</button>`
         + (room >= 2 ? `<button class="btn small ghost" data-make="${r.id}" data-t="${Math.min(room, 5)}" ${busy || !hasMats(char, r.mats, Math.min(room, 5)) ? 'disabled' : ''}>×${r.qty * Math.min(room, 5)}</button>` : '');
@@ -140,6 +145,7 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
     o.body.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
     o.body.querySelectorAll('[data-make]').forEach((b) => (b.onclick = () => run(() => net.craftItem(b.dataset.make, +b.dataset.t))));
     o.body.querySelectorAll('[data-forge]').forEach((b) => (b.onclick = () => run(() => net.forgeStart(b.dataset.forge))));
+    const od = o.body.querySelector('[data-order]'); if (od) od.onclick = () => run(() => net.smithOrderClaim());
     const fc = o.body.querySelector('[data-fcollect]'); if (fc) fc.onclick = () => run(() => net.forgeCollect());
   }
   render(); o.every(() => { if (char.forge) { const a = o.body.querySelector('.cr-anvil'); if (a) a.outerHTML = anvil(); const fc = o.body.querySelector('[data-fcollect]'); if (fc) fc.onclick = () => run(() => net.forgeCollect()); } });
@@ -151,6 +157,7 @@ export function report(r) {
   if (!r) return;
   if (r.gathered) toast(`${r.rare ? '💎 Rare find! ' : r.reduced ? '' : '🎒 '}Back from the ${r.area}: ${listMats(r.gathered)}${r.reduced ? ' (daily trips used up: 20%)' : ''}.`, 'ok');
   if (r.tool_up) toast(`${CR.TOOLS[r.tool_up.spot]?.icon || '🛠️'} Your ${CR.TOOLS[r.tool_up.spot]?.name || 'tool'} is now level ${r.tool_up.level}.`, 'ok');
+  if (r.order_done) toast(`📜 Order filled: +${n(r.order_done.ryo)} ryo.`, 'ok');
   if (r.made) toast(`Made ${r.made.qty} ${G.ITEMS[r.made.id]?.name || r.made.id}.`, 'ok');
   if (r.forged) toast(`🔨 Your ${G.GEAR[r.forged]?.name || r.forged} is ready. Wear it from Equipment.`, 'ok');
   if (r.craft_up) setTimeout(() => toast(`⬆ Crafting level ${craftInfo(r).level}! New recipes may be open at the Forge.`, 'ok'), 600);
