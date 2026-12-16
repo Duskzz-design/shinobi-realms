@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.38.0';
+export const VERSION = '0.39.0';
 
 export const CHANGES = [
+  { v: '0.39.0', date: '17 Dec 2026', notice: true, title: 'Eight new Jonin jutsu', items: [
+    '<b>🥷 Eight new Jonin jutsu</b>, learned automatically when you become a Jonin: <b>Falling Star Kick</b> (taijutsu, leap and crash down), <b>Shadow Shuriken</b> (bukijutsu, two crit-prone stars that may mark), <b>Soul Wither</b> (genjutsu, drains health) and one more for each element: <b>Crimson Lotus</b> (fire), <b>Gale Barrage</b> (wind), <b>Quake Fist</b> (earth), <b>Water Dragon</b> (water) and <b>Lightning Blade</b> (lightning, melee only).',
+    '<b>⚖️ Balanced:</b> each one wins about half of mirrored duels against an ordinary Jonin pick, and none can stun.',
+  ] },
   { v: '0.38.0', date: '16 Dec 2026', title: 'Stats window and connection message fixes, plus rank-up missions', items: [
     '<b>🎖 Rank-up missions:</b> every promotion now brings a brand-new mission the moment you get it: A Genin\'s First Orders (level 5), The Chunin\'s Vest (level 15) and The Jonin\'s Burden (level 30), each with a bigger reward than the missions around it.',
     '<b>🛠 Stats window:</b> a wooden bar no longer slides across the Intelligence row, and the window stops rebuilding itself every few seconds.',
