@@ -91,7 +91,7 @@ try:
     # working files that are not part of the website
     for f in ('CLAUDE.md', 'README.md', 'netlify.toml', '.gitignore'):
         if os.path.exists(os.path.join(site, f)): os.remove(os.path.join(site, f))
-    for d in ('tools', 'supabase', '.github'):
+    for d in ('tools', 'supabase', '.github', 'docs'):
         shutil.rmtree(os.path.join(site, d), ignore_errors=True)
     open(os.path.join(site, 'CNAME'), 'w').write(cfg['domain'] + '\n')
     if cfg['hidden']:
