@@ -24,8 +24,8 @@ jobs:
     name: Code checks and battle smoke test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
       - name: Syntax check
@@ -38,7 +38,7 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Check the setup
         env:
           TEST_DB_URL: ${{ secrets.TEST_DB_URL }}
@@ -58,7 +58,7 @@ jobs:
         env:
           TEST_DB_URL: ${{ secrets.TEST_DB_URL }}
         run: python3 tools/ci_migrate.py
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@ebf970dfe2c313311dadace5bfb07522b45ed4f4 # v1.1.0
         with:
           version: 3.6.0  # pinned: "latest" needs a GitHub lookup that can hit rate limits
       - name: Deploy the battle server to TEST
