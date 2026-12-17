@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.40.0';
+export const VERSION = '0.41.0';
 
 export const CHANGES = [
+  { v: '0.41.0', date: '17 Dec 2026', title: 'Smarter starting jutsu picks and a bounty counter fix', items: [
+    '<b>🎒 Better default jutsu:</b> if you have not chosen your own set, the game now brings the jutsu you have trained most first. New Genin used to be sent out without their trained Ember Shot-style jutsu and lost their first rank-up mission.',
+    '<b>🎯 Bounty counter:</b> the Mission Board no longer shows impossible counts like 6/3 done after you level up during the day.',
+  ] },
   { v: '0.40.0', date: '17 Dec 2026', notice: true, title: 'Jonin jutsu for the common bloodlines, plus safety and readability fixes', items: [
     '<b>🧬 Common bloodlines grow up:</b> Swift Blood, Keen Eye, Hardy Blood and Spirit Blood now get a third jutsu when you become a Jonin: <b>Afterimage Rush</b> (blur across the field and strike), <b>Dead Aim</b> (a never-miss long throw that may mark), <b>Mountain Stance</b> (heal, tougher and stronger for a turn) and <b>Spirit Wave</b> (an area wave that may weaken). Each wins 44-55% of mirrored duels.',
     '<b>⚔️ War battlefields:</b> only the two villages at war can chat on a war battlefield.',

@@ -54,7 +54,7 @@ export async function openMissionBoard(root, char, onPick) {
   const bIds = (bty && bty.ids) || [], bDone = (bty && bty.done) || [], mult = (bty && bty.mult) || 3;
   const order = [...cat.missions.filter((m) => bIds.includes(m.id)), ...cat.missions.filter((m) => !bIds.includes(m.id))];
   const full = (char.missions_today || 0) < (char.mission_limit || G.MISSION_DAILY_LIMIT);
-  el.querySelector('.mlist').innerHTML = (bIds.length ? `<div class="bty-head"><b>🎯 Today's bounties</b> <small>${bDone.length}/${bIds.length} done · ${mult}× ryo, once each${full ? '' : ' · only within your full-reward missions'}. New bounties at midnight.</small></div>` : '') + order.map((m) => {
+  el.querySelector('.mlist').innerHTML = (bIds.length ? `<div class="bty-head"><b>🎯 Today's bounties</b> <small>${bDone.filter((x) => bIds.includes(x)).length}/${bIds.length} done · ${mult}× ryo, once each${full ? '' : ' · only within your full-reward missions'}. New bounties at midnight.</small></div>` : '') + order.map((m) => {
     const isB = bIds.includes(m.id), bOk = isB && !bDone.includes(m.id);
     const lockRank = ri < m.min_rank, lockLvl = char.level < m.min_level, locked = lockRank || lockLvl;
     const why = lockRank ? `Needs ${RANKS[m.min_rank]} rank` : lockLvl ? `Needs level ${m.min_level}` : '';

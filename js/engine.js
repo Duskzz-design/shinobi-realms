@@ -960,7 +960,10 @@ export function loadoutMoves(c) {
   const known = knownMoves({ rankIndex: ri, elements, bloodline: c.bloodline, scrolls: c.scrolls || [] }).filter((m) => !ALWAYS.includes(m) && !MOVES[m].counter);
   const slots = c.jutsu_slots || 6, saved = (c.loadout && c.loadout.jutsu) || [];
   let pick = saved.filter((m) => known.includes(m)).slice(0, slots);
-  if (!pick.length) pick = [...known].filter((m) => !MOVES[m].summon).sort((a, b) => MOVES[b].tier - MOVES[a].tier).slice(0, slots); // summons only when chosen
+  if (!pick.length) { // summons only when chosen. v0.41.0: jutsu you have trained come first, so a new Genin keeps Ember Shot instead of a level-1 rank jutsu
+    const lv = (m) => (c.jutsu && c.jutsu[m] && c.jutsu[m].level) || 1;
+    pick = [...known].filter((m) => !MOVES[m].summon).sort((a, b) => lv(b) - lv(a) || MOVES[b].tier - MOVES[a].tier).slice(0, slots);
+  }
   return { known, pick, slots };
 }
 export function loadoutItems(c) {
