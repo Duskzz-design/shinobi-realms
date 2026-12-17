@@ -4,10 +4,11 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.41.1';
+export const VERSION = '0.41.2';
 
 export const CHANGES = [
-  { v: '0.41.1', date: '17 Dec 2026', title: 'Privacy and Terms in the game menu', items: [
+  { v: '0.41.2', date: '17 Dec 2026', title: 'Privacy and Terms in the game menu, full jutsu names on phones', items: [
+    '<b>📱 Jutsu names:</b> long jutsu names in the loadout screen are no longer cut off on phones.',
     '<b>🔒 Privacy and Terms:</b> both pages now have a link in the ☰ Menu and in Account settings, so you can read them without signing out.',
     '<b>📱 Phone:</b> the Enter button for a building now sits a little higher, clear of the event badge.',
   ] },
