@@ -46,7 +46,7 @@ export const PAGES = [
       <tr><td><span class="btier sm" style="--bt:#e8b030">S</span></td><td>1 in 200</td><td>🐉 Dragon Blood, 🌀 Void Eye. The strongest passives and 4 jutsu (Academy to Jonin).</td></tr>
       <tr><td><span class="btier sm" style="--bt:#a05ad8">A</span></td><td>1 in 50</td><td>🌳 Verdant, ❄️ Frost, 🌋 Magma, 👁️ Storm Eye, ⚔️ Steel. Strong passives and 4 jutsu.</td></tr>
       <tr><td><span class="btier sm" style="--bt:#3c8ad8">B</span></td><td>1 in 20</td><td>🐺 Beast, 💎 Crystal, 🌑 Shadow, 🦴 Bone. Good passives and 3 jutsu (Genin to Jonin).</td></tr>
-      <tr><td><span class="btier sm" style="--bt:#4aa858">C</span></td><td>1 in 8</td><td>💨 Swift, 🎯 Keen Eye, 🪨 Hardy, 🕯️ Spirit. Small passives and 2 jutsu (Genin and Chunin).</td></tr></table>` },
+      <tr><td><span class="btier sm" style="--bt:#4aa858">C</span></td><td>1 in 8</td><td>💨 Swift, 🎯 Keen Eye, 🪨 Hardy, 🕯️ Spirit. Small passives and 3 jutsu (Genin to Jonin).</td></tr></table>` },
   { id: 'pvp', icon: '🏟️', title: 'Duels & the Arena', body: `
     <p>From <b>Genin</b> on, tap another ninja in the village to <b>challenge them to a duel</b>.</p>
     <p>The <b>Arena</b> has ranked fights for Arena points. The top ninja get a statue in the village.</p>

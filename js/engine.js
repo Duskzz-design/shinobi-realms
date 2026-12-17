@@ -178,6 +178,11 @@ export const MOVES = {
   // C tier: Spirit Blood
   spiritbolt: J({ name: 'Spirit Bolt', style: 'bloodline', bloodline: 'spirit', tier: 1, ap: 3, chakra: 10, range: [1, 4], power: 17, desc: 'A bolt of pure spirit energy.' }),
   calmmind: J({ name: 'Calm Mind', style: 'bloodline', bloodline: 'spirit', tier: 2, ap: 2, chakra: 12, target: 'self', effects: [E('regen', 2)], desc: 'Breathe deep and heal a little each turn for 2 turns.' }),
+  // v0.40.0: the four common (C-tier) bloodlines get a Jonin jutsu too (p82)
+  afterimage: J({ name: 'Afterimage Rush', style: 'bloodline', bloodline: 'swift', tier: 3, ap: 3, stamina: 14, range: [1, 4], power: 36, crit: 0.15, dash: true, desc: 'Blur across up to 4 hexes and strike before they can react. Good chance to crit.' }),
+  deadaim: J({ name: 'Dead Aim', style: 'bloodline', bloodline: 'keen', tier: 3, ap: 3, stamina: 12, range: [3, 6], power: 41, acc: 1, crit: 0.25, effects: [E('mark', 2, 0.5)], desc: 'A perfect throw from far away that never misses and may mark the target.' }),
+  mountainstance: J({ name: 'Mountain Stance', style: 'bloodline', bloodline: 'hardy', tier: 3, ap: 3, stamina: 16, target: 'self', heal: 0.1, effects: [E('def_up', 1), E('atk_up', 1)], desc: 'Dig in like a mountain: heal 10%, take less damage and hit harder for a turn.' }),
+  spiritwave: J({ name: 'Spirit Wave', style: 'bloodline', bloodline: 'spirit', tier: 3, ap: 4, chakra: 24, range: [1, 4], aoe: 1, target: 'hex', power: 41, effects: [E('weaken', 2, 0.4)], desc: 'A wave of spirit energy washes over an area and may weaken everyone in it.' }),
   // Always available
   focus: J({ name: 'Focus', style: 'none', tier: 0, ap: 2, target: 'self', desc: 'Restore stamina and chakra.' }),
   guard: J({ name: 'Guard', style: 'none', tier: 0, ap: 1, target: 'self', effects: [E('def_up', 1)], desc: 'Brace: take less damage until your next turn.' }),
@@ -305,7 +310,7 @@ export const BLOODLINES = {
   crystal: { tier: 'B', label: 'Crystal Blood', icon: '💎', main: 'intelligence', sec: 'willpower', desc: 'Your chakra hardens into crystal.', passive: '+5% maximum health.', hp: 0.05 },
   shadow: { tier: 'B', label: 'Shadow Blood', icon: '🌑', main: 'agility', sec: 'willpower', desc: 'Your shadow moves on its own.', passive: '+2% dodge and +2% accuracy.', dodge: 0.02, acc: 0.02 },
   bone: { tier: 'B', label: 'Bone Blood', icon: '🦴', main: 'strength', sec: 'willpower', desc: 'Bones as hard as iron.', passive: 'Take 3% less damage.', dr: 0.03 },
-  // C tier (2 jutsu, Genin and Chunin)
+  // C tier (3 jutsu, Genin to Jonin)
   swift: { tier: 'C', label: 'Swift Blood', icon: '💨', main: 'agility', sec: 'strength', desc: 'Your family was always the fastest.', passive: '+2% dodge.', dodge: 0.02 },
   keen: { tier: 'C', label: 'Keen Eye', icon: '🎯', main: 'agility', sec: 'intelligence', desc: 'Eyes like a hawk.', passive: '+3% accuracy.', acc: 0.03 },
   hardy: { tier: 'C', label: 'Hardy Blood', icon: '🪨', main: 'strength', sec: 'willpower', desc: 'Tough as the mountains.', passive: '+4% maximum health.', hp: 0.04 },
