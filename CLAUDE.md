@@ -39,11 +39,17 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
    c. Publish the website: `python3 tools/deploy.py live --approved` (it also saves `release/v<version>` for rollback).
    Never push a `ship-live/*` branch without the CEO's clear yes. Do not apply live migrations through the Supabase connector.
 7. Check live, tell the CEO it is out, and update `claude/changelog.md`.
+8. **Live play-test after EVERY live ship (CEO, 17 Dec 2026).** Follow `claude/live-testing.md` and play as the live
+   tester ninja Bennny only (sign in with the stored env login `LIVE_TESTER_EMAIL`/`LIVE_TESTER_PASSWORD`; never print or
+   save it). On PC and phone: look at the front page, the sign-in and the village; open the Mission Hall; play one fight
+   by clicking; and try each new feature of this release as far as Bennny's rank allows. Boosting Bennny on live is only
+   allowed when the CEO has OK'd it (he did on 17 Dec 2026). Save screenshots in a dated folder under
+   `claude/reports/` and tell the CEO plainly what passed and what failed. A failure is reported straight away.
 
 ### Nightly work (CEO, 10 Dec 2026)
 A scheduled task starts a session every night. It works through `claude/backlog.md` in the claude.ai project
 (top items first), using the steps above on TEST only, and writes `claude/reports/YYYY-MM-DD.md` for the morning.
-It never touches LIVE.
+It never changes LIVE. After a live ship, the live play-test in step 8 is done as Bennny.
 
 Exceptions: none by default. If live is broken for players and an urgent fix is needed, still ask first, but say it is
 urgent and why. A fix can go to test and live straight after each other once the CEO says yes.
