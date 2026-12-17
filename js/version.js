@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.41.0';
+export const VERSION = '0.41.1';
 
 export const CHANGES = [
+  { v: '0.41.1', date: '17 Dec 2026', title: 'Privacy and Terms in the game menu', items: [
+    '<b>🔒 Privacy and Terms:</b> both pages now have a link in the ☰ Menu and in Account settings, so you can read them without signing out.',
+    '<b>📱 Phone:</b> the Enter button for a building now sits a little higher, clear of the event badge.',
+  ] },
   { v: '0.41.0', date: '17 Dec 2026', title: 'Smarter starting jutsu picks and a bounty counter fix', items: [
     '<b>🎒 Better default jutsu:</b> if you have not chosen your own set, the game now brings the jutsu you have trained most first. New Genin used to be sent out without their trained Ember Shot-style jutsu and lost their first rank-up mission.',
     '<b>🎯 Bounty counter:</b> the Mission Board no longer shows impossible counts like 6/3 done after you level up during the day.',

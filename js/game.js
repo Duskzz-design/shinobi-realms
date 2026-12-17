@@ -101,6 +101,8 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
       <button class="btn ghost" id="mSound">🔊 Sound</button>
       <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
+      <a class="btn ghost" id="mPrivacy" href="../privacy.html" target="_blank" rel="noopener">🔒 Privacy</a>
+      <a class="btn ghost" id="mTerms" href="../terms.html" target="_blank" rel="noopener">📄 Terms</a>
       <button class="btn ghost" id="mSleep">💤 Go to sleep</button>
       <button class="btn ghost" id="mUnmute" hidden>🔊 Unmute everyone</button>
       <button class="btn ghost" id="mOut">Sign out</button>
@@ -329,6 +331,7 @@ export async function enterWorld(app, char, hooks) {
     showModal(`<h3>⚙️ Account settings</h3>
       <p>Signed in as <b>${esc(char.name)}</b>.</p>
       <p class="sub">Danger zone: deleting your account permanently removes your ninja and your data.</p>
+      <p class="sub"><a href="../privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="../terms.html" target="_blank" rel="noopener">Terms</a></p>
       <button class="btn ghost danger-text" id="accDel">Delete my account…</button>`, (el) => {
       el.querySelector('#accDel').onclick = () => { el.querySelector('[data-close]').click(); openDeleteAccount(); };
     });
