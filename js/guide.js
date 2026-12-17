@@ -51,7 +51,7 @@ export function setupGuide(root, char, { goToSpot, openHandbook }) {
     let html;
     if (f.min) html = `<button class="guide-chip" data-open>🧭 ${cur.exam ? 'Next goal' : 'Next step'}${cur.final || cur.exam ? '' : ` ${cur.n}/${STEPS.length}`}</button>`;
     else if (cur.final) html = `<div class="g-head"><span>🎉 Academy complete!</span></div>
-      <p>You're a <b>Genin</b> now. Duels, the Arena, bosses and quests are open to you. Need a reminder of how something works? Tap <b>📖</b> for the Ninja Handbook.</p>
+      <p>You're a <b>Genin</b> now. Duels, the Arena, bosses and quests are open to you. Log in every day for a <b>daily reward</b>, collect <b>achievements</b>, and join a <b>clan</b> from the menu. Need a reminder of how something works? Tap <b>📖</b> for the Ninja Handbook.</p>
       <div class="g-btns"><button class="btn small primary" data-end>Got it</button></div>`;
     else html = `<div class="g-head"><span>🧭 ${cur.exam ? 'Next goal' : `Next step ${cur.n}/${STEPS.length}`}</span><button class="g-min" data-min aria-label="Hide guide">–</button></div>
       <b class="g-title">${cur.icon} ${esc(cur.title)}</b>
