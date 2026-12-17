@@ -205,6 +205,9 @@ export const ITEMS = {
   tonic_might: { name: 'Tonic of Might', icon: '🧃', ap: 2, crafted: true, rank: 2, buff: { k: 'atk_up', turns: 2 }, desc: 'Deal 30% more damage for 2 turns. Crafted at the Forge.' },
   tonic_iron: { name: 'Iron Skin Tonic', icon: '🥛', ap: 2, crafted: true, rank: 2, buff: { k: 'def_up', turns: 1 }, desc: 'Take much less damage for 1 turn. Crafted at the Forge.' },
   tonic_eagle: { name: 'Eagle Eye Tonic', icon: '🍵', ap: 1, crafted: true, rank: 3, buff: { k: 'focus_up', turns: 3 }, desc: 'Better accuracy and more crits for 3 turns. Crafted at the Forge.' },
+  // v0.39.0 two more crafted tonics (p79)
+  tonic_swift: { name: 'Swift Tonic', icon: '🥤', ap: 1, crafted: true, rank: 2, buff: { k: 'speed_up', turns: 1 }, desc: '+2 AP on your next turn. Crafted at the Forge.' },
+  tonic_regen: { name: 'Mending Brew', icon: '🍶', ap: 2, crafted: true, rank: 2, buff: { k: 'regen', turns: 3 }, desc: 'Heal 6% of your health every turn for 3 turns. Crafted at the Forge.' },
   // thrown weapons: aimed like a weapon technique, then used up
   kunai: { name: 'Kunai', icon: '🔪', ap: 1, price: 40, rank: 0, range: [1, 3], power: 12, acc: 0.95, crit: 0.1, effects: [], desc: 'A thrown blade. Range 1-3.' },
   shuriken: { name: 'Shuriken', icon: '✴️', ap: 1, price: 30, rank: 0, range: [2, 4], power: 10, acc: 0.95, crit: 0.25, effects: [], desc: 'A throwing star that often lands a critical hit. Range 2-4.' },

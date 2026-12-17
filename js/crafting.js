@@ -68,6 +68,9 @@ export const RECIPES = [
   R('r_tonic_might', { kind: 'item', out: 'tonic_might', qty: 2, mats: { blossom: 2, herb: 2 }, lv: 6, rank: 2, xp: 16 }),
   R('r_tonic_iron', { kind: 'item', out: 'tonic_iron', qty: 2, mats: { hide: 2, herb: 2 }, lv: 6, rank: 2, xp: 16 }),
   R('r_tonic_eagle', { kind: 'item', out: 'tonic_eagle', qty: 2, mats: { moonpetal: 2, blossom: 1 }, lv: 12, rank: 3, xp: 26 }),
+  // v0.39.0 (p79)
+  R('r_tonic_swift', { kind: 'item', out: 'tonic_swift', qty: 2, mats: { hide: 1, blossom: 2 }, lv: 8, rank: 2, xp: 18 }),
+  R('r_tonic_regen', { kind: 'item', out: 'tonic_regen', qty: 2, mats: { herb: 3, blossom: 1 }, lv: 7, rank: 2, xp: 17 }),
 ];
 // gear: three crafted sets with a weapon each
 for (const [set, rank, lv, wlv, mins, ore, skin, extra, fee, xp, wname, wmats, wfee, wxp] of [

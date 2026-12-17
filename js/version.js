@@ -7,8 +7,9 @@
 export const VERSION = '0.39.0';
 
 export const CHANGES = [
-  { v: '0.39.0', date: '17 Dec 2026', notice: true, title: 'Eight new Jonin jutsu', items: [
+  { v: '0.39.0', date: '17 Dec 2026', notice: true, title: 'Eight new Jonin jutsu and two more tonics', items: [
     '<b>🥷 Eight new Jonin jutsu</b>, learned automatically when you become a Jonin: <b>Falling Star Kick</b> (taijutsu, leap and crash down), <b>Shadow Shuriken</b> (bukijutsu, two crit-prone stars that may mark), <b>Soul Wither</b> (genjutsu, drains health) and one more for each element: <b>Crimson Lotus</b> (fire), <b>Gale Barrage</b> (wind), <b>Quake Fist</b> (earth), <b>Water Dragon</b> (water) and <b>Lightning Blade</b> (lightning, melee only).',
+    '<b>🥤 Two more tonics at the Forge</b> (Chunin and up): <b>Swift Tonic</b> (+2 AP on your next turn) and <b>Mending Brew</b> (heals 6% of your health each turn for 3 turns). They are made from herbs, blossoms and hide, and take one of your three item slots.',
     '<b>⚖️ Balanced:</b> each one wins about half of mirrored duels against an ordinary Jonin pick, and none can stun.',
   ] },
   { v: '0.38.0', date: '16 Dec 2026', title: 'Stats window and connection message fixes, plus rank-up missions', items: [
