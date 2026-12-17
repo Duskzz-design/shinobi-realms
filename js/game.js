@@ -23,6 +23,7 @@ import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ACH, rewardText } from './rewards.js';
 import { openClan } from './clanui.js';
 import { openInvite, runInvites } from './invite.js';
+import { openSensei, runSensei } from './sensei.js';
 import { recordSource } from './source.js';
 import { openHome } from './homeui.js';
 import { openXmas } from './xmas.js';
@@ -96,6 +97,7 @@ export async function enterWorld(app, char, hooks) {
       <button class="btn ghost" id="mHome">🏠 My Home</button>
       <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
+      <button class="btn ghost" id="mSensei">🎓 Sensei</button>
       <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
       <button class="btn ghost" id="mSound">🔊 Sound</button>
       <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
@@ -367,6 +369,7 @@ export async function enterWorld(app, char, hooks) {
     let tries = 0; const iv = setInterval(() => { if (modal.hidden || ++tries > 15) { clearInterval(iv); if (modal.hidden) show(); } }, 2000);
   }).catch(() => {});
   root.querySelector('#mHome').onclick = () => { menu.hidden = true; openHome(root, char, { onChange: () => refreshPlate() }); };
+  root.querySelector('#mSensei').onclick = () => { menu.hidden = true; openSensei(root, char, { onChange: () => refreshPlate() }); };
   root.querySelector('#mInvite').onclick = () => { menu.hidden = true; openInvite(root, char, { onSave: () => openSaveNinja(root, char) }); };
   root.querySelector('#wakeBtn').onclick = () => toggleSleep(false);
   setTimeout(refreshSleep, 0);
@@ -407,6 +410,7 @@ export async function enterWorld(app, char, hooks) {
     // v0.23.0: link a new ninja to the friend who invited them, and pay the invite reward at Genin
     if (!invitesRun) await runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } });
     invitesRun = true;
+    try { await runSensei(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } }); } catch {} // v0.40.0 graduation
     try { // v0.34.1 Arena seasons: last month's top 10 collect their prize
       const z = await net.arenaSeasonClaim();
       if (z && z.claimed) {

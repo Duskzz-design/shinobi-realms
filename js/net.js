@@ -219,6 +219,17 @@ async function inviteRpc(fn, args) {
 export const inviteJoin = (name) => inviteRpc('invite_join', { p_name: name });
 export const inviteCheck = () => inviteRpc('invite_check');
 export const inviteStatus = () => inviteRpc('invite_status');
+// v0.39.0: sensei and students (server: supabase/p80_sensei.sql)
+async function senseiRpc(fn, args) {
+  if (OFFLINE) return (await import('./offline.js')).mockSensei(fn, args || {});
+  const { data, error } = await sb.rpc(fn, args || {}); if (error) throw new Error(error.message); return data;
+}
+export const senseiStatus = () => senseiRpc('sensei_status');
+export const senseiRequest = (name) => senseiRpc('sensei_request', { p_name: name });
+export const senseiLeave = () => senseiRpc('sensei_leave');
+export const senseiAnswer = (name, accept) => senseiRpc('sensei_answer', { p_name: name, p_accept: accept });
+export const senseiLesson = () => senseiRpc('sensei_lesson');
+export const senseiCheck = () => senseiRpc('sensei_check');
 // v0.23.1: which marketing link brought this player (server: supabase/p48_player_sources.sql)
 export async function recordSource(src, ref, firstSeen) {
   if (OFFLINE) return { ok: true };

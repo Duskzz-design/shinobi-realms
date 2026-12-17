@@ -806,3 +806,21 @@ export function mockStartXmas(c, what) {
     xmas: { what, n: xs.elves + 1, xp: f.xp, ryo: f.ryo } };
   return hexInit(c, { id: 'b' + Date.now(), status: 'active', state: st, m });
 }
+
+// ---------- v0.39.0 sensei and students (offline mock of p80) ----------
+export function mockSensei(fn, a) {
+  const c = JSON.parse(sessionStorage.getItem('mockChar')), save = () => sessionStorage.setItem('mockChar', JSON.stringify(c));
+  const demo = new URLSearchParams(location.search).get('sensei'); // ?sensei=jonin shows a Jonin with students, ?sensei=genin a Genin with a sensei
+  const st = () => {
+    if (demo === 'jonin') return { rank: 'Jonin', level: 40, cap: 3, trial: false, sensei: null, asked: null, lesson_done: false, lesson_xp: 5, grads: 1,
+      students: [{ name: 'Kaito', level: 9, rank: 'Genin', lesson_done: true }, { name: 'Mirae', level: 4, rank: 'Genin', lesson_done: false }], requests: [{ name: 'Daichi', level: 6 }] };
+    return { rank: c.rank === 'Academy Student' ? c.rank : (demo === 'genin' ? 'Genin' : c.rank), level: c.level, cap: 3, trial: !!c.trial,
+      sensei: demo === 'genin' || c.sensei ? { name: c.sensei || 'Master Haru', level: 41 } : null, asked: c.sensei_asked || null, lesson_done: !!c.lesson_done, lesson_xp: 42, students: [], requests: [], grads: 0 };
+  };
+  if (fn === 'sensei_status') return st();
+  if (fn === 'sensei_request') { c.sensei_asked = a.p_name; save(); return st(); }
+  if (fn === 'sensei_leave') { c.sensei_asked = null; c.sensei = null; save(); return st(); }
+  if (fn === 'sensei_lesson') { c.lesson_done = true; save(); return { lesson: { xp: 42, leveled: 0 } }; }
+  if (fn === 'sensei_check') return { graduated: false };
+  return st();
+}

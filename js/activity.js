@@ -10,7 +10,7 @@ const WHAT = {
   rank_genin: ['🎓', 'passed the Genin exam'], rank_chunin: ['🦺', 'became a Chunin'], rank_jonin: ['🥷', 'became a Jonin'],
   level_20: ['🌟', 'reached level 20'], level_40: ['💫', 'reached level 40'], duel_1: ['⚔️', 'won their first duel'], duel_25: ['🥋', 'won 25 duels'],
   boss_1: ['🐲', 'defeated a lair boss'], quest_1: ['📜', 'finished a quest line'], beast_tamer: ['🐾', 'signed a summoning contract'],
-  smith_5: ['🔨', 'became an Apprentice Smith'], smith_15: ['⚒️', 'became a Master Smith'], recruiter: ['🤝', 'brought a friend to the villages'], devoted: ['📅', 'logged in 7 days in a row'],
+  smith_5: ['🔨', 'became an Apprentice Smith'], smith_15: ['⚒️', 'became a Master Smith'], recruiter: ['🤝', 'brought a friend to the villages'], sensei_1: ['🎓', 'saw a student graduate'], sensei_3: ['🏫', 'became a Master Teacher'], devoted: ['📅', 'logged in 7 days in a row'],
 };
 export function ago(at, now = Date.now()) {
   const m = Math.max(1, Math.round((now - new Date(at).getTime()) / 60000));

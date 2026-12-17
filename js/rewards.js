@@ -31,6 +31,8 @@ export const ACHIEVEMENTS = [
   { id: 'smith_15', icon: '⚒️', name: 'Master Smith', how: 'Reach crafting level 15.', ryo: 3000 },
   { id: 'recruiter', icon: '🤝', name: 'Recruiter', how: 'Invite a friend who passes the Genin exam.', ryo: 0 },
   { id: 'recruiter_5', icon: '🎌', name: 'Village Recruiter', how: 'Invite 5 friends who pass the Genin exam.', ryo: 1500 },
+  { id: 'sensei_1', icon: '🎓', name: 'Sensei', how: 'Have a student graduate to Chunin.', ryo: 1000 },
+  { id: 'sensei_3', icon: '🏫', name: 'Master Teacher', how: 'Have 3 students graduate to Chunin.', ryo: 4000 },
   { id: 'home_1', icon: '🏠', name: 'Home Sweet Home', how: 'Buy your first home.', ryo: 500 },
   { id: 'home_7', icon: '🏰', name: 'Palace Dweller', how: 'Own the Palace, the seventh home.', ryo: 20000 },
   { id: 'clan_join', icon: '🛡️', name: 'Clan Member', how: 'Join a clan.', ryo: 300 },

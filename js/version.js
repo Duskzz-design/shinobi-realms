@@ -7,7 +7,8 @@
 export const VERSION = '0.39.0';
 
 export const CHANGES = [
-  { v: '0.39.0', date: '17 Dec 2026', notice: true, title: 'Eight new Jonin jutsu and two more tonics', items: [
+  { v: '0.39.0', date: '17 Dec 2026', notice: true, title: 'Sensei and students, eight new Jonin jutsu and two more tonics', items: [
+    '<b>🎓 Sensei and students:</b> a Jonin can now teach up to 3 Genin (Menu → 🎓 Sensei). A Genin asks a Jonin by name. Each day the student takes a lesson for bonus XP and the sensei earns 300 ryo. When the student becomes a Chunin they graduate: the student gets 1,000 ryo and the sensei 4,000 ryo, plus new badges.',
     '<b>🥷 Eight new Jonin jutsu</b>, learned automatically when you become a Jonin: <b>Falling Star Kick</b> (taijutsu, leap and crash down), <b>Shadow Shuriken</b> (bukijutsu, two crit-prone stars that may mark), <b>Soul Wither</b> (genjutsu, drains health) and one more for each element: <b>Crimson Lotus</b> (fire), <b>Gale Barrage</b> (wind), <b>Quake Fist</b> (earth), <b>Water Dragon</b> (water) and <b>Lightning Blade</b> (lightning, melee only).',
     '<b>🥤 Two more tonics at the Forge</b> (Chunin and up): <b>Swift Tonic</b> (+2 AP on your next turn) and <b>Mending Brew</b> (heals 6% of your health each turn for 3 turns). They are made from herbs, blossoms and hide, and take one of your three item slots.',
     '<b>⚖️ Balanced:</b> each one wins about half of mirrored duels against an ordinary Jonin pick, and none can stun.',
