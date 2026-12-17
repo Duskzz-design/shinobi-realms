@@ -144,6 +144,12 @@ export async function enterWorld(app, char, hooks) {
     if (e.type !== 'keydown') return;
     if (e.key === 'Enter') { e.preventDefault(); openChat(); chatIn.focus(); }
     if (e.key === 'Escape') { closeModal(); menu.hidden = true; }
+    // keyboard play: arrow keys or WASD walk, E or Space uses the building you are standing at
+    if (e.ctrlKey || e.metaKey || e.altKey || !modal.hidden) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const dir = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] }[k];
+    if (dir) { e.preventDefault(); if (!menu.hidden) menu.hidden = true; for (const dist of [24, 16, 8]) { const nx = me.x + dir[0] * dist, ny = me.y + dir[1] * dist; if (walkable(Math.floor(nx / T), Math.floor((ny - 2) / T))) { goTo(nx, ny); break; } } return; }
+    if (k === 'e' || k === ' ') { const s = nearSpot(); if (s) { e.preventDefault(); interact(s); } }
   };
   addEventListener('keydown', onKey);
   let path = [], dest = null, pendingSpot = null;
@@ -286,7 +292,7 @@ export async function enterWorld(app, char, hooks) {
     net.say(text, ch).then((m) => { onChat('msg', m); if (ch === 'village') bubbles.set(me.id, { text: m.text, until: performance.now() + 5000 }); })
       .catch((err) => { chatIn.value = text; addMsg({ sys: true, text: err.message }); });
   };
-  addMsg({ sys: true, text: `Welcome to ${v.name}. ${isTouch ? 'Tap' : 'Click'} the ground to walk, and ${isTouch ? 'tap' : 'click'} a building to go inside.` + (isTouch ? '' : ' Press Enter to chat.') + ' Stuck? Open 📖 the Ninja Handbook' + (isTouch ? ' from the ☰ Menu.' : '.') });
+  addMsg({ sys: true, text: `Welcome to ${v.name}. ${isTouch ? 'Tap' : 'Click'} the ground to walk, and ${isTouch ? 'tap' : 'click'} a building to go inside.` + (isTouch ? '' : ' Or use the arrow keys or WASD to walk and E to go inside. Press Enter to chat.') + ' Stuck? Open 📖 the Ninja Handbook' + (isTouch ? ' from the ☰ Menu.' : '.') });
 
   // ---------- menu / modal ----------
   const menu = root.querySelector('#menu'), modal = root.querySelector('#modal');
