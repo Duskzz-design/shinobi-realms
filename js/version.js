@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.39.0';
+export const VERSION = '0.40.0';
 
 export const CHANGES = [
+  { v: '0.40.0', date: '17 Dec 2026', notice: true, title: 'Jonin jutsu for the common bloodlines, plus safety and readability fixes', items: [
+    '<b>🧬 Common bloodlines grow up:</b> Swift Blood, Keen Eye, Hardy Blood and Spirit Blood now get a third jutsu when you become a Jonin: <b>Afterimage Rush</b> (blur across the field and strike), <b>Dead Aim</b> (a never-miss long throw that may mark), <b>Mountain Stance</b> (heal, tougher and stronger for a turn) and <b>Spirit Wave</b> (an area wave that may weaken). Each wins 44-55% of mirrored duels.',
+    '<b>⚔️ War battlefields:</b> only the two villages at war can chat on a war battlefield.',
+    '<b>👁 Easier to read:</b> deeper colours for tabs, village names, mission grades and orange buttons.',
+    '<b>📜 Legal pages:</b> clearer privacy and terms pages (age, clans and invites data, ending accounts).',
+  ] },
   { v: '0.39.0', date: '17 Dec 2026', notice: true, title: 'Sensei and students, eight new Jonin jutsu and two more tonics', items: [
     '<b>🎓 Sensei and students:</b> a Jonin can now teach up to 3 Genin (Menu → 🎓 Sensei). A Genin asks a Jonin by name. Each day the student takes a lesson for bonus XP and the sensei earns 300 ryo. When the student becomes a Chunin they graduate: the student gets 1,000 ryo and the sensei 4,000 ryo, plus new badges.',
     '<b>🥷 Eight new Jonin jutsu</b>, learned automatically when you become a Jonin: <b>Falling Star Kick</b> (taijutsu, leap and crash down), <b>Shadow Shuriken</b> (bukijutsu, two crit-prone stars that may mark), <b>Soul Wither</b> (genjutsu, drains health) and one more for each element: <b>Crimson Lotus</b> (fire), <b>Gale Barrage</b> (wind), <b>Quake Fist</b> (earth), <b>Water Dragon</b> (water) and <b>Lightning Blade</b> (lightning, melee only).',
