@@ -234,7 +234,7 @@ function profileScreen(c, fresh = false) {
   const el = h(`
   <div class="screen profile">
     <header class="bar"><h2>${fresh ? 'Welcome, ninja!' : 'Your Ninja'}</h2><button class="btn ghost small" id="out">Sign out</button></header>
-    <section class="scroll card" style="--vc:${v.color}">
+    <section class="scroll card" style="--vc:${v.color};--vd:${v.dark}">
       <div class="card-top">
         <div class="stage sm"><canvas id="pv" width="160" height="190"></canvas></div>
         <div class="who">
