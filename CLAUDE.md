@@ -45,6 +45,14 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
    by clicking; and try each new feature of this release as far as Bennny's rank allows. Boosting Bennny on live is only
    allowed when the CEO has OK'd it (he did on 17 Dec 2026). Save screenshots in a dated folder under
    `claude/reports/` and tell the CEO plainly what passed and what failed. A failure is reported straight away.
+   **Set Bennny's level and rank first (CEO's standing OK, 17 Dec 2026).** Read the release's changelog, pick the lowest
+   level and rank that unlocks every new feature (e.g. Genin for rank-up missions and Sensei requests, Jonin for new Jonin
+   jutsu), and set Bennny to it before testing. Do it only on Bennny's own row of the live `characters` table
+   (project `azetseowvqyqhcnjzvnb`; look up his `user_id` from the `LIVE_TESTER_EMAIL` account, then a single
+   `update ... where user_id = <Bennny's id>` that changes only his level, XP, rank and whatever else the feature needs,
+   such as ryo or jutsu). First read his row and the column names (read-only), and check afterwards that exactly one row
+   changed. Never touch another player or any other table. Put "Bennny set from <old level/rank> to <new>" and why in
+   the report. Setting him back down is optional.
 
 ### Nightly work (CEO, 10 Dec 2026)
 A scheduled task starts a session every night. It works through `claude/backlog.md` in the claude.ai project
