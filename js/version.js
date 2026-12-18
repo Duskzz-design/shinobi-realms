@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.42.5';
+export const VERSION = '0.42.6';
 
 export const CHANGES = [
+  { v: '0.42.6', date: '18 Dec 2026', title: 'iPhone scrolling, second try', items: [
+    '<b>📱 Scrolling:</b> long screens such as Create your Ninja should now scroll smoothly on iPhone Safari instead of bouncing back.',
+  ] },
   { v: '0.42.5', date: '18 Dec 2026', title: 'iPhone scrolling fixed', items: [
     '<b>📱 Scrolling:</b> pages scroll normally again on iPhone Safari instead of bouncing back.',
   ] },
