@@ -1086,3 +1086,12 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 @media (pointer: coarse) {
   .world .chat input, .toast input, .modal-wrap input, .modal-wrap select, .modal-wrap textarea, .ov input, .ov select, .ov textarea { font-size: calc(16px / var(--ui, 1)) !important; }
 }
+
+/* v0.42.8: the yellow "Free trial / Save your ninja" box sat on top of the chat, the menu and pop-up messages, and was squeezed
+   to half the screen width so its words wrapped into a tall box. It now sits underneath every panel and is as wide as its words. */
+.trial-bar { left: 0; right: 0; transform: none; margin: 0 auto; width: max-content; z-index: 4; }
+.trial-banner span { white-space: nowrap; }
+.modal-wrap { z-index: 8; }
+@media (max-width: 760px) { .trial-banner { font-size: 12px; padding: 3px 8px; } .trial-banner span { white-space: normal; } }
+/* iPhone: no rubber-band stretch at the very top and bottom of the page (Safari 16+) */
+html { overscroll-behavior-y: none; }

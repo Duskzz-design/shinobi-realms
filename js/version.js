@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.42.7';
+export const VERSION = '0.42.8';
 
 export const CHANGES = [
+  { v: '0.42.8', date: '18 Dec 2026', title: 'Trial box no longer covers menus', items: [
+    '<b>📱 Free-trial box:</b> the yellow "Free trial / Save your ninja" box is now smaller and stays underneath the chat, menu and pop-up messages instead of covering them.',
+  ] },
   { v: '0.42.7', date: '18 Dec 2026', title: 'iPhone zoom fix and a screen-check tool', items: [
     '<b>📱 No zoom from chat:</b> tapping the chat box or a pop-up text box on a phone no longer makes Safari zoom the page in.',
     '<b>📱 Scrolling:</b> profile and look-editor screens can no longer get stuck unscrollable after leaving the village.',
