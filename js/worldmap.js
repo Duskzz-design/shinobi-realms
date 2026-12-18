@@ -53,6 +53,18 @@ const ROADS = [['pine', 'bandit_road'], ['bandit_road', 'dune'], ['bandit_road',
   ['bandit_road', 'beast_valley'], ['beast_valley', 'coiled_falls'], ['coiled_falls', 'beast_shrine'],
   ['frost_pass', 'storm_coast'], ['storm_coast', 'thunder_peaks'], ['thunder_peaks', 'storm_spire']];
 
+// v0.42.0 (item 12, stage 1): your ninja walks the roads to the place you pick. Roads are the links in ROADS.
+const NEIGH = {};
+for (const [a, b] of ROADS) { (NEIGH[a] = NEIGH[a] || []).push(b); (NEIGH[b] = NEIGH[b] || []).push(a); }
+function roadPath(from, to) {
+  if (from === to || !LOCATIONS[from] || !LOCATIONS[to]) return [to];
+  const prev = { [from]: null }, q = [from];
+  while (q.length) { const x = q.shift(); if (x === to) break; for (const y of NEIGH[x] || []) if (!(y in prev)) { prev[y] = x; q.push(y); } }
+  if (!(to in prev)) return [to];
+  const out = []; for (let x = to; x; x = prev[x]) out.unshift(x); return out.slice(1);
+}
+let walkerAt = null; // where the ninja stands (kept while the page stays open)
+
 // painted once
 let mapCanvas = null;
 function paint() {
@@ -103,11 +115,47 @@ function lineState(char, line, steps) {
 
 export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar, focus }) {
   const el = h(`<div class="ov wmap"><div class="wm-top"><b>🗺️ The Land of Five Winds</b><button class="btn small ghost" data-log>📜 Quests</button><button class="btn small primary" data-home>🏠 Home</button></div>
-    <div class="wm-stage"><canvas width="${W}" height="${H}"></canvas><div class="wm-pins"></div></div><div class="wm-panel"></div></div>`);
+    <div class="wm-stage"><canvas width="${W}" height="${H}"></canvas><div class="wm-pins"></div><div class="wm-me" aria-hidden="true">🥷</div></div><div class="wm-panel"></div></div>`);
   root.appendChild(el);
   el.querySelector('canvas').getContext('2d').drawImage(paint(), 0, 0);
   const panel = el.querySelector('.wm-panel'), pins = el.querySelector('.wm-pins');
-  const close = () => el.remove();
+  const close = () => { closed = true; el.remove(); };
+  let closed = false;
+  const me = el.querySelector('.wm-me');
+  if (!LOCATIONS[walkerAt]) walkerAt = LOCATIONS[char.village] ? char.village : 'pine';
+  let pos = { x: LOCATIONS[walkerAt].x, y: LOCATIONS[walkerAt].y }, walkId = 0;
+  const place = () => { me.style.left = (Math.round(pos.x) / W) * 100 + '%'; me.style.top = (Math.round(pos.y) / H) * 100 + '%'; };
+  place();
+  function walkTo(id) {
+    const my = ++walkId, route = roadPath(walkerAt, id).map((k) => LOCATIONS[k]), ids = roadPath(walkerAt, id);
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !route.length) { pos = { x: LOCATIONS[id].x, y: LOCATIONS[id].y }; walkerAt = id; place(); return; }
+    me.classList.add('walking'); let i = 0, last = performance.now();
+    const step = (now) => {
+      if (closed || !el.isConnected || my !== walkId) { if (!closed) me.classList.remove('walking'); return; }
+      let d = ((now - last) / 1000) * 70; last = now;
+      while (d > 0 && i < route.length) {
+        const t = route[i], dx = t.x - pos.x, dy = t.y - pos.y, dist = Math.hypot(dx, dy);
+        if (dist <= d) { pos = { x: t.x, y: t.y }; d -= dist; walkerAt = ids[i]; i++; } else { pos = { x: pos.x + (dx / dist) * d, y: pos.y + (dy / dist) * d }; d = 0; me.classList.toggle('left', dx < 0); }
+      }
+      place();
+      if (i >= route.length) { me.classList.remove('walking'); return; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  // arrow keys / WASD hop to the neighbouring place in that direction; E or Space opens the place you stand at
+  const onKey = (e) => {
+    if (closed || !el.isConnected) { document.removeEventListener('keydown', onKey); return; }
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const dirs = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] }, dv = dirs[e.key];
+    if (dv && walkerAt && (!pos || (Math.round(pos.x) === LOCATIONS[walkerAt].x && Math.round(pos.y) === LOCATIONS[walkerAt].y))) {
+      const from = LOCATIONS[walkerAt]; let best = null, bs = 0.35;
+      for (const k of NEIGH[walkerAt] || []) { const L = LOCATIONS[k], vx = L.x - from.x, vy = L.y - from.y, n = Math.hypot(vx, vy) || 1, sc = (vx * dv[0] + vy * dv[1]) / n; if (sc > bs) { bs = sc; best = k; } }
+      if (best) { e.preventDefault(); walkTo(best); showLoc(best); }
+    } else if ((e.key === 'e' || e.key === ' ') && walkerAt && !e.ctrlKey && !e.metaKey) { e.preventDefault(); showLoc(walkerAt); }
+  };
+  document.addEventListener('keydown', onKey);
   el.querySelector('[data-home]').onclick = () => { close(); onHome && onHome(); };
   let data, vinfo = null;
   try { [data, vinfo] = await Promise.all([net.getQuestData(), net.villageInfo().catch(() => null)]); } catch (e) { panel.innerHTML = `<p>${esc(e.message)}</p>`; return { close }; }
@@ -120,7 +168,7 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
     const t = terr[id], hv = t && t.holder ? VILLAGES[t.holder] : null;
     const b = h(`<button class="wm-pin k-${L.kind} ${home ? 'home' : ''} ${act ? 'active' : ''} ${lairOpen ? 'open' : ''} ${t && t.war ? 'war' : ''}" style="left:${(L.x / W) * 100}%;top:${(L.y / H) * 100}%" data-loc="${id}">
       <span class="ic">${L.icon}${t ? `<i class="flag" style="background:${hv ? hv.color : '#cfc3ad'}" title="${hv ? esc(hv.short) : 'Unclaimed'}"></i>` : ''}</span><span class="lb">${t && t.war ? '⚔️ ' : ''}${esc(L.name)}</span></button>`);
-    b.onclick = () => showLoc(id);
+    b.onclick = () => { walkTo(id); showLoc(id); };
     pins.appendChild(b);
   }
   el.querySelector('[data-log]').onclick = showLog;

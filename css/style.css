@@ -1055,3 +1055,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .xmas .xm-trip { min-height: 1.4em; }
 /* v0.41.2: full jutsu names on phones (they used to be cut off with "...") */
 @media (max-width: 480px) { .lo-j b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; } }
+
+/* v0.42.0: the ninja walking the world map */
+.wm-me { position: absolute; transform: translate(-50%, 10%); font-size: clamp(12px, 2.4vw, 20px); line-height: 1; pointer-events: none; z-index: 3; background: #ffe07a; padding: 1px 2px; box-shadow: 0 0 0 2px #24160e; }
+.wm-me.left { transform: translate(-50%, 10%); }
+.wm-me.walking { animation: wmhop .3s steps(2) infinite alternate; }
+@keyframes wmhop { to { margin-top: -3px; } }
