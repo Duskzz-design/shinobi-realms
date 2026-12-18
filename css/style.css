@@ -1079,3 +1079,10 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   .creator-grid { grid-template-columns: minmax(0, 1fr); }
   .villages { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* v0.42.7: on phones the chat box and pop-up windows are drawn at 85% (CSS zoom), which made their 16px text boxes about 13.6px.
+   iPhone Safari zooms the page in on any text box under 16px and never zooms back out, so inside zoomed boxes the text size
+   is raised to cancel the shrink: 16px / zoom, and drawn it is exactly 16px. */
+@media (pointer: coarse) {
+  .world .chat input, .toast input, .modal-wrap input, .modal-wrap select, .modal-wrap textarea, .ov input, .ov select, .ov textarea { font-size: calc(16px / var(--ui, 1)) !important; }
+}

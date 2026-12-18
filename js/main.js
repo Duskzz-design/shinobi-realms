@@ -1,4 +1,5 @@
 import './uizoom.js';
+import './diag.js';
 import './sound.js';
 import './a11y.js';
 import * as net from './net.js';
@@ -27,7 +28,7 @@ function toast(msg, kind = 'err') {
   const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`);
   document.body.appendChild(t); setTimeout(() => t.remove(), 4200);
 }
-function show(el) { sceneOn(true); app.innerHTML = ''; app.appendChild(el); }
+function show(el) { document.body.classList.remove('in-world'); sceneOn(true); app.innerHTML = ''; app.appendChild(el); }
 
 // ---------- animated sprite preview ----------
 function spritePreview(canvas, getLook, opts = {}) {
