@@ -134,7 +134,9 @@ export async function enterWorld(app, char, hooks) {
     view.width = w; view.height = h; stillDrawn = false;
     view.style.width = vw + 'px'; view.style.height = vh + 'px';
     // whole screen pixels per art pixel, so the village stays crisp and doesn't shimmer on PCs set to 125% or 150%
-    scale = Math.max(Math.round(2 * dpr), Math.floor(Math.min(w, h) / (T * 12)));
+    // phones (short side under 500 CSS px) show 16 tiles across the short side instead of 12, so the village isn't blown up
+    const phone = Math.min(innerWidth, innerHeight) < 500;
+    scale = Math.max(phone ? Math.floor(1.5 * dpr) : Math.round(2 * dpr), Math.floor(Math.min(w, h) / (T * (phone ? 16 : 12))));
   }
   resize(); addEventListener('resize', resize);
 

@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.42.2';
+export const VERSION = '0.42.3';
 
 export const CHANGES = [
+  { v: '0.42.3', date: '18 Dec 2026', title: 'Less zoomed in on iPhones', items: [
+    '<b>📱 iPhone view:</b> the village now shows more of the map on phones, and the on-screen boxes are a little smaller, so you see more of the game.',
+    '<b>📱 No more stuck zoom:</b> tapping a text box no longer makes Safari zoom the page in, and double-tapping no longer zooms.',
+  ] },
   { v: '0.42.2', date: '18 Dec 2026', title: 'Easy missions pay full XP again', items: [
     '<b>📜 Farming allowed:</b> missions against weaker foes pay full XP and ryo, so you can repeat your favourite mission to level up.',
   ] },
