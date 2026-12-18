@@ -90,24 +90,36 @@ export async function enterWorld(app, char, hooks) {
     </div>
     <button class="chat-toggle btn icon" id="chatToggle" aria-label="Open chat">💬<i id="unread" hidden></i></button>
     <div class="menu scroll" id="menu" hidden>
-      <button class="btn ghost" id="mProfile">My Ninja & training</button>
-      <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
-      <button class="btn ghost" id="mClan">🏯 Clan</button>
-      <button class="btn ghost" id="mLoadout">🎒 My jutsu loadout</button>
-      <button class="btn ghost" id="mHome">🏠 My Home</button>
-      <button class="btn ghost" id="mPlayer">🥷 My profile</button>
-      <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
-      <button class="btn ghost" id="mSensei">🎓 Sensei</button>
-      <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
-      <button class="btn ghost" id="mSound">🔊 Sound</button>
-      <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
-      <a class="btn ghost" id="mPrivacy" href="../privacy.html" target="_blank" rel="noopener">🔒 Privacy</a>
-      <a class="btn ghost" id="mTerms" href="../terms.html" target="_blank" rel="noopener">📄 Terms</a>
-      <button class="btn ghost" id="mSleep">💤 Go to sleep</button>
-      <button class="btn ghost" id="mUnmute" hidden>🔊 Unmute everyone</button>
-      <button class="btn ghost" id="mOut">Sign out</button>
-      <button class="btn ghost" id="mAccount">⚙️ Account settings</button>
-      <button class="btn ghost" id="mClose">Close</button>
+      <div class="mg" data-view="main">
+        <button class="btn ghost" id="mProfile">⭐ Training & stats</button>
+        <button class="btn ghost mgo" data-open="ninja">🥷 My Ninja <i>›</i></button>
+        <button class="btn ghost mgo" data-open="friends">🤝 Sensei & friends <i>›</i></button>
+        <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
+        <button class="btn ghost mgo" data-open="settings">⚙️ Settings <i>›</i></button>
+        <button class="btn ghost" id="mSleep">💤 Go to sleep</button>
+        <button class="btn ghost" id="mUnmute" hidden>🔊 Unmute everyone</button>
+        <button class="btn ghost" id="mClose">Close</button>
+      </div>
+      <div class="mg" data-view="ninja" hidden>
+        <button class="btn ghost mback">‹ Back</button>
+        <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
+        <button class="btn ghost" id="mLoadout">🎒 My jutsu loadout</button>
+        <button class="btn ghost" id="mClan">🏯 Clan</button>
+        <button class="btn ghost" id="mHome">🏠 My Home</button>
+        <button class="btn ghost" id="mPlayer">🥷 My profile</button>
+      </div>
+      <div class="mg" data-view="friends" hidden>
+        <button class="btn ghost mback">‹ Back</button>
+        <button class="btn ghost" id="mSensei">🎓 Sensei</button>
+        <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
+        <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
+      </div>
+      <div class="mg" data-view="settings" hidden>
+        <button class="btn ghost mback">‹ Back</button>
+        <button class="btn ghost" id="mSound">🔊 Sound</button>
+        <button class="btn ghost" id="mAccount">⚙️ Account settings</button>
+        <button class="btn ghost" id="mOut">Sign out</button>
+      </div>
       <p class="ver">Shinobi Realms v${VERSION}${net.IS_TEST ? ' · test server' : ''}</p>
     </div>
     <div class="modal-wrap" id="modal" hidden><div class="scroll modal"></div></div>
@@ -300,7 +312,10 @@ export async function enterWorld(app, char, hooks) {
 
   // ---------- menu / modal ----------
   const menu = root.querySelector('#menu'), modal = root.querySelector('#modal');
-  root.querySelector('#menuBtn').onclick = () => (menu.hidden = !menu.hidden);
+  const menuView = (name) => menu.querySelectorAll('.mg').forEach((g) => { g.hidden = g.dataset.view !== name; });
+  menu.querySelectorAll('.mgo').forEach((b) => { b.onclick = () => menuView(b.dataset.open); });
+  menu.querySelectorAll('.mback').forEach((b) => { b.onclick = () => menuView('main'); });
+  root.querySelector('#menuBtn').onclick = () => { menuView('main'); menu.hidden = !menu.hidden; };
   root.querySelector('#mClose').onclick = () => (menu.hidden = true);
   root.querySelector('#mOut').onclick = async () => {
     const out = async () => { await leave(); net.signOut(); };

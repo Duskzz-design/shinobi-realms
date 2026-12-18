@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.42.8';
+export const VERSION = '0.43.0';
 
 export const CHANGES = [
+  { v: '0.43.0', date: '18 Dec 2026', title: 'Tidier game menu', items: [
+    '<b>☰ Menu:</b> far fewer buttons. Equipment, jutsu loadout, Clan, My Home and My profile now sit under <b>🥷 My Ninja</b>; Sensei, Invite friends and Discord sit under <b>🤝 Sensei & friends</b>; Sound, Account settings and Sign out sit under <b>⚙️ Settings</b>. Privacy and Terms links are in Account settings and on the front page.',
+  ] },
   { v: '0.42.8', date: '18 Dec 2026', title: 'Trial box no longer covers menus', items: [
     '<b>📱 Free-trial box:</b> the yellow "Free trial / Save your ninja" box is now smaller and stays underneath the chat, menu and pop-up messages instead of covering them.',
   ] },
