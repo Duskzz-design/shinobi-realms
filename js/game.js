@@ -93,7 +93,8 @@ export async function enterWorld(app, char, hooks) {
       <div class="mg" data-view="main">
         <button class="btn ghost" id="mProfile">⭐ Training & stats</button>
         <button class="btn ghost mgo" data-open="ninja">🥷 My Ninja <i>›</i></button>
-        <button class="btn ghost mgo" data-open="friends">🤝 Sensei & friends <i>›</i></button>
+        <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
+        <button class="btn ghost mgo" data-open="friends">🎓 Sensei & community <i>›</i></button>
         <button class="btn ghost" id="mHelp">📖 Ninja Handbook</button>
         <button class="btn ghost mgo" data-open="settings">⚙️ Settings <i>›</i></button>
         <button class="btn ghost" id="mSleep">💤 Go to sleep</button>
@@ -102,16 +103,15 @@ export async function enterWorld(app, char, hooks) {
       </div>
       <div class="mg" data-view="ninja" hidden>
         <button class="btn ghost mback">‹ Back</button>
+        <button class="btn ghost" id="mPlayer">🥷 My profile</button>
         <button class="btn ghost" id="mGear">${gearIconHTML('genin_head', 18)} Equipment</button>
         <button class="btn ghost" id="mLoadout">🎒 My jutsu loadout</button>
         <button class="btn ghost" id="mClan">🏯 Clan</button>
         <button class="btn ghost" id="mHome">🏠 My Home</button>
-        <button class="btn ghost" id="mPlayer">🥷 My profile</button>
       </div>
       <div class="mg" data-view="friends" hidden>
         <button class="btn ghost mback">‹ Back</button>
         <button class="btn ghost" id="mSensei">🎓 Sensei</button>
-        <button class="btn ghost" id="mInvite">🤝 Invite friends</button>
         <a class="btn ghost" id="mDiscord" href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">💬 Join our Discord</a>
       </div>
       <div class="mg" data-view="settings" hidden>
