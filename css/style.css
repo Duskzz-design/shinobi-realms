@@ -1064,15 +1064,14 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 
 /* iPhone Safari (v0.42.3): Safari zooms the whole page in when you tap a text box whose text is under 16px, and never zooms back out.
    Keep every text box at 16px or more on touch screens, and switch off double-tap zoom everywhere. */
-html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, input, select, label, .btn { touch-action: manipulation; } /* no double-tap zoom on controls; the page itself stays free to scroll */
 @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1rem) !important; } }
 
 /* v0.42.4: a single wide item (text box, village card, long word) must never make a phone's page wider than the screen,
    or Safari zooms the whole page out of view. Grid and flex children may shrink below their content, and anything that
    still sticks out is clipped instead of stretching the page. */
-html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
-.screen { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
-body.in-world .screen { overflow: visible; }
+/* No overflow:hidden on the page or body: on iPhone Safari that turns them into scroll boxes and the page rebounds instead of scrolling (v0.42.5). */
 .creator-grid > *, .options, .field, .villages > *, .preview, .card, .board, .screen > * { min-width: 0; }
 input, select, textarea { min-width: 0; max-width: 100%; }
 .village b, .village small, .hint, .lbl { overflow-wrap: anywhere; }

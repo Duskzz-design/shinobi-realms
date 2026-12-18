@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.42.4';
+export const VERSION = '0.42.5';
 
 export const CHANGES = [
+  { v: '0.42.5', date: '18 Dec 2026', title: 'iPhone scrolling fixed', items: [
+    '<b>📱 Scrolling:</b> pages scroll normally again on iPhone Safari instead of bouncing back.',
+  ] },
   { v: '0.42.4', date: '18 Dec 2026', title: 'Create-your-ninja screen fits iPhones', items: [
     '<b>📱 iPhone fit:</b> the Create your Ninja screen (and every other full-screen page) can no longer be wider than the phone, so it no longer runs off the right edge or looks zoomed in.',
   ] },
