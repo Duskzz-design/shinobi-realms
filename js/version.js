@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.43.0';
+export const VERSION = '0.43.1';
 
 export const CHANGES = [
+  { v: '0.43.1', date: '19 Dec 2026', title: 'Steadier screens on phones and tablets', items: [
+    '<b>📱 Steadier pages:</b> screens use the phone\'s small screen height, and the animated background no longer redraws when the address bar slides.',
+    '<b>🔄 Turning the phone:</b> the village now resizes properly after you rotate the phone.',
+    '<b>👆 Bigger colour boxes:</b> the colour pickers when creating your ninja are now easy to tap.',
+    '<b>📲 Add to Home Screen:</b> on iPhone you can now add the game to your Home Screen and play full screen, with a small hint on the sign-in page.',
+  ] },
   { v: '0.43.0', date: '18 Dec 2026', title: 'Tidier game menu', items: [
     '<b>☰ Menu:</b> far fewer buttons. Equipment, jutsu loadout and My Home now sit under <b>🥷 My Ninja</b> (My profile first); <b>🤝 Invite friends</b> stays on the main menu; Sensei, Clan and Discord sit under <b>👥 Community</b>; Sound, Account settings and Sign out sit under <b>⚙️ Settings</b>. Privacy and Terms links are in Account settings and on the front page.',
   ] },

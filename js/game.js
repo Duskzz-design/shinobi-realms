@@ -151,6 +151,8 @@ export async function enterWorld(app, char, hooks) {
     scale = Math.max(phone ? Math.floor(1.5 * dpr) : Math.round(2 * dpr), Math.floor(Math.min(w, h) / (T * (phone ? 16 : 12))));
   }
   resize(); addEventListener('resize', resize);
+  const onTurn = () => { setTimeout(resize, 150); setTimeout(resize, 600); }; // v0.43.1: phone turned round (iOS settles late)
+  addEventListener('orientationchange', onTurn);
 
   // ---------- input: click / tap to move ----------
   const typing = () => document.activeElement && document.activeElement.tagName === 'INPUT';
@@ -831,7 +833,7 @@ export async function enterWorld(app, char, hooks) {
 
   async function leave() {
     alive = false;
-    removeEventListener('keydown', onKey); removeEventListener('resize', resize); watcher.stop();
+    removeEventListener('keydown', onKey); removeEventListener('resize', resize); removeEventListener('orientationchange', onTurn); watcher.stop();
     document.body.classList.remove('in-world');
     try { await net.savePosition(me.x, me.y); } catch {}
     room?.leave(); chatRooms.forEach((r) => r.leave()); try { clanRoom?.leave(); } catch {} duels.stop(); clearInterval(champTimer); clearInterval(injTick);

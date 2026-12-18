@@ -31,7 +31,7 @@ export function startTitleScene(canvas) {
     }
     // fit: cover
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
-    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    if (cw && ch && (canvas.width !== cw || Math.abs(canvas.height - ch) > 4)) { canvas.width = cw; canvas.height = ch; } // v0.43.1: don't re-make the picture for tiny height wobbles
     const s = Math.max(cw / VW, ch / VH);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#ffb27a'; ctx.fillRect(0, 0, cw, ch);

@@ -83,6 +83,7 @@ function titleScreen() {
         <a href="../privacy.html" target="_blank" rel="noopener">How we protect your data</a>
       </div>
       <p class="fine">Free to play. Your ninja is saved on our game server, linked to your sign-in.</p>
+      ${/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone ? '<p class="fine">📱 Tip: tap Share, then <b>Add to Home Screen</b>, to play full screen.</p>' : ''}
       ${net.isTester() ? '<button class="btn ghost small" id="guest">Tester: play as guest</button>' : ''}
     </div>
     <div class="credits">Season 1 · Early Access · v${VERSION} · <a href="../">About the game</a> · <a href="https://discord.gg/t2K3uCGrJv" target="_blank" rel="noopener">Discord</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></div>

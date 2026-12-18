@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { font-family: var(--body); color: var(--ink); background: #ff9a63; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
-#bg { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: 0; }
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; /* big-screen height: stays put while the iPhone address bar slides */ image-rendering: pixelated; z-index: 0; }
 #app { position: relative; z-index: 1; min-height: 100%; overflow-x: clip; } /* clip, not hidden: overflow:hidden would turn #app into its own scroll box, which on iPhone Safari swallows the swipe and bounces (v0.42.6) */
 canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 button { font-family: inherit; }
@@ -55,7 +55,7 @@ button { font-family: inherit; }
   -webkit-mask: radial-gradient(circle, transparent 4px, #000 4.5px); mask: radial-gradient(circle, transparent 4px, #000 4.5px); }
 
 /* ---------- layout ---------- */
-.screen { min-height: 100vh; min-height: 100dvh; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); }
+.screen { min-height: 100vh; min-height: 100svh; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); }
 .screen.center { display: grid; place-items: center; }
 .bar { display: flex; align-items: center; justify-content: space-between; max-width: 1040px; margin: 0 auto 6px; }
 .bar h2 { font-family: var(--title); font-size: 16px; color: #fff; text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); margin: 6px 0; }
@@ -101,7 +101,7 @@ input:disabled { opacity: .7; }
 .village:disabled:not(.on) { opacity: .45; cursor: not-allowed; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px; }
 .swatches.mt { margin-top: 2px; }
-.sw { width: 34px; height: 34px; border: 0; cursor: pointer; box-shadow: 0 0 0 3px var(--ink), inset 0 -5px 0 0 rgba(0,0,0,.2); }
+.sw { width: 44px; height: 44px; border: 0; cursor: pointer; box-shadow: 0 0 0 3px var(--ink), inset 0 -5px 0 0 rgba(0,0,0,.2); }
 .sw.on { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--red), inset 0 -5px 0 0 rgba(0,0,0,.2); transform: translateY(-2px); }
 .stepper { display: flex; align-items: center; gap: 10px; }
 .stepper .val { min-width: 110px; text-align: center; font-size: 19px; font-weight: 700; background: #fffaf0; padding: 6px 10px; box-shadow: 0 0 0 3px var(--ink2); }
@@ -144,8 +144,8 @@ input:disabled { opacity: .7; }
   .village { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 12px; }
   .village .em { grid-row: span 2; }
   .bar h2 { font-size: 13px; }
-  .swatches { gap: 7px; }
-  .sw { width: 30px; height: 30px; }
+  .swatches { gap: 4px; }
+  .sw { width: 44px; height: 44px; }
   .scroll { padding: 20px 14px; }
   .card-top { flex-direction: column; text-align: center; }
   .vrow { justify-content: center; }
@@ -204,7 +204,7 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 /* ---------- overlays: board / training / battle ---------- */
 .ov { position: absolute; inset: 0; z-index: 20; }
 .board-wrap { background: rgba(20,12,6,.5); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
-.board { width: min(560px, 100%); max-height: calc((100dvh - 60px) / var(--ui, 1)); overflow-y: auto; text-align: center; }
+.board { width: min(560px, 100%); max-height: calc((100svh - 60px) / var(--ui, 1)); overflow-y: auto; text-align: center; }
 .board h3 { font-family: var(--title); font-size: 15px; margin: 2px 0 6px; }
 .board .sub { margin: 0 0 12px; font-size: 16px; color: var(--ink2); }
 .mlist { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; text-align: left; }
