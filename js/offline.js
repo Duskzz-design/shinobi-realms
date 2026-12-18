@@ -189,7 +189,7 @@ function finish(c, b, win) {
     }
   } else if (win) {
     const before = c.level, cap = LCAP[RANKS.indexOf(c.rank)];
-    const xm = st.xmas, cx = xmasXp(c), gx = xm ? Math.round(xm.xp * mockXpMult(c) * cx) : Math.round(Math.round(m.xp * G.missionXpMult(c.level)) * mockXpMult(c) * cx); c.xp += gx; c.ryo += xm ? 0 : m.ryo;
+    const xm = st.xmas, cx = xmasXp(c), gx = xm ? Math.round(xm.xp * mockXpMult(c) * cx) : Math.round(Math.round(m.xp * G.missionXpMult(c.level) * (m.kind === 'mission' || !m.kind ? G.missionLevelFactor(c.level, m.enemy_level) : 1)) * mockXpMult(c) * cx); c.xp += gx; c.ryo += xm ? 0 : m.ryo;
     while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
     if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
     if (c.level > before) { c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); }

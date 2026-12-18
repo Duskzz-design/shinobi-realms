@@ -1012,7 +1012,9 @@ export function trainingXp(lv) { return Math.ceil(xpNeed(lv) / (lv < 5 ? 80 : lv
 // mission, quest and boss XP grow with level (same as the database's reward_mult)
 export function rewardMult(lv) { return lv < 5 ? 3 : lv < 15 ? 3.96 : lv < 30 ? 4.5 : 5.9; }
 // missions only (same as the database's mission_xp_mult): about 3.4x, so each rank takes half as long (19 Nov 2026)
-export function missionRyoMult(lv) { return lv < 5 ? 1 : 1.7; }
+export function missionRyoMult(lv) { return lv < 5 ? 1 : lv < 15 ? 2.2 : 1.7; }
+// v0.42.0: missions against foes far below your level pay less XP (no safe farming); mirrors public.mission_level_factor (p83)
+export function missionLevelFactor(playerLv, foeLv) { const gap = (playerLv | 0) - (foeLv | 0); return gap <= 3 ? 1 : Math.max(0.4, 1 - 0.1 * (gap - 3)); }
 export function missionXpMult(lv) { return lv < 5 ? 3 : lv < 15 ? 13.66 : lv < 30 ? 15.3 : 19.77; }
 
 // boss for a team of n players (1-3): smaller teams face a weaker boss

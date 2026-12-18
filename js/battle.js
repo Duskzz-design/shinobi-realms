@@ -62,7 +62,7 @@ export async function openMissionBoard(root, char, onPick) {
     return `<button class="mcard ${locked ? 'locked' : ''} ${isB ? 'bounty' : ''} ${isB && !bOk ? 'bdone' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
       <span class="grade" style="background:${GRADE_COL[m.grade]}">${m.grade}</span>
       <span class="mtxt"><b>${isB ? (bOk ? '<i class="bty-tag">🎯 Bounty ×' + mult + ' ryo</i> ' : '<i class="bty-tag done">✅ Bounty done</i> ') : ''}${esc(m.name)}</b><small>${esc(m.description)}</small>
-      <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${Math.round(m.xp * (char.mission_xp_mult || G.missionXpMult(char.level))).toLocaleString('en-GB')} XP · +${ryo.toLocaleString('en-GB')} ryo`}</em></span></button>`;
+      <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${Math.round(m.xp * (char.mission_xp_mult || G.missionXpMult(char.level)) * G.missionLevelFactor(char.level, m.enemy_level)).toLocaleString('en-GB')} XP${G.missionLevelFactor(char.level, m.enemy_level) < 1 ? ' (weak foe, less XP)' : ''} · +${ryo.toLocaleString('en-GB')} ryo`}</em></span></button>`;
   }).join('');
   el.querySelectorAll('.mcard:not(.locked)').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.id); }));
 }
