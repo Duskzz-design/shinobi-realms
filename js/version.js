@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.42.3';
+export const VERSION = '0.42.4';
 
 export const CHANGES = [
+  { v: '0.42.4', date: '18 Dec 2026', title: 'Create-your-ninja screen fits iPhones', items: [
+    '<b>📱 iPhone fit:</b> the Create your Ninja screen (and every other full-screen page) can no longer be wider than the phone, so it no longer runs off the right edge or looks zoomed in.',
+  ] },
   { v: '0.42.3', date: '18 Dec 2026', title: 'Less zoomed in on iPhones', items: [
     '<b>📱 iPhone view:</b> the village now shows more of the map on phones, and the on-screen boxes are a little smaller, so you see more of the game.',
     '<b>📱 No more stuck zoom:</b> tapping a text box no longer makes Safari zoom the page in, and double-tapping no longer zooms.',
