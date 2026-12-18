@@ -8,7 +8,7 @@ export const VERSION = '0.43.0';
 
 export const CHANGES = [
   { v: '0.43.0', date: '18 Dec 2026', title: 'Tidier game menu', items: [
-    '<b>☰ Menu:</b> far fewer buttons. Equipment, jutsu loadout, Clan and My Home now sit under <b>🥷 My Ninja</b> (My profile first); <b>🤝 Invite friends</b> stays on the main menu; Sensei and Discord sit under <b>🎓 Sensei & community</b>; Sound, Account settings and Sign out sit under <b>⚙️ Settings</b>. Privacy and Terms links are in Account settings and on the front page.',
+    '<b>☰ Menu:</b> far fewer buttons. Equipment, jutsu loadout and My Home now sit under <b>🥷 My Ninja</b> (My profile first); <b>🤝 Invite friends</b> stays on the main menu; Sensei, Clan and Discord sit under <b>👥 Community</b>; Sound, Account settings and Sign out sit under <b>⚙️ Settings</b>. Privacy and Terms links are in Account settings and on the front page.',
   ] },
   { v: '0.42.8', date: '18 Dec 2026', title: 'Trial box no longer covers menus', items: [
     '<b>📱 Free-trial box:</b> the yellow "Free trial / Save your ninja" box is now smaller and stays underneath the chat, menu and pop-up messages instead of covering them.',
