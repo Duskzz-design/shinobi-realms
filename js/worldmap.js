@@ -63,6 +63,19 @@ function roadPath(from, to) {
   if (!(to in prev)) return [to];
   const out = []; for (let x = to; x; x = prev[x]) out.unshift(x); return out.slice(1);
 }
+// Road geometry shared by the painted road and the walking ninja, so he stays on the road.
+const roadKey = (a, b) => (ROADS.find(([x, y]) => (x === a && y === b) || (x === b && y === a)) || [a, b]);
+function roadPoints(a, b) { // points along the road from place a to place b
+  const [ca, cb] = roadKey(a, b), A = LOCATIONS[ca], B = LOCATIONS[cb], n = Math.max(2, Math.round(Math.hypot(B.x - A.x, B.y - A.y) / 2));
+  const pts = []; for (let i = 0; i <= n; i++) { const t = i / n; pts.push({ x: A.x + (B.x - A.x) * t + Math.sin(t * Math.PI * 2) * 3, y: A.y + (B.y - A.y) * t }); }
+  return ca === a ? pts : pts.reverse();
+}
+const plen = (pts) => pts.reduce((m, p, i) => (i ? m + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
+function routePoints(fromNode, to) { // full list of points from a place to another along the roads
+  const ids = [fromNode, ...roadPath(fromNode, to)], out = [{ x: LOCATIONS[fromNode].x, y: LOCATIONS[fromNode].y, node: fromNode }];
+  for (let i = 1; i < ids.length; i++) { const seg = roadPoints(ids[i - 1], ids[i]).slice(1); seg.forEach((p, j) => { if (j === seg.length - 1) p.node = ids[i]; out.push(p); }); }
+  return out;
+}
 let walkerAt = null; // where the ninja stands (kept while the page stays open)
 
 // painted once
@@ -98,8 +111,8 @@ function paint() {
   // roads
   c.fillStyle = '#c9a46a';
   for (const [a, b] of ROADS) {
-    const A = LOCATIONS[a], B = LOCATIONS[b], n = Math.hypot(B.x - A.x, B.y - A.y) / 2;
-    for (let i = 0; i < n; i++) { if (i % 3 === 2) continue; const t = i / n; const x = A.x + (B.x - A.x) * t + Math.sin(t * 6) * 3, y = A.y + (B.y - A.y) * t; c.fillRect(Math.round(x), Math.round(y), 2, 2); }
+    const pts = roadPoints(a, b);
+    pts.forEach((p, i) => { if (i % 3 === 2) return; c.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2); });
   }
   // frame
   c.strokeStyle = '#4a2e1a'; c.lineWidth = 2; c.strokeRect(1, 1, W - 2, H - 2);
@@ -126,20 +139,34 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
   let pos = { x: LOCATIONS[walkerAt].x, y: LOCATIONS[walkerAt].y }, walkId = 0;
   const place = () => { me.style.left = (Math.round(pos.x) / W) * 100 + '%'; me.style.top = (Math.round(pos.y) / H) * 100 + '%'; };
   place();
+  let mid = null; // while between two places: { pts: remaining points of the current road, a, b }
   function walkTo(id) {
-    const my = ++walkId, route = roadPath(walkerAt, id).map((k) => LOCATIONS[k]), ids = roadPath(walkerAt, id);
-    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const my = ++walkId, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let route, startTrail = [];
+    if (mid && mid.pts.length) { // stopped on a road: finish to the nearer end, or turn back, whichever is shorter overall
+      const fwd = [...mid.pts, ...routePoints(mid.b, id).slice(1)];
+      const back = [...mid.back, ...routePoints(mid.a, id).slice(1)];
+      route = plen([{ x: pos.x, y: pos.y }, ...fwd]) <= plen([{ x: pos.x, y: pos.y }, ...back]) ? fwd : back;
+      startTrail = mid.back.slice(0, -1).reverse();
+    } else route = routePoints(walkerAt, id).slice(1);
+    mid = null;
     if (reduce || !route.length) { pos = { x: LOCATIONS[id].x, y: LOCATIONS[id].y }; walkerAt = id; place(); return; }
     me.classList.add('walking'); let i = 0, last = performance.now();
+    const trail = startTrail; // points walked since the last place, used to turn back
     const step = (now) => {
-      if (closed || !el.isConnected || my !== walkId) { if (!closed) me.classList.remove('walking'); return; }
-      let d = ((now - last) / 1000) * 70; last = now;
+      if (closed || !el.isConnected || my !== walkId) { if (!closed && my !== walkId) { /* a newer walk takes over */ } else if (!closed) me.classList.remove('walking'); return; }
+      let d = Math.min(0.1, (now - last) / 1000) * 70; last = now;
       while (d > 0 && i < route.length) {
         const t = route[i], dx = t.x - pos.x, dy = t.y - pos.y, dist = Math.hypot(dx, dy);
-        if (dist <= d) { pos = { x: t.x, y: t.y }; d -= dist; walkerAt = ids[i]; i++; } else { pos = { x: pos.x + (dx / dist) * d, y: pos.y + (dy / dist) * d }; d = 0; me.classList.toggle('left', dx < 0); }
+        if (dx) me.classList.toggle('left', dx < 0);
+        if (dist <= d) { pos = { x: t.x, y: t.y }; d -= dist; if (t.node) { walkerAt = t.node; trail.length = 0; } else trail.push({ x: t.x, y: t.y }); i++; } else { pos = { x: pos.x + (dx / dist) * d, y: pos.y + (dy / dist) * d }; d = 0; }
       }
+      // remember which road we are on so a new click can continue from here
+      const nn = route.slice(i).find((q) => q.node);
+      if (i < route.length && nn) mid = { pts: route.slice(i, route.indexOf(nn) + 1), b: nn.node, a: walkerAt, back: [...trail].reverse().concat([{ x: LOCATIONS[walkerAt].x, y: LOCATIONS[walkerAt].y }]) };
+      else mid = null;
       place();
-      if (i >= route.length) { me.classList.remove('walking'); return; }
+      if (i >= route.length) { me.classList.remove('walking'); mid = null; return; }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.42.0';
+export const VERSION = '0.42.1';
 
 export const CHANGES = [
+  { v: '0.42.1', date: '18 Dec 2026', title: 'World map walking stays on the roads', items: [
+    '<b>🗺️ Better walking:</b> your ninja now follows the curve of the roads exactly, and if you tap a new place while walking he turns around smoothly instead of jumping.',
+  ] },
   { v: '0.42.0', date: '18 Dec 2026', notice: true, title: 'Walk the world map, six new missions, sensei bonuses', items: [
     '<b>🗺️ Walk the map:</b> your ninja now walks along the roads of the world map to the place you tap. On a PC, the arrow keys (or WASD) hop to the next place and E opens it.',
     '<b>📜 Six new missions:</b> three more Genin missions (levels 6 to 10) and three more Jonin missions (levels 40 to 56), so the middle of the game has more to do.',
