@@ -4,9 +4,16 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.41.2';
+export const VERSION = '0.42.0';
 
 export const CHANGES = [
+  { v: '0.42.0', date: '18 Dec 2026', notice: true, title: 'Walk the world map, six new missions, sensei bonuses', items: [
+    '<b>🗺️ Walk the map:</b> your ninja now walks along the roads of the world map to the place you tap. On a PC, the arrow keys (or WASD) hop to the next place and E opens it.',
+    '<b>📜 Six new missions:</b> three more Genin missions (levels 6 to 10) and three more Jonin missions (levels 40 to 56), so the middle of the game has more to do.',
+    '<b>⚖️ Fair XP:</b> a mission against a foe more than 3 levels below you now pays less XP, so the best reward is always a real fight.',
+    '<b>💰 Genin pay:</b> Genin missions pay about 30% more ryo.',
+    '<b>🎓 Sensei bonus:</b> a Genin with a sensei earns +10% XP on missions, and the sensei earns 25 ryo for each win.',
+  ] },
   { v: '0.41.2', date: '17 Dec 2026', title: 'Privacy and Terms in the game menu, full jutsu names on phones', items: [
     '<b>📱 Jutsu names:</b> long jutsu names in the loadout screen are no longer cut off on phones.',
     '<b>🔒 Privacy and Terms:</b> both pages now have a link in the ☰ Menu and in Account settings, so you can read them without signing out.',
