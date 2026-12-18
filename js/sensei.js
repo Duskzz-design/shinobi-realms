@@ -33,6 +33,7 @@ export function openSensei(root, char, { onChange } = {}) {
   const draw = (s) => {
     if (!s) { body.innerHTML = '<p class="sub">Could not load this screen.</p>'; return; }
     const how = `<ol class="iv-how"><li>A <b>Genin</b> asks a <b>Jonin</b> by name to be their sensei. The Jonin can have ${STUDENT_CAP} students.</li>
+      <li>While they are a student, <b>mission wins give +10% XP</b>, and the sensei earns <b>💰 25 ryo</b> for each one (within the student's 10 full-reward missions a day).</li>
       <li>Every day the student takes a <b>lesson</b> for bonus XP, and the sensei earns <b>💰 ${LESSON_RYO} ryo</b>.</li>
       <li>When the student becomes a <b>Chunin</b> they graduate: the student gets <b>💰 ${GRAD_STUDENT_RYO.toLocaleString('en-GB')}</b> and the sensei <b>💰 ${GRAD_SENSEI_RYO.toLocaleString('en-GB')}</b> (for up to ${GRAD_CAP} graduates).</li></ol>`;
     if (s.rank === 'Jonin') {
