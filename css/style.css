@@ -181,7 +181,7 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 .stick { position: absolute; left: 22px; bottom: calc(26px + env(safe-area-inset-bottom)); width: 128px; height: 128px; background: rgba(247,232,200,.28); box-shadow: 0 0 0 4px rgba(36,22,14,.55); border-radius: 50%; touch-action: none; }
 .stick .knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; background: var(--paper); border-radius: 50%; box-shadow: 0 0 0 4px var(--ink), inset 0 -5px 0 var(--paper2); pointer-events: none; }
 .act { position: absolute; right: 26px; bottom: calc(46px + env(safe-area-inset-bottom)); width: 76px; height: 76px; border-radius: 0; font-size: 20px; }
-.menu { position: absolute; top: 76px; right: 18px; display: flex; flex-direction: column; gap: 6px; padding: 18px 14px; min-width: 180px; z-index: 5; }
+.menu { position: absolute; top: 76px; right: 18px; display: flex; flex-direction: column; gap: 6px; padding: 18px 14px; min-width: 180px; z-index: 5;  max-height: calc((100svh - 90px) / var(--ui, 1)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .modal-wrap { position: absolute; inset: 0; background: rgba(20,12,6,.45); display: grid; place-items: center; z-index: 10; padding: 20px; }
 .modal { max-width: 420px; width: 100%; text-align: center; font-size: 18px; }
 .modal h3 { font-family: var(--title); font-size: 14px; margin: 4px 0 12px; }
@@ -359,7 +359,7 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 .wmap { background: #24160e; display: flex; flex-direction: column; overflow-y: auto; padding-inline: max(0px, calc((100vw - 900px) / 2)); }
 .wm-top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--wood); color: #fff4dc; font-size: 17px; }
 .wm-top b { margin-right: auto; }
-.wm-stage { position: relative; width: 100%; aspect-ratio: 320 / 200; max-height: 62vh; margin: 0 auto; }
+.wm-stage { position: relative; width: min(100%, calc(62vh * 1.6)); aspect-ratio: 320 / 200; margin: 0 auto; }
 .wm-stage canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 .wm-pins { position: absolute; inset: 0; }
 .wm-pin { position: absolute; transform: translate(-50%, -60%); border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 0; font-family: var(--body); }
@@ -1151,3 +1151,8 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 /* v0.44.8: the enemy's tall tap area only counts while a jutsu is aimed; the result pop-up always sits above the tap layer */
 .hx-hit i.hxf { pointer-events: none; } .hx-hit.aim i.hxf { pointer-events: auto; }
 .hexb > .b-result { z-index: 30; }
+
+/* v0.44.10 (review of the whole game's screens): the war field picture is never CSS-zoomed (iPhone Safari then mis-reads taps and Chrome mis-sizes it on big PCs);
+   Close and other small buttons reach a 44px touch size on phones and tablets. */
+.ov > .wf-stage { zoom: 1; }
+@media (pointer: coarse) { .btn.small, .board .btn { min-height: calc(44px / var(--ui, 1)); } }

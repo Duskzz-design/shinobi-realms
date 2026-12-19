@@ -63,7 +63,7 @@ export function openWarField(root, char, war, terrName, hooks = {}) {
 
   // silent: removed by something else (a duel starting), so don't send the player back to the map
   function close(silent) {
-    if (!alive) return; alive = false; clearInterval(hold); clearInterval(poll); removeEventListener('resize', resize);
+    if (!alive) return; alive = false; clearInterval(hold); clearInterval(poll); removeEventListener('resize', resize); wfRO && wfRO.disconnect();
     room && room.leave(); if (!silent) net.warLeave(war.id); el.remove(); if (!silent) hooks.onClose && hooks.onClose();
   }
   el.querySelector('[data-x]').onclick = () => close(false);
@@ -74,6 +74,8 @@ export function openWarField(root, char, war, terrName, hooks = {}) {
     cv.style.width = cv.width / dpr + 'px'; cv.style.height = cv.height / dpr + 'px';
   }
   addEventListener('resize', resize); setTimeout(resize, 0);
+  // the box can change size without the window changing (text wrapping, bars appearing), so watch the box itself
+  const wfRO = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null; wfRO && wfRO.observe(stage);
 
   function scoreBar() {
     if (!st) return;
