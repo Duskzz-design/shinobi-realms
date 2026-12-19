@@ -72,7 +72,7 @@ export function battleView(root, char, cfg) {
   const turnName = (id) => (id === MY ? 'Your turn' : `${eng.units[id].name}'s turn`);
   const el = h(`<div class="ov battle hexb">
     <div class="b-top">${cfg.head}<span class="tmr" hidden></span><span class="turn"></span></div>
-    <div class="hx-arena"><canvas width="${W}" height="${H}" style="aspect-ratio:${W} / ${H}"></canvas><div class="hx-hit"></div><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
+    <div class="hx-arena" style="--ar:${W / H}"><canvas width="${W}" height="${H}" style="aspect-ratio:${W} / ${H}"></canvas><div class="hx-hit"></div><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
     <div class="hx-cards"><div class="hx-card p"></div><div class="hx-card e"></div></div>${cfg.raid ? '<div class="hx-allies"></div>' : ''}
     <div class="hx-info"></div>
     <details class="hx-logbox"><summary>Battle log <span class="hx-last"></span></summary><ol class="hx-log"></ol></details>

@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.8';
+export const VERSION = '0.44.9';
 
 export const CHANGES = [
+  { v: '0.44.9', date: '19 Dec 2026', title: 'Fight board fits every screen shape', items: [
+    '<b>📐 Square and tablet windows:</b> the fight board keeps its true shape on squarish windows and tablets, so the pictures and the tap areas always line up.',
+    '<b>🔄 Turning the phone:</b> the board now fits the screen when you turn the phone sideways mid-fight.',
+  ] },
   { v: '0.44.8', date: '19 Dec 2026', title: 'Fight board taps: last rough edges', items: [
     '<b>📱 Tiles beside an enemy:</b> you can now walk onto the tiles right next to an enemy by tapping their middle; the taller tap area over an enemy only counts while you are aiming a jutsu at it.',
     '<b>🖥️ Resizing:</b> turning the phone or resizing the window can no longer leave the tap layer out of line with the board.',
