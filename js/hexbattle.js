@@ -65,7 +65,7 @@ export function battleView(root, char, cfg) {
   const turnName = (id) => (id === MY ? 'Your turn' : `${eng.units[id].name}'s turn`);
   const el = h(`<div class="ov battle hexb">
     <div class="b-top">${cfg.head}<span class="tmr" hidden></span><span class="turn"></span></div>
-    <div class="hx-arena"><canvas width="${W}" height="${H}"></canvas><div class="hx-banner" hidden></div></div>
+    <div class="hx-arena"><canvas width="${W}" height="${H}"></canvas><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
     <div class="hx-cards"><div class="hx-card p"></div><div class="hx-card e"></div></div>${cfg.raid ? '<div class="hx-allies"></div>' : ''}
     <div class="hx-info"></div>
     <details class="hx-logbox"><summary>Battle log <span class="hx-last"></span></summary><ol class="hx-log"></ol></details>
@@ -167,7 +167,7 @@ export function battleView(root, char, cfg) {
       }));
       its.querySelectorAll('[data-i]').forEach((b) => b.classList.toggle('sel', sel === 'it:' + b.dataset.i));
     }
-    cards();
+    cards(); updateStrike();
   }
   function say(html) { info.innerHTML = html; }
   function idleInfo() {
@@ -210,7 +210,7 @@ export function battleView(root, char, cfg) {
   // ---------- board input ----------
   const toCanvas = (ev) => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
   cv.addEventListener('pointermove', (ev) => {
-    const prevHover = hover; hover = hexAt(...toCanvas(ev));
+    const prevHover = hover; hover = pickHex(...toCanvas(ev));
     if (!sel && !busy && eng.side === MY && hover && (!prevHover || prevHover[0] !== hover[0] || prevHover[1] !== hover[1])) {
       const ter = G.terrainAt(eng, hover[0], hover[1]);
       if (ter) say(`${G.TERRAIN[ter].icon} <b>${G.TERRAIN[ter].label}</b><br><small>${esc(G.TERRAIN[ter].desc)}</small>`); else idleInfo();
@@ -220,8 +220,18 @@ export function battleView(root, char, cfg) {
     if (f && f !== pvTarget) { pvTarget = f; if (sel.startsWith('it:')) { const it = G.ITEMS[sel.slice(3)]; say(`<b>${gearIconHTML(sel.slice(3), 18, it.icon)} ${esc(it.name)}</b><br><small>${esc(it.desc)}</small>${preview(defOf(sel), f)}<b>Tap ${it.aoe ? 'a hex in the orange area' : 'the enemy'}</b> to throw.`); } else if (G.MOVES[sel]) moveInfo(sel); }
   });
   cv.addEventListener('pointerleave', () => { hover = null; });
-  cv.addEventListener('click', (ev) => {
-    const hex = hexAt(...toCanvas(ev)); if (!hex || busy || eng.side !== MY) return;
+  // v0.44.2 (CEO, 19 Dec 2026: "can't select the enemy" on iPhone): a tap counts as hitting a fighter when it lands anywhere on
+  // the fighter's body (the picture stands taller than its hex) or close beside it, so fat fingers never miss.
+  function pickHex(px, py) {
+    let best = null, bd = 1e9;
+    for (const f of foes()) {
+      const [x, y] = hx(f.c, f.r), dx = Math.abs(px - x), dy = py - y;
+      if (dx < HW * 0.75 && dy > -S * 2.8 && dy < S * 1.2) { const d = dx * dx + dy * dy * 0.25; if (d < bd) { bd = d; best = [f.c, f.r]; } }
+    }
+    return best || hexAt(px, py);
+  }
+  const tapHex = (hex) => {
+    if (!hex || busy || eng.side !== MY) return;
     const p = me(), fAt = foes().find((f) => hex[0] === f.c && hex[1] === f.r), onFoe = !!fAt, onMe = hex[0] === p.c && hex[1] === p.r;
     if (sel && sel.startsWith('it:')) {
       const m = defOf(sel), item = sel.slice(3);
@@ -237,7 +247,19 @@ export function battleView(root, char, cfg) {
     if (onFoe) { const e2 = fAt; say(`<b>${esc(e2.name)}</b> ${e2.elements[0] ? `· ${G.ELEMENT_INFO[e2.elements[0]].label} user: weak to ${G.ELEMENT_INFO[G.ELEMENTS[(G.ELEMENTS.indexOf(e2.elements[0]) + 4) % 5]].label}` : '· no element'}<br><small>${e2.boss ? 'A boss: area attacks hit everyone standing close together. Spread out, and shrug off: half your stuns and roots will fail.' : cfg.duel ? `Lv ${e2.level} · ${e2.moves.length - 2} techniques. Read their element and stay out of their best range.` : e2.ai === 'ranged' ? 'Fights from range: close the gap or break line of sight.' : 'Fights up close: keep your distance and strike from range.'}</small>`); return; }
     const reach = G.reachable(eng, p, p.ap), k = G.key(hex[0], hex[1]);
     if (reach.has(k) && reach.get(k).cost > 0) return send({ t: 'move', to: hex });
-  });
+  };
+  cv.addEventListener('click', (ev) => tapHex(pickHex(...toCanvas(ev))));
+  // tapping the enemy's name card does the same as tapping the enemy on the board
+  el.querySelector('.hx-card.e').addEventListener('click', () => { const f = aimAt(); if (f) tapHex([f.c, f.r]); });
+  // a big "Strike" button on the board: appears whenever the picked technique can reach an enemy, the surest way to hit on a small phone
+  const strike = el.querySelector('.hx-strike');
+  function updateStrike() {
+    const m = defOf(sel), p = me(); let f = null;
+    if (m && !busy && eng.side === MY && m.target === 'enemy' && m.range && m.range[1] > 0) f = foes().filter((u) => m.dash ? G.inRange(m, [p.c, p.r], [u.c, u.r]) : G.canHitFrom(eng, m, [p.c, p.r], [u.c, u.r])).sort((a, b) => G.dist([p.c, p.r], [a.c, a.r]) - G.dist([p.c, p.r], [b.c, b.r]))[0] || null;
+    strike.hidden = !f; strike.dataset.c = f ? f.c : ''; strike.dataset.r = f ? f.r : '';
+    strike.textContent = f ? `⚔️ Strike ${f.name}!` : '';
+  }
+  strike.addEventListener('click', () => { if (strike.dataset.c !== '') tapHex([+strike.dataset.c, +strike.dataset.r]); });
 
   // ---------- server round trip ----------
   let chain = Promise.resolve(), lastSeq = cfg.seq || 0, over = false;
@@ -438,6 +460,7 @@ export function battleView(root, char, cfg) {
       if (hover && hover[0] === c && hover[1] === r && myTurn) { ctx.strokeStyle = '#fff4dc'; ctx.lineWidth = 2; hexPath(ctx, x, y, S - 2); ctx.stroke(); }
     }
     if (fx.flash && --fx.flash.life <= 0) fx.flash = null;
+    if (!strike.hidden && myTurn) { const rc = +strike.dataset.c, rr = +strike.dataset.r, [rx, ry] = hx(rc, rr); ctx.strokeStyle = t % 24 < 12 ? '#ff5a3a' : '#ffd23a'; ctx.lineWidth = 2.5; hexPath(ctx, rx, ry, S - 1); ctx.stroke(); }
     if (path) { ctx.fillStyle = '#fff4dc'; for (const [c, r] of path) { const [x, y] = hx(c, r); ctx.fillRect(x - 2, y - 2, 4, 4); } }
     // things sorted by row so lower rows draw on top
     const things = eng.rocks.map((k) => { const [c, r] = k.split(',').map(Number); return { r, c, rock: true }; });

@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.0';
+export const VERSION = '0.44.1';
 
 export const CHANGES = [
+  { v: '0.44.1', date: '19 Dec 2026', title: 'Fights are easier to play on a phone', items: [
+    '<b>📱 Hitting the enemy:</b> a big red <b>Strike</b> button now pops up on the board whenever your picked jutsu can reach an enemy, and the enemy gets a flashing ring. You can also tap the enemy\'s name card, or anywhere on the fighter, to attack.',
+    '<b>📱 Phone layout:</b> a tighter fight screen, with End turn always in reach at the bottom.',
+  ] },
   { v: '0.44.0', date: '19 Dec 2026', title: 'New Jonin jutsu for Beast, Crystal, Shadow and Bone', items: [
     '<b>🧬 B-tier bloodlines grow up:</b> Beast, Crystal, Shadow and Bone Blood each get another Jonin jutsu: <b>Pack Hunt</b> (leap in, strike twice, may mark), <b>Prism Burst</b> (a crystal blast that may weaken everyone hit), <b>Umbral Strike</b> (slip through shadows and strike) and <b>Bone Fortress</b> (heal a little and take less damage).',
     '<b>🥋 Academy:</b> a little smoother going through the sparring lessons.',

@@ -1113,3 +1113,17 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   .hud-top { left: 10px; right: 10px; } /* a little more room from the screen edge, so the top bar never touches it */
 }
 @media (max-width: 760px) { .world.is-trial .guide { top: max(164px, calc(env(safe-area-inset-top) + 156px)); } }
+
+/* v0.44.2 (CEO, 19 Dec 2026: battles unplayable on his phone, couldn't select the enemy): big Strike button on the board,
+   and on upright phones a tighter layout so the jutsu and End turn are reachable without hunting for them. */
+.hx-strike { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 5; min-height: 42px; max-width: 92%; padding: 6px 14px;
+  font: inherit; font-family: var(--title); font-size: 13px; color: #fff4dc; background: #c43c2a; border: 0; box-shadow: 0 0 0 3px #24160e, 0 0 0 6px #ffd23a; cursor: pointer; touch-action: manipulation; white-space: nowrap; animation: strk 0.8s steps(2) infinite alternate; }
+.hx-strike[hidden] { display: none; }
+@keyframes strk { to { background: #e8542c; } }
+.hx-card.e { cursor: pointer; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .hexb .hx-info { height: 112px; padding: 4px 9px; font-size: 13px; }
+  .hexb .hx-bar { position: sticky; bottom: 0; z-index: 6; }
+  .hexb .hx-bar .btn { min-height: 44px; }
+  .hexb .hx-moves .mv.hx { min-height: 52px; }
+}
