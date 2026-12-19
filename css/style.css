@@ -1147,3 +1147,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 .hx-hit { position: absolute; z-index: 4; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .hx-hit i { position: absolute; display: block; cursor: pointer; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); -webkit-clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 .hx-hit i.hxf { clip-path: none; -webkit-clip-path: none; z-index: 1; }
+
+/* v0.44.8: the enemy's tall tap area only counts while a jutsu is aimed; the result pop-up always sits above the tap layer */
+.hx-hit i.hxf { pointer-events: none; } .hx-hit.aim i.hxf { pointer-events: auto; }
+.hexb > .b-result { z-index: 30; }

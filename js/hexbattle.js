@@ -221,8 +221,13 @@ export function battleView(root, char, cfg) {
   const hit = el.querySelector('.hx-hit');
   const pct4 = (x, y, w, h2) => `left:${((x - w / 2) / W * 100).toFixed(3)}%;top:${((y - h2 / 2) / H * 100).toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;height:${(h2 / H * 100).toFixed(3)}%`;
   for (let r = 0; r < G.GH; r++) for (let c = 0; c < G.GW; c++) { const [x, y] = hx(c, r); hit.appendChild(h(`<i class="hxh" data-c="${c}" data-r="${r}" style="${pct4(x, y, HW, 2 * S)}"></i>`)); }
-  function syncHit() { // keep the overlay exactly on top of the picture
+  let hitBox = '';
+  function alignHit() { // keep the overlay exactly on top of the picture (checked every frame, so a resize or rotation can never leave it behind)
+    const k = `${cv.offsetLeft},${cv.offsetTop},${cv.offsetWidth},${cv.offsetHeight}`; if (k === hitBox) return; hitBox = k;
     hit.style.left = cv.offsetLeft + 'px'; hit.style.top = cv.offsetTop + 'px'; hit.style.width = cv.offsetWidth + 'px'; hit.style.height = cv.offsetHeight + 'px';
+  }
+  function syncHit() {
+    alignHit();
     hit.querySelectorAll('.hxf').forEach((n) => n.remove());
     for (const f of foes()) { const [x, y] = hx(f.c, f.r); hit.appendChild(h(`<i class="hxf" data-c="${f.c}" data-r="${f.r}" style="${pct4(x, y - S * 0.9, HW * 1.5, S * 4)}"></i>`)); }
   }
@@ -261,7 +266,7 @@ export function battleView(root, char, cfg) {
     if (sel) return sel.startsWith('it:') ? say('<b>Tap the enemy</b> to throw, or tap the item again to put it away.') : moveInfo(sel);
     if (reach.has(k) && reach.get(k).cost > 0) return send({ t: 'move', to: hex });
   };
-  hit.addEventListener('click', (ev) => { const hx0 = hexOf(ev); dg(`click -> hex ${hx0 ? hx0.join(',') : 'none'} ter=${hx0 ? G.terrainAt(eng, hx0[0], hx0[1]) || 'none' : '-'} reach=${hx0 && !busy && eng.side === MY ? (G.reachable(eng, me(), me().ap).get(G.key(hx0[0], hx0[1])) || { cost: 'no' }).cost : 'n/a'} sel=${sel || '-'} busy=${busy} side=${eng.side === MY ? 'me' : 'foe'}`); tapHex(hx0); });
+  hit.addEventListener('click', (ev) => { const hx0 = hexOf(ev); if (dgBox) dg(`click -> hex ${hx0 ? hx0.join(',') : 'none'} ter=${hx0 ? G.terrainAt(eng, hx0[0], hx0[1]) || 'none' : '-'} reach=${hx0 && !busy && eng.side === MY ? (G.reachable(eng, me(), me().ap).get(G.key(hx0[0], hx0[1])) || { cost: 'no' }).cost : 'n/a'} sel=${sel || '-'} busy=${busy} side=${eng.side === MY ? 'me' : 'foe'}`); tapHex(hx0); });
   // screen-check helper (open the game with ?diag=1): shows what each touch did, so a tester can send a screenshot
   const dgOn = (() => { try { return localStorage.getItem('sr_diag') === '1'; } catch { return false; } })(), dgBox = dgOn ? h('<div style="position:absolute;left:0;top:0;z-index:9;background:rgba(0,0,0,.75);color:#9ff;font:10px/1.2 monospace;padding:2px 4px;max-width:70%;pointer-events:none;white-space:pre-wrap"></div>') : null;
   if (dgBox) el.querySelector('.hx-arena').appendChild(dgBox);
@@ -275,6 +280,7 @@ export function battleView(root, char, cfg) {
   function updateStrike() {
     const m = defOf(sel), p = me(); let f = null;
     if (m && !busy && eng.side === MY && m.target === 'enemy' && m.range && m.range[1] > 0) f = foes().filter((u) => m.dash ? G.inRange(m, [p.c, p.r], [u.c, u.r]) : G.canHitFrom(eng, m, [p.c, p.r], [u.c, u.r])).sort((a, b) => G.dist([p.c, p.r], [a.c, a.r]) - G.dist([p.c, p.r], [b.c, b.r]))[0] || null;
+    hit.classList.toggle('aim', !!m && m.target !== 'self' && m.target !== 'ally' && !(m.range && m.range[1] === 0)); // the tall enemy targets only count while a jutsu is aimed
     strike.hidden = !f; strike.dataset.c = f ? f.c : ''; strike.dataset.r = f ? f.r : '';
     strike.textContent = f ? `⚔️ Strike ${f.name}!` : '';
   }
@@ -452,7 +458,7 @@ export function battleView(root, char, cfg) {
     ctx.strokeText(text.replace(EMOJI_RE, '   '), x, y); ctx.fillStyle = fill; fillTextPx(ctx, text, x, y);
   }
   function draw() {
-    if (!alive) return; t++;
+    if (!alive) return; t++; alignHit();
     if (!cv.width || cv.width === W) fitCanvas();
     ctx.setTransform(sizing.k, 0, 0, sizing.k, 0, 0);
     ctx.imageSmoothingEnabled = false;
