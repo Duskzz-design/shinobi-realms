@@ -183,6 +183,11 @@ export const MOVES = {
   deadaim: J({ name: 'Dead Aim', style: 'bloodline', bloodline: 'keen', tier: 3, ap: 3, stamina: 12, range: [3, 6], power: 41, acc: 1, crit: 0.25, effects: [E('mark', 2, 0.5)], desc: 'A perfect throw from far away that never misses and may mark the target.' }),
   mountainstance: J({ name: 'Mountain Stance', style: 'bloodline', bloodline: 'hardy', tier: 3, ap: 3, stamina: 16, target: 'self', heal: 0.1, effects: [E('def_up', 1), E('atk_up', 1)], desc: 'Dig in like a mountain: heal 10%, take less damage and hit harder for a turn.' }),
   spiritwave: J({ name: 'Spirit Wave', style: 'bloodline', bloodline: 'spirit', tier: 3, ap: 4, chakra: 24, range: [1, 4], aoe: 1, target: 'hex', power: 41, effects: [E('weaken', 2, 0.4)], desc: 'A wave of spirit energy washes over an area and may weaken everyone in it.' }),
+  // v0.44.0: a second Jonin jutsu for each B-tier bloodline
+  packhunt: J({ name: 'Pack Hunt', style: 'bloodline', bloodline: 'beast', tier: 3, ap: 4, stamina: 20, range: [1, 3], power: 22, hits: 2, crit: 0.15, dash: true, effects: [E('mark', 2, 0.5)], desc: 'Leap in and strike twice, and you may mark the target.' }),
+  prismburst: J({ name: 'Prism Burst', style: 'bloodline', bloodline: 'crystal', tier: 3, ap: 4, chakra: 28, range: [1, 4], aoe: 1, target: 'hex', power: 40, effects: [E('weaken', 2, 0.4)], desc: 'A crystal bursts into light and shards, and may weaken everyone hit.' }),
+  umbralstrike: J({ name: 'Umbral Strike', style: 'bloodline', bloodline: 'shadow', tier: 3, ap: 3, chakra: 20, range: [1, 4], power: 36, dash: true, crit: 0.1, effects: [E('confuse', 1, 0.3)], desc: 'Slip through the shadows and strike from behind.' }),
+  bonefortress: J({ name: 'Bone Fortress', style: 'bloodline', bloodline: 'bone', tier: 3, ap: 3, stamina: 20, target: 'self', heal: 0.04, effects: [E('def_up', 1)], desc: 'Grow a shell of bone: heal 4% and take less damage for a turn.' }),
   // Always available
   focus: J({ name: 'Focus', style: 'none', tier: 0, ap: 2, target: 'self', desc: 'Restore stamina and chakra.' }),
   guard: J({ name: 'Guard', style: 'none', tier: 0, ap: 1, target: 'self', effects: [E('def_up', 1)], desc: 'Brace: take less damage until your next turn.' }),
