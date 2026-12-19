@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.43.1';
+export const VERSION = '0.43.2';
 
 export const CHANGES = [
+  { v: '0.43.2', date: '19 Dec 2026', title: 'Springy scrolling back, tidier trial box', items: [
+    '<b>📱 Springy stretch:</b> the normal iPhone stretch at the very top and bottom of the page is back.',
+    '<b>🎟️ Trial box:</b> on phones it is now a short single line that no longer gets cut off or overlaps the Next step card.',
+    '<b>📱 Top bar:</b> a little more room from the screen edge.',
+  ] },
   { v: '0.43.1', date: '19 Dec 2026', title: 'Steadier screens on phones and tablets', items: [
     '<b>📱 Steadier pages:</b> screens use the phone\'s small screen height, and the animated background no longer redraws when the address bar slides.',
     '<b>🔄 Turning the phone:</b> the village now resizes properly after you rotate the phone.',

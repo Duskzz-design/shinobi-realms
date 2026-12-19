@@ -30,7 +30,7 @@ function friendly(err) {
 export function trialBannerHTML(char) {
   if (!char.trial) return '';
   return `<button class="trial-banner ${capped(char) ? 'urgent' : ''}" id="trialSave" title="Save your ninja">
-    <span>🎟️ Free trial${capped(char) ? ` · deleted in ${esc(timeLeft(char.trial_deletes_at))}` : ` · up to level ${TRIAL_LEVEL}`}</span><b>Save your ninja</b></button>`;
+    <span>🎟️ Free trial${capped(char) ? ` · deleted in ${esc(timeLeft(char.trial_deletes_at))}` : ` <i class="tb-more">· up to level ${TRIAL_LEVEL}</i>`}</span><b>Save your ninja</b></button>`;
 }
 
 // "Save your ninja": link Google, Discord or an email to this trial account

@@ -1094,7 +1094,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 .modal-wrap { z-index: 8; }
 @media (max-width: 760px) { .trial-banner { font-size: 12px; padding: 3px 8px; } .trial-banner span { white-space: normal; } }
 /* iPhone: no rubber-band stretch at the very top and bottom of the page (Safari 16+) */
-html { overscroll-behavior-y: none; }
+/* v0.43.2: the normal iPhone springy stretch at the top and bottom is back (it was switched off in 0.42.8) */
 
 /* v0.43.0: grouped game menu (sub-menus with a Back button) */
 .menu .mg { display: flex; flex-direction: column; gap: 6px; }
@@ -1104,3 +1104,12 @@ html { overscroll-behavior-y: none; }
 .menu .mback { text-align: left; }
 .menu .legal { margin: 4px 0 0; font-size: 12px; text-align: center; }
 .world:has(#menu:not([hidden])) .guide { visibility: hidden; } /* the first-steps card no longer hides the top of the menu */
+
+/* v0.43.2: phones: the trial box is one short line ("Free trial · Save your ninja"), so it can't wrap, get cut off or run into the Next step card */
+.trial-banner i { font-style: normal; } .trial-banner b { white-space: nowrap; }
+@media (max-width: 760px) {
+  .trial-banner .tb-more { display: none; }
+  .trial-banner span { white-space: nowrap; }
+  .hud-top { left: 10px; right: 10px; } /* a little more room from the screen edge, so the top bar never touches it */
+}
+@media (max-width: 760px) { .world.is-trial .guide { top: max(164px, calc(env(safe-area-inset-top) + 156px)); } }
