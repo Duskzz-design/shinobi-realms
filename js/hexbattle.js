@@ -261,7 +261,13 @@ export function battleView(root, char, cfg) {
     if (sel) return sel.startsWith('it:') ? say('<b>Tap the enemy</b> to throw, or tap the item again to put it away.') : moveInfo(sel);
     if (reach.has(k) && reach.get(k).cost > 0) return send({ t: 'move', to: hex });
   };
-  cv.addEventListener('click', (ev) => tapHex(pickHex(...toCanvas(ev))));
+  cv.addEventListener('click', (ev) => { const hx0 = pickHex(...toCanvas(ev)); dg(`click -> hex ${hx0 ? hx0.join(',') : 'none'} ter=${hx0 ? G.terrainAt(eng, hx0[0], hx0[1]) || 'none' : '-'} reach=${hx0 && !busy && eng.side === MY ? (G.reachable(eng, me(), me().ap).get(G.key(hx0[0], hx0[1])) || { cost: 'no' }).cost : 'n/a'} sel=${sel || '-'} busy=${busy} side=${eng.side === MY ? 'me' : 'foe'}`); tapHex(hx0); });
+  // screen-check helper (open the game with ?diag=1): shows what each touch did, so a tester can send a screenshot
+  const dgOn = (() => { try { return localStorage.getItem('sr_diag') === '1'; } catch { return false; } })(), dgBox = dgOn ? h('<div style="position:absolute;left:0;top:0;z-index:9;background:rgba(0,0,0,.75);color:#9ff;font:10px/1.2 monospace;padding:2px 4px;max-width:70%;pointer-events:none;white-space:pre-wrap"></div>') : null;
+  if (dgBox) el.querySelector('.hx-arena').appendChild(dgBox);
+  const dgLines = [];
+  function dg(m) { if (!dgBox) return; dgLines.push(m); while (dgLines.length > 6) dgLines.shift(); dgBox.textContent = dgLines.join('\n'); }
+  if (dgBox) ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'].forEach((n) => cv.addEventListener(n, (ev) => { const r = cv.getBoundingClientRect(), q = ev.changedTouches ? ev.changedTouches[0] : ev; dg(`${n} ${Math.round(q.clientX - r.left)},${Math.round(q.clientY - r.top)}${ev.pointerType ? ' ' + ev.pointerType : ''}`); }, { passive: true }));
   // tapping the enemy's name card does the same as tapping the enemy on the board
   el.querySelector('.hx-card.e').addEventListener('click', () => { const f = aimAt(); if (f) tapHex([f.c, f.r]); });
   // a big "Strike" button on the board: appears whenever the picked technique can reach an enemy, the surest way to hit on a small phone
