@@ -41,7 +41,6 @@ function setGeometry() {
 }
 const hx = (c, r) => [X0 + c * HW + (r & 1 ? HW / 2 : 0), Y0 + r * S * 1.5];
 function hexPath(ctx, x, y, s = S - 0.5) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); ctx.lineTo(x + s * Math.cos(a), y + s * Math.sin(a)); } ctx.closePath(); }
-function hexAt(px, py) { let best = null, bd = 1e9; for (let r = 0; r < G.GH; r++) for (let c = 0; c < G.GW; c++) { const [x, y] = hx(c, r), d = (x - px) ** 2 + (y - py) ** 2; if (d < bd) { bd = d; best = [c, r]; } } return bd < S * S ? best : null; }
 
 export async function runBattle(root, char, missionId, onEnd, start = null) {
   let battle;
@@ -73,7 +72,7 @@ export function battleView(root, char, cfg) {
   const turnName = (id) => (id === MY ? 'Your turn' : `${eng.units[id].name}'s turn`);
   const el = h(`<div class="ov battle hexb">
     <div class="b-top">${cfg.head}<span class="tmr" hidden></span><span class="turn"></span></div>
-    <div class="hx-arena"><canvas width="${W}" height="${H}" style="aspect-ratio:${W} / ${H}"></canvas><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
+    <div class="hx-arena"><canvas width="${W}" height="${H}" style="aspect-ratio:${W} / ${H}"></canvas><div class="hx-hit"></div><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
     <div class="hx-cards"><div class="hx-card p"></div><div class="hx-card e"></div></div>${cfg.raid ? '<div class="hx-allies"></div>' : ''}
     <div class="hx-info"></div>
     <details class="hx-logbox"><summary>Battle log <span class="hx-last"></span></summary><ol class="hx-log"></ol></details>
@@ -175,7 +174,7 @@ export function battleView(root, char, cfg) {
       }));
       its.querySelectorAll('[data-i]').forEach((b) => b.classList.toggle('sel', sel === 'it:' + b.dataset.i));
     }
-    cards(); updateStrike();
+    cards(); updateStrike(); syncHit();
   }
   function say(html) { info.innerHTML = html; }
   function idleInfo() {
@@ -216,12 +215,23 @@ export function battleView(root, char, cfg) {
   function confirmFlee() { if (Date.now() - fleeArmed < 3000) return true; fleeArmed = Date.now(); say(`<b>${cfg.duel ? 'Forfeit?' : 'Retreat?'}</b> Tap 🏃 again to give up this fight.${cfg.exam ? ' You will fail the exam.' : cfg.duel ? ' Your opponent wins.' : ''}`); return false; }
 
   // ---------- board input ----------
-  const toCanvas = (ev) => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
-  // v0.44.4 (CEO, 19 Dec 2026: ninja would not step onto grass on iPhone): iPhone Safari swallows a tap when the finger's
-  // "hover" changes the page (the grass and water hint text), so touch never drives hover; only a mouse does.
-  cv.addEventListener('pointermove', (ev) => {
+  // v0.44.7 (CEO, 19 Dec 2026: taps landed on the wrong tile on iPhone): the board's touch layer is rebuilt. The picture (canvas) is only
+  // for looking at. Taps are caught by real page elements, one per hex plus a taller one over each enemy, placed in percentages of the
+  // board. The browser itself works out which one is under the finger, so no screen-size or zoom arithmetic of ours can get it wrong.
+  const hit = el.querySelector('.hx-hit');
+  const pct4 = (x, y, w, h2) => `left:${((x - w / 2) / W * 100).toFixed(3)}%;top:${((y - h2 / 2) / H * 100).toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;height:${(h2 / H * 100).toFixed(3)}%`;
+  for (let r = 0; r < G.GH; r++) for (let c = 0; c < G.GW; c++) { const [x, y] = hx(c, r); hit.appendChild(h(`<i class="hxh" data-c="${c}" data-r="${r}" style="${pct4(x, y, HW, 2 * S)}"></i>`)); }
+  function syncHit() { // keep the overlay exactly on top of the picture
+    hit.style.left = cv.offsetLeft + 'px'; hit.style.top = cv.offsetTop + 'px'; hit.style.width = cv.offsetWidth + 'px'; hit.style.height = cv.offsetHeight + 'px';
+    hit.querySelectorAll('.hxf').forEach((n) => n.remove());
+    for (const f of foes()) { const [x, y] = hx(f.c, f.r); hit.appendChild(h(`<i class="hxf" data-c="${f.c}" data-r="${f.r}" style="${pct4(x, y - S * 0.9, HW * 1.5, S * 4)}"></i>`)); }
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(syncHit).observe(cv);
+  const hexOf = (ev) => { const n = ev.target.closest && ev.target.closest('[data-c]'); return n ? [+n.dataset.c, +n.dataset.r] : null; };
+  // hover is for a mouse only (iPhone Safari swallows a tap when the finger's "hover" changes the page)
+  hit.addEventListener('pointerover', (ev) => {
     if (ev.pointerType === 'touch') return;
-    const prevHover = hover; hover = pickHex(...toCanvas(ev));
+    const prevHover = hover; hover = hexOf(ev); if (!hover) return;
     if (!sel && !busy && eng.side === MY && hover && (!prevHover || prevHover[0] !== hover[0] || prevHover[1] !== hover[1])) {
       const ter = G.terrainAt(eng, hover[0], hover[1]);
       if (ter) say(`${G.TERRAIN[ter].icon} <b>${G.TERRAIN[ter].label}</b><br><small>${esc(G.TERRAIN[ter].desc)}</small>`); else idleInfo();
@@ -230,17 +240,7 @@ export function battleView(root, char, cfg) {
     const f = foes().find((u) => u.c === hover[0] && u.r === hover[1]);
     if (f && f !== pvTarget) { pvTarget = f; if (sel.startsWith('it:')) { const it = G.ITEMS[sel.slice(3)]; say(`<b>${gearIconHTML(sel.slice(3), 18, it.icon)} ${esc(it.name)}</b><br><small>${esc(it.desc)}</small>${preview(defOf(sel), f)}<b>Tap ${it.aoe ? 'a hex in the orange area' : 'the enemy'}</b> to throw.`); } else if (G.MOVES[sel]) moveInfo(sel); }
   });
-  cv.addEventListener('pointerleave', () => { hover = null; });
-  // v0.44.2 (CEO, 19 Dec 2026: "can't select the enemy" on iPhone): a tap counts as hitting a fighter when it lands anywhere on
-  // the fighter's body (the picture stands taller than its hex) or close beside it, so fat fingers never miss.
-  function pickHex(px, py) {
-    let best = null, bd = 1e9;
-    for (const f of foes()) {
-      const [x, y] = hx(f.c, f.r), dx = Math.abs(px - x), dy = py - y;
-      if (dx < HW * 0.75 && dy > -S * 2.8 && dy < S * 1.2) { const d = dx * dx + dy * dy * 0.25; if (d < bd) { bd = d; best = [f.c, f.r]; } }
-    }
-    return best || hexAt(px, py);
-  }
+  hit.addEventListener('pointerleave', () => { hover = null; });
   const tapHex = (hex) => {
     if (!hex || busy || eng.side !== MY) return;
     const p = me(), fAt = foes().find((f) => hex[0] === f.c && hex[1] === f.r), onFoe = !!fAt, onMe = hex[0] === p.c && hex[1] === p.r;
@@ -261,13 +261,13 @@ export function battleView(root, char, cfg) {
     if (sel) return sel.startsWith('it:') ? say('<b>Tap the enemy</b> to throw, or tap the item again to put it away.') : moveInfo(sel);
     if (reach.has(k) && reach.get(k).cost > 0) return send({ t: 'move', to: hex });
   };
-  cv.addEventListener('click', (ev) => { const hx0 = pickHex(...toCanvas(ev)); dg(`click -> hex ${hx0 ? hx0.join(',') : 'none'} ter=${hx0 ? G.terrainAt(eng, hx0[0], hx0[1]) || 'none' : '-'} reach=${hx0 && !busy && eng.side === MY ? (G.reachable(eng, me(), me().ap).get(G.key(hx0[0], hx0[1])) || { cost: 'no' }).cost : 'n/a'} sel=${sel || '-'} busy=${busy} side=${eng.side === MY ? 'me' : 'foe'}`); tapHex(hx0); });
+  hit.addEventListener('click', (ev) => { const hx0 = hexOf(ev); dg(`click -> hex ${hx0 ? hx0.join(',') : 'none'} ter=${hx0 ? G.terrainAt(eng, hx0[0], hx0[1]) || 'none' : '-'} reach=${hx0 && !busy && eng.side === MY ? (G.reachable(eng, me(), me().ap).get(G.key(hx0[0], hx0[1])) || { cost: 'no' }).cost : 'n/a'} sel=${sel || '-'} busy=${busy} side=${eng.side === MY ? 'me' : 'foe'}`); tapHex(hx0); });
   // screen-check helper (open the game with ?diag=1): shows what each touch did, so a tester can send a screenshot
   const dgOn = (() => { try { return localStorage.getItem('sr_diag') === '1'; } catch { return false; } })(), dgBox = dgOn ? h('<div style="position:absolute;left:0;top:0;z-index:9;background:rgba(0,0,0,.75);color:#9ff;font:10px/1.2 monospace;padding:2px 4px;max-width:70%;pointer-events:none;white-space:pre-wrap"></div>') : null;
   if (dgBox) el.querySelector('.hx-arena').appendChild(dgBox);
   const dgLines = [];
   function dg(m) { if (!dgBox) return; dgLines.push(m); while (dgLines.length > 6) dgLines.shift(); dgBox.textContent = dgLines.join('\n'); }
-  if (dgBox) ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'].forEach((n) => cv.addEventListener(n, (ev) => { const r = cv.getBoundingClientRect(), q = ev.changedTouches ? ev.changedTouches[0] : ev; dg(`${n} ${Math.round(q.clientX - r.left)},${Math.round(q.clientY - r.top)}${ev.pointerType ? ' ' + ev.pointerType : ''}`); }, { passive: true }));
+  if (dgBox) ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'].forEach((n) => hit.addEventListener(n, (ev) => { const r = cv.getBoundingClientRect(), q = ev.changedTouches ? ev.changedTouches[0] : ev; dg(`${n} ${Math.round(q.clientX - r.left)},${Math.round(q.clientY - r.top)}${ev.pointerType ? ' ' + ev.pointerType : ''}`); }, { passive: true }));
   // tapping the enemy's name card does the same as tapping the enemy on the board
   el.querySelector('.hx-card.e').addEventListener('click', () => { const f = aimAt(); if (f) tapHex([f.c, f.r]); });
   // a big "Strike" button on the board: appears whenever the picked technique can reach an enemy, the surest way to hit on a small phone

@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.6';
+export const VERSION = '0.44.7';
 
 export const CHANGES = [
+  { v: '0.44.7', date: '19 Dec 2026', title: 'Fight board taps rebuilt', items: [
+    '<b>📱 Tapping tiles:</b> the fight board\'s touch handling is rebuilt from scratch, so on iPhone a tap lands on exactly the tile under your finger, grass and water included. The picture is unchanged.',
+  ] },
   { v: '0.44.6', date: '19 Dec 2026', title: 'Taps land on the right tile on iPhone', items: [
     '<b>📱 Fight taps:</b> on iPhone, a tap on the fight board could land on a different tile than the one you touched (it moved you or nothing happened on some tiles). Taps now hit the tile under your finger.',
   ] },

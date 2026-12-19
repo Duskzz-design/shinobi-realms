@@ -1143,6 +1143,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   .hx-strike { bottom: 4px; min-height: 38px; font-size: 12px; }
 }
 
-/* v0.44.6 (CEO, 19 Dec 2026: taps landed on the wrong tile on iPhone): the battle board must never be CSS-zoomed. iPhone Safari reports touch
-   positions and element positions on different scales inside a zoomed box, so taps hit the wrong hex. Everything else stays at the phone size. */
-.hexb > .hx-arena { zoom: 1; }
+/* v0.44.7: the board's touch layer (see js/hexbattle.js): invisible hexagon-shaped targets laid over the picture */
+.hx-hit { position: absolute; z-index: 4; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hx-hit i { position: absolute; display: block; cursor: pointer; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); -webkit-clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.hx-hit i.hxf { clip-path: none; -webkit-clip-path: none; z-index: 1; }
