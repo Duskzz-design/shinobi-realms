@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.43.2';
+export const VERSION = '0.44.0';
 
 export const CHANGES = [
+  { v: '0.44.0', date: '19 Dec 2026', title: 'New Jonin jutsu for Beast, Crystal, Shadow and Bone', items: [
+    '<b>🧬 B-tier bloodlines grow up:</b> Beast, Crystal, Shadow and Bone Blood each get another Jonin jutsu: <b>Pack Hunt</b> (leap in, strike twice, may mark), <b>Prism Burst</b> (a crystal blast that may weaken everyone hit), <b>Umbral Strike</b> (slip through shadows and strike) and <b>Bone Fortress</b> (heal a little and take less damage).',
+    '<b>🥋 Academy:</b> a little smoother going through the sparring lessons.',
+  ] },
   { v: '0.43.2', date: '19 Dec 2026', title: 'Springy scrolling back, tidier trial box', items: [
     '<b>📱 Springy stretch:</b> the normal iPhone stretch at the very top and bottom of the page is back.',
     '<b>🎟️ Trial box:</b> on phones it is now a short single line that no longer gets cut off or overlaps the Next step card.',
