@@ -1121,9 +1121,24 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 .hx-strike[hidden] { display: none; }
 @keyframes strk { to { background: #e8542c; } }
 .hx-card.e { cursor: pointer; }
+/* ---- Fights on a portrait phone: the board, both fighters, the hint and the buttons always stay on screen; only the jutsu list scrolls ---- */
 @media (max-width: 760px) and (orientation: portrait) {
-  .hexb .hx-info { height: 112px; padding: 4px 9px; font-size: 13px; }
-  .hexb .hx-bar { position: sticky; bottom: 0; z-index: 6; }
-  .hexb .hx-bar .btn { min-height: 44px; }
-  .hexb .hx-moves .mv.hx { min-height: 52px; }
+  .battle.hexb { overflow: hidden; }
+  .hexb > .hx-moves { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .hexb > .hx-arena { flex-shrink: 0; }
+  .hx-arena canvas { max-height: none; }
+  .hx-cards { grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; }
+  .hx-card { padding: 2px 5px; box-shadow: 0 0 0 2px var(--ink); } .elc { font-size: 9px; }
+  .hx-card .nm { font-size: 12px; gap: 3px; } .hx-card .gbar { height: 9px; margin: 1px 1px 0; } .hx-card .gbar span { font-size: 7px; line-height: 9px; }
+  .hx-card .aprow { margin-top: 2px; min-height: 10px; } .hx-card .sts { margin-top: 1px; }
+  .hx-card .none { display: none; }
+  .hexb .hx-info { font-size: 11px; line-height: 1.25; padding: 2px 8px; min-height: 0; height: auto; max-height: 58px; overflow-y: auto; } .hx-info .pv, .hx-info > small { font-size: 10px; }
+  .hx-logbox { margin: 0 4px 2px; font-size: 11px; } .hx-logbox summary { padding: 1px 6px; }
+  .hx-log { max-height: 80px; }
+  .b-tabs { padding: 2px 3px 0; } .b-tabs button { padding: 4px 2px; font-size: 12px; }
+  .hx-moves { gap: 4px; padding: 4px; } .mv.hx { padding: 5px 5px 5px 11px; } .mv.hx b { font-size: 12px; } .mv.hx small { font-size: 10px; }
+  .hx-bar { gap: 4px; padding: 4px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .hx-bar .btn { padding: 8px 4px; min-height: 40px; }
+  body:has(.test-badge) .hx-bar { padding-bottom: max(34px, env(safe-area-inset-bottom)); }
+  .hx-strike { bottom: 4px; min-height: 38px; font-size: 12px; }
 }

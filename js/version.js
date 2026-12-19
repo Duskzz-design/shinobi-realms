@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.1';
+export const VERSION = '0.44.2';
 
 export const CHANGES = [
+  { v: '0.44.2', date: '19 Dec 2026', title: 'Bigger fight board on phones', items: [
+    '<b>📱 Bigger fight board:</b> on a phone held upright, the hexes and the fighters are drawn about 20% bigger.',
+    '<b>📱 Everything on one screen:</b> the board, both fighters, the hint and your buttons stay in view; only the list of jutsu scrolls.',
+  ] },
   { v: '0.44.1', date: '19 Dec 2026', title: 'Fights are easier to play on a phone', items: [
     '<b>📱 Hitting the enemy:</b> a big red <b>Strike</b> button now pops up on the board whenever your picked jutsu can reach an enemy, and the enemy gets a flashing ring. You can also tap the enemy\'s name card, or anywhere on the fighter, to attack.',
     '<b>📱 Phone layout:</b> a tighter fight screen, with End turn always in reach at the bottom.',

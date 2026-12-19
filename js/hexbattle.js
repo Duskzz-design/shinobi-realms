@@ -31,7 +31,14 @@ export const STYLE_INFO = {
 function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
 
 // board geometry (canvas pixels)
-const W = 320, H = 200, S = 16, HW = Math.sqrt(3) * S, X0 = (W - HW * (G.GW + 0.5)) / 2 + HW / 2, Y0 = 26;
+// On a portrait phone the hexes (and the fighters on them) are drawn about 20% bigger and the board is a little taller,
+// so they are easier to see and tap. Everywhere else the board stays at 320x200 with 16-pixel hexes.
+let W = 320, H = 200, S = 16, HW = Math.sqrt(3) * S, X0 = (W - HW * (G.GW + 0.5)) / 2 + HW / 2, Y0 = 26, US = 1;
+function setGeometry() {
+  const phone = typeof innerWidth === 'number' && innerWidth <= 760 && innerHeight >= innerWidth;
+  W = 320; S = phone ? 19.4 : 16; H = phone ? 226 : 200; Y0 = phone ? 28 : 26; US = S / 16; HW = Math.sqrt(3) * S;
+  X0 = (W - HW * (G.GW + 0.5)) / 2 + HW / 2;
+}
 const hx = (c, r) => [X0 + c * HW + (r & 1 ? HW / 2 : 0), Y0 + r * S * 1.5];
 function hexPath(ctx, x, y, s = S - 0.5) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); ctx.lineTo(x + s * Math.cos(a), y + s * Math.sin(a)); } ctx.closePath(); }
 function hexAt(px, py) { let best = null, bd = 1e9; for (let r = 0; r < G.GH; r++) for (let c = 0; c < G.GW; c++) { const [x, y] = hx(c, r), d = (x - px) ** 2 + (y - py) ** 2; if (d < bd) { bd = d; best = [c, r]; } } return bd < S * S ? best : null; }
@@ -54,6 +61,7 @@ export async function runBattle(root, char, missionId, onEnd, start = null) {
 // cfg: { my:'a'|'b', state:{engine}, head, act(action)->res, listen(cb)?, deadline()?, result(res, finish), fled(), duel? }
 // res: { status:'active'|'won'|'lost'|'fled', state:{engine}, events, result, seq? }
 export function battleView(root, char, cfg) {
+  setGeometry();
   let S0 = cfg.state, eng = S0.engine;
   const MY = cfg.my, team = () => eng.units[MY].team;
   // what each ninja wears: my own gear, and other players' weapons when the battle server shares them
@@ -65,7 +73,7 @@ export function battleView(root, char, cfg) {
   const turnName = (id) => (id === MY ? 'Your turn' : `${eng.units[id].name}'s turn`);
   const el = h(`<div class="ov battle hexb">
     <div class="b-top">${cfg.head}<span class="tmr" hidden></span><span class="turn"></span></div>
-    <div class="hx-arena"><canvas width="${W}" height="${H}"></canvas><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
+    <div class="hx-arena"><canvas width="${W}" height="${H}" style="aspect-ratio:${W} / ${H}"></canvas><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
     <div class="hx-cards"><div class="hx-card p"></div><div class="hx-card e"></div></div>${cfg.raid ? '<div class="hx-allies"></div>' : ''}
     <div class="hx-info"></div>
     <details class="hx-logbox"><summary>Battle log <span class="hx-last"></span></summary><ol class="hx-log"></ol></details>
@@ -468,7 +476,8 @@ export function battleView(root, char, cfg) {
     things.sort((a, b) => a.r - b.r);
     for (const th of things) {
       let [x, y] = hx(th.c, th.r);
-      if (th.rock) { rock(x, y, th.c, th.r); continue; }
+      if (US !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(US, US); ctx.translate(-x, -y); }
+      if (th.rock) { rock(x, y, th.c, th.r); if (US !== 1) ctx.restore(); continue; }
       const u = th.u, foeU = Object.values(eng.units).filter((x) => x.team !== u.team && x.hp > 0).sort((p, q) => G.dist([u.c, u.r], [p.c, p.r]) - G.dist([u.c, u.r], [q.c, q.r]))[0] || u;
       if (fx.lunge && fx.lunge.who === th.id) { const [tx, ty] = hx(...fx.lunge.to), k = Math.sin(Math.min(1, (t - fx.lunge.start) / 14) * Math.PI) * 0.45; x += (tx - x) * k; y += (ty - y) * k; }
       const hurt = fx.hurt && fx.hurt.who === th.id && t - fx.hurt.start < 16;
@@ -506,6 +515,7 @@ export function battleView(root, char, cfg) {
       const sts = (u.effects || []).filter((e2) => e2.turns > 0 && G.STATUS[e2.k]).slice(0, 4).map((e2) => G.STATUS[e2.k].icon).join('');
       if (sts) { ctx.font = `${tsz(15, 7, 10)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; fillTextPx(ctx, sts, x, by - 1 - (nameUp ? nsz + 1 : 0)); ctx.textBaseline = 'alphabetic'; }
       if (G.hasStatus(u, 'stun')) { ctx.fillStyle = '#ffe07a'; for (let i = 0; i < 3; i++) { const a = t / 8 + i * 2.1; ctx.fillRect(x + Math.cos(a) * 7 - 1, y - spr.height - 3 + Math.sin(a) * 2, 2, 2); } }
+      if (US !== 1) ctx.restore();
     }
     // projectile
     if (fx.proj) {
