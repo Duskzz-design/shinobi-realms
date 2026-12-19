@@ -217,7 +217,10 @@ export function battleView(root, char, cfg) {
 
   // ---------- board input ----------
   const toCanvas = (ev) => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
+  // v0.44.4 (CEO, 19 Dec 2026: ninja would not step onto grass on iPhone): iPhone Safari swallows a tap when the finger's
+  // "hover" changes the page (the grass and water hint text), so touch never drives hover; only a mouse does.
   cv.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType === 'touch') return;
     const prevHover = hover; hover = pickHex(...toCanvas(ev));
     if (!sel && !busy && eng.side === MY && hover && (!prevHover || prevHover[0] !== hover[0] || prevHover[1] !== hover[1])) {
       const ter = G.terrainAt(eng, hover[0], hover[1]);

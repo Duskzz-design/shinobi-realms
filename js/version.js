@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.3';
+export const VERSION = '0.44.4';
 
 export const CHANGES = [
+  { v: '0.44.4', date: '19 Dec 2026', title: 'Grass and water tiles work on iPhone', items: [
+    '<b>📱 Tall grass and shallow water:</b> on iPhone, tapping a grass or water tile now moves you there on the first tap, like any other tile.',
+  ] },
   { v: '0.44.3', date: '19 Dec 2026', title: 'No accidental steps in a fight', items: [
     '<b>👆 Misclicks:</b> while a jutsu or item is picked, tapping an empty hex no longer walks you there. Tap the jutsu again to put it away, then move.',
   ] },
