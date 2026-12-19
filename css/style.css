@@ -1156,3 +1156,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
    Close and other small buttons reach a 44px touch size on phones and tablets. */
 .ov > .wf-stage { zoom: 1; }
 @media (pointer: coarse) { .btn.small, .board .btn { min-height: calc(44px / var(--ui, 1)); } }
+
+/* v0.44.11: the war field is never zoomed by double-tap or pinch (see js/warfield.js); stay exactly the screen's size and let nothing scroll */
+.wfield { touch-action: manipulation; }
+.wfield .wf-stage { overflow: hidden; }

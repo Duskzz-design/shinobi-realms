@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.10';
+export const VERSION = '0.44.11';
 
 export const CHANGES = [
+  { v: '0.44.11', date: '19 Dec 2026', title: 'War field no longer zooms on iPhone', items: [
+    '<b>⚔️ War field:</b> quick taps and pinches no longer zoom the war field in on iPhone, so the whole field and its top bar stay on screen.',
+  ] },
   { v: '0.44.10', date: '19 Dec 2026', title: 'Screens tidied across phones, tablets and PCs', items: [
     '<b>⚔️ War field:</b> on iPhone, taps now send you where you tapped, and on big PC screens the whole field is shown.',
     '<b>📱 Menu:</b> on a phone held sideways, the menu scrolls so Sleep and Sign out can be reached.',

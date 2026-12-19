@@ -66,6 +66,13 @@ export function openWarField(root, char, war, terrName, hooks = {}) {
     if (!alive) return; alive = false; clearInterval(hold); clearInterval(poll); removeEventListener('resize', resize); wfRO && wfRO.disconnect();
     room && room.leave(); if (!silent) net.warLeave(war.id); el.remove(); if (!silent) hooks.onClose && hooks.onClose();
   }
+  // v0.44.11 (CEO, 19 Dec 2026: the war field zoomed in on iPhone and would not zoom back out): this page is a game board, never a zoomable
+  // document. iPhone Safari zooms on a quick second tap or a pinch, so both are stopped here while the war field is open.
+  const stopZoom = (e) => e.preventDefault();
+  let lastTap = 0;
+  const stopDoubleTap = (e) => { const n = Date.now(); if (n - lastTap < 350) e.preventDefault(); lastTap = n; };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => el.addEventListener(n, stopZoom, { passive: false }));
+  el.addEventListener('touchend', stopDoubleTap, { passive: false });
   el.querySelector('[data-x]').onclick = () => close(false);
   function resize() {
     const r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
