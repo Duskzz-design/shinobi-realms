@@ -1,7 +1,7 @@
 // v0.24.0: "Happening in the villages" on the front page: recent proud moments, such as "Kaito reached Chunin 2h ago".
 // Shows the world is alive without a player count. Hidden when there are fewer than 3 moments in the last 14 days.
 // Server: public.recent_activity() in supabase/p49_winter_events.sql (names and villages only, saved ninjas only).
-import { SUPABASE_URL, SUPABASE_KEY } from './net.js';
+import { SUPABASE_URL, SUPABASE_KEY } from './net.js?v=317a104';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = new URLSearchParams(location.search).has('activitydemo'); // read before the page tidies its address

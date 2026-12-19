@@ -1,6 +1,6 @@
 // Player homes (v0.23.0, reworked v0.27.0). Matches supabase/p56_seven_homes.sql.
 // Seven homes, any rank, each a bigger energy bar (+10) and faster energy refill while asleep (x1.2 per step, up to x2.4).
-import * as net from './net.js';
+import * as net from './net.js?v=317a104';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

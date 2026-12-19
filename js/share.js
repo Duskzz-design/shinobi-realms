@@ -1,9 +1,9 @@
 // v0.24.0: "Share and invite" at the proudest moments (a bloodline awakening, a duel win).
 // Makes a square picture of the ninja and the moment, with the player's invite link, and opens the phone's share
 // sheet (or offers to save the picture and copy the link on a PC). Marketing plan v2, game change 4.
-import { ninjaSprite, lookOf, VILLAGES } from './sprites.js';
-import { inviteLink, INVITE_FRIEND_RYO } from './invite.js';
-import { TITLE_FAMILY, BODY_FAMILY } from './fonts.js';
+import { ninjaSprite, lookOf, VILLAGES } from './sprites.js?v=317a104';
+import { inviteLink, INVITE_FRIEND_RYO } from './invite.js?v=317a104';
+import { TITLE_FAMILY, BODY_FAMILY } from './fonts.js?v=317a104';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

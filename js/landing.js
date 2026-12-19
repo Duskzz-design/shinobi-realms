@@ -1,9 +1,9 @@
 // Landing page: the animated title scene, winter snow, pixel icons, "Continue" for returning players,
 // and the marketing-link source (?src=...) kept for when the ninja is made in /play/.
-  import { startTitleScene } from './scene.js';
-  import { startPixify } from './pixemoji.js';
-  import { captureSource, tidyAddress } from './source.js';
-  import { startActivity } from './activity.js';
+  import { startTitleScene } from './scene.js?v=317a104';
+  import { startPixify } from './pixemoji.js?v=317a104';
+  import { captureSource, tidyAddress } from './source.js?v=317a104';
+  import { startActivity } from './activity.js?v=317a104';
   captureSource(); // before the invite code tidies the address, so ?invite=...&src=share links keep their source
   // v0.23.0: remember an invite link (?invite=<ninja name>) for when the new ninja is made in /play/
   try { const v = new URLSearchParams(location.search).get('invite'); if (v && /^[A-Za-z0-9_ ]{3,16}$/.test(v)) { localStorage.setItem('sr_invite', JSON.stringify({ name: v, at: Date.now() })); history.replaceState(null, '', location.pathname); } } catch {}

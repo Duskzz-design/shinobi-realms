@@ -2,8 +2,8 @@
 //  * Double XP weekends for Academy students and Genin: a chip under the village name with a countdown.
 //  * Winter festival: a gift for every login day (24 Dec to 1 Jan), and the "Winter Wanderer" title for 5 gifts.
 //  * "Where did you hear about us?": one optional question after the Genin exam.
-import * as net from './net.js';
-import { MATERIALS } from './crafting.js';
+import * as net from './net.js?v=317a104';
+import { MATERIALS } from './crafting.js?v=317a104';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

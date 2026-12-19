@@ -1,9 +1,9 @@
 // War battlefield: a small walkable map at the territory. Walk around, tap an enemy ninja, press Attack.
-import * as net from './net.js';
-import * as presence from './presence.js';
-import { fillTextPx, measurePx } from './pixemoji.js';
-import { drawNameTag } from './numfont.js';
-import { ninjaSprite, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
+import * as net from './net.js?v=317a104';
+import * as presence from './presence.js?v=317a104';
+import { fillTextPx, measurePx } from './pixemoji.js?v=317a104';
+import { drawNameTag } from './numfont.js?v=317a104';
+import { ninjaSprite, VILLAGES, lookOf, drawNinjaFit } from './sprites.js?v=317a104';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

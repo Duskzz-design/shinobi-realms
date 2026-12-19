@@ -1,7 +1,7 @@
 // Hospital: ninja who lose a fight are injured for 15 minutes. Rest for free, or pay to be healed now.
-import * as net from './net.js';
-import { setHTML } from './morph.js';
-import { hpFrac, hpBarHTML } from './ramen.js';
+import * as net from './net.js?v=317a104';
+import { setHTML } from './morph.js?v=317a104';
+import { hpFrac, hpBarHTML } from './ramen.js?v=317a104';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
