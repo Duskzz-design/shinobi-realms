@@ -254,6 +254,8 @@ export function battleView(root, char, cfg) {
     }
     if (onFoe) { const e2 = fAt; say(`<b>${esc(e2.name)}</b> ${e2.elements[0] ? `· ${G.ELEMENT_INFO[e2.elements[0]].label} user: weak to ${G.ELEMENT_INFO[G.ELEMENTS[(G.ELEMENTS.indexOf(e2.elements[0]) + 4) % 5]].label}` : '· no element'}<br><small>${e2.boss ? 'A boss: area attacks hit everyone standing close together. Spread out, and shrug off: half your stuns and roots will fail.' : cfg.duel ? `Lv ${e2.level} · ${e2.moves.length - 2} techniques. Read their element and stay out of their best range.` : e2.ai === 'ranged' ? 'Fights from range: close the gap or break line of sight.' : 'Fights up close: keep your distance and strike from range.'}</small>`); return; }
     const reach = G.reachable(eng, p, p.ap), k = G.key(hex[0], hex[1]);
+    // v0.44.2: with a jutsu picked, a tap on an empty hex never walks you there (misclicks); tap the jutsu again to put it away first
+    if (sel) return sel.startsWith('it:') ? say('<b>Tap the enemy</b> to throw, or tap the item again to put it away.') : moveInfo(sel);
     if (reach.has(k) && reach.get(k).cost > 0) return send({ t: 'move', to: hex });
   };
   cv.addEventListener('click', (ev) => tapHex(pickHex(...toCanvas(ev))));
