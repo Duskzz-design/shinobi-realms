@@ -83,3 +83,9 @@ urgent and why. A fix can go to test and live straight after each other once the
 - Commits use GitHub's private address (353151502+Duskzz-design@users.noreply.github.com). Never put the CEO's real email in a commit.
 - `deploy.py` removes CLAUDE.md, README.md, `.github`, `tools`, `supabase` and other working files from the published website.
 - The `main` branch is protected in GitHub against force-pushes and deletion (see README).
+
+### Screens, zoom and taps (CEO, 19 Dec 2026)
+Read `docs/SCREENS-AND-TAPS.md` before changing any layout, any CSS `zoom`, or any code that turns a tap into a position.
+Short version: on iPhone Safari a tap inside a CSS-zoomed box lands on the wrong tile when positions are worked out with screen arithmetic.
+Taps on the fight board are caught by real page elements (`.hx-hit`), the picture keeps a fixed shape (`--ar`), the war field is never zoomed
+and blocks double-tap/pinch zoom, and Chrome-only tests are not proof: ask the CEO for a real-iPhone `?diag=1` screenshot.
