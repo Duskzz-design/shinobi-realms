@@ -1142,3 +1142,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   body:has(.test-badge) .hx-bar { padding-bottom: max(34px, env(safe-area-inset-bottom)); }
   .hx-strike { bottom: 4px; min-height: 38px; font-size: 12px; }
 }
+
+/* v0.44.6 (CEO, 19 Dec 2026: taps landed on the wrong tile on iPhone): the battle board must never be CSS-zoomed. iPhone Safari reports touch
+   positions and element positions on different scales inside a zoomed box, so taps hit the wrong hex. Everything else stays at the phone size. */
+.hexb > .hx-arena { zoom: 1; }
