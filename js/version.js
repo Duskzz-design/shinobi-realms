@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.12';
+export const VERSION = '0.45.0';
 
 export const CHANGES = [
+  { v: '0.45.0', date: '20 Dec 2026', notice: true, title: 'Easier missions and new bloodline jutsu', items: [
+    '<b>🗡 Fairer missions:</b> the toughest enemies on the Genin, Chunin and Jonin mission boards now hit softer and tire sooner, so a ninja with an average build wins far more often.',
+    '<b>🌀 New Jonin jutsu:</b> every A-tier and S-tier bloodline gets a second Jonin jutsu (Bloom of Life, Glacial Spear, Magma Fist, Eye of the Storm, Blade Storm, Dragon Breath, Dimension Slash).',
+  ] },
   { v: '0.44.12', date: '20 Dec 2026', title: 'Search and AI description files', items: [
     '<b>🔎 Site description:</b> added an llms.txt file and refreshed the sitemap so search engines and AI assistants can read what Shinobi Realms is.',
   ] },
