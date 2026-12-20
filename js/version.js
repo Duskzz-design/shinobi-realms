@@ -7,8 +7,8 @@
 export const VERSION = '0.45.0';
 
 export const CHANGES = [
-  { v: '0.45.0', date: '20 Dec 2026', notice: true, title: 'Easier missions and new jutsu', items: [
-    '<b>🗡 Fairer missions:</b> the toughest enemies on the Genin, Chunin and Jonin mission boards now hit softer and tire sooner, so a ninja with an average build wins far more often.',
+  { v: '0.45.0', date: '20 Dec 2026', notice: true, title: 'Fairer missions and new jutsu', items: [
+    '<b>🗡 Fairer missions:</b> the toughest Genin and Chunin mission enemies hit softer and tire sooner, and Jonin missions are tuned to be a fair challenge.',
     '<b>🥋 Eight new Chunin jutsu:</b> Rising Dragon Kick and Twin Palm Strike (taijutsu), Kunai Rain and Poison Needles (bukijutsu), Mirror Maze and Sleeping Mist (genjutsu). Fire ninjutsu get <b>Flame Burst</b>, an area fireball, and <b>Chakra Pulse</b>, a no-element blast any Chunin can learn.',
     '<b>🌀 New Jonin jutsu:</b> every A-tier and S-tier bloodline gets a second Jonin jutsu (Bloom of Life, Glacial Spear, Magma Fist, Eye of the Storm, Blade Storm, Dragon Breath, Dimension Slash).',
   ] },
