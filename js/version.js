@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.44.11';
+export const VERSION = '0.44.12';
 
 export const CHANGES = [
+  { v: '0.44.12', date: '20 Dec 2026', title: 'Search and AI description files', items: [
+    '<b>🔎 Site description:</b> added an llms.txt file and refreshed the sitemap so search engines and AI assistants can read what Shinobi Realms is.',
+  ] },
   { v: '0.44.11', date: '19 Dec 2026', title: 'War field no longer zooms on iPhone', items: [
     '<b>⚔️ War field:</b> quick taps and pinches no longer zoom the war field in on iPhone, so the whole field and its top bar stay on screen.',
   ] },
