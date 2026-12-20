@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.3';
+export const VERSION = '0.47.4';
 
 export const CHANGES = [
+  { v: '0.47.4', date: '20 Dec 2026', title: 'Hand-painted ninja faces and clothes', items: [
+    '<b>🎨 Redrawn ninjas:</b> ninja faces, hair, clothes folds, belts and sandals are repainted by hand at twice the detail (eyes with lashes and sparkle, hair strands, cloth creases). Gear and masks still use the older detail for now.',
+  ] },
   { v: '0.47.3', date: '20 Dec 2026', title: 'Hand-painted fight arena tiles', items: [
     '<b>🎨 New arena tiles:</b> fight arena tiles are repainted by hand at twice the detail: raised, bevelled stones lit from the top-left, wind ripples in the sand, tufts of grass with tiny flowers, wood grain on dojo floors and cracks in stone. Add ?art=1 to the address to see the old look.',
   ] },

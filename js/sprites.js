@@ -1,6 +1,6 @@
 // Procedural pixel-art ninja sprites. 22x28 grid (body 18 wide + room for a drawn weapon), auto-outlined.
 // look = appearance from the creator, plus optional look.eq = equipped gear ids {weapon, head, chest, arms, legs}.
-import { hd } from './art.js';
+import { ART, hd, up2, tagLogical } from './art.js';
 export const W = 22, H = 28;
 
 export const PALETTES = {
@@ -336,13 +336,58 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
     else if (side) { line(wpn.hilt, 15, 13, 16, 12); P(wpn.guard, 16, 10, 1, 3); line(wpn.blade, 17, 11, 17 + Math.round(bl / 2.5), 11 - bl, wpn.len === 'big' ? 2 : 1); P(metalL, 17, 10); }
   }
 
-  // mirror for left
-  if (dir === 1) {
-    const m = document.createElement('canvas'); m.width = W; m.height = H;
-    const mx = m.getContext('2d'); mx.translate(W, 0); mx.scale(-1, 1); mx.drawImage(c, 0, 0);
-    return outline(m);
+  // ---------- option C: twice the detail ----------
+  // The body above is the 1x design. At ART=2 it is smoothed (Scale2x) and then painted over with half-pixel detail:
+  // eyes with lids and catch-lights, hair strands, cloth folds, seams, knee creases, belt shine, sandal straps.
+  let body = c;
+  if (ART > 1) {
+    body = up2(c); const x2 = body.getContext('2d'); x2.scale(ART, ART);
+    const Q = (col, px, py, w = 0.5, h = 0.5) => { if (!col) return; x2.fillStyle = col; x2.fillRect(px + 2, py + 1, w, h); };
+    const lt = (cc, t) => mix(cc, '#ffffff', t), dk = (cc, t) => mix(cc, '#1a0f08', t);
+    const plain = !BODY && !L.robe;
+    const faceOpen = plain && !covered && !(head && head.mask) && !L.mask && !L.glow;
+    if (faceOpen && front) {
+      Q(dk(skin, 0.45), 5.5, 6.5, 3, 0.5); Q(dk(skin, 0.45), 9.5, 6.5, 3, 0.5);           // upper lids
+      Q(eye, 5.5, 7, 0.5, 1.5); Q(eye, 11.5, 7, 0.5, 1.5);                                  // lashes at the outer corners
+      Q('#ffffff', 7.5, 8, 0.5, 0.5); Q('#ffffff', 11.5, 8, 0.5, 0.5);                      // second catch-light
+      Q(lt(eye, 0.3), 6.5, 8.5, 1, 0.5); Q(lt(eye, 0.3), 10.5, 8.5, 1, 0.5);               // iris glow
+      Q(dk(skin, 0.28), 8.5, 8.5, 1, 0.5); Q(lt(skin, 0.4), 8.5, 8, 0.5, 0.5);              // nose
+      Q(mouth, 7.5, 9.5, 0.5, 0.5); Q(mouth, 10, 9.5, 0.5, 0.5); Q(dk(mouth, 0.2), 8, 10, 2, 0.5); Q(lt(skin, 0.3), 8, 10.5, 2, 0.5);
+      Q(blush, 5, 9.5, 1.5, 0.5); Q(blush, 11.5, 9.5, 1.5, 0.5);
+      Q(dk(skin, 0.18), 12.5, 4, 0.5, 6.5); Q(lt(skin, 0.3), 4.5, 4, 0.5, 4);               // face shading
+    }
+    if (faceOpen && side) { Q(dk(skin, 0.45), 11, 6.5, 2, 0.5); Q(eye, 12.5, 7, 0.5, 1.5); Q('#ffffff', 11.5, 7.5, 0.5, 0.5); Q(dk(skin, 0.3), 14, 8.5, 1, 0.5); Q(mouth, 12, 10, 1.5, 0.5); Q(blush, 10.5, 9.5, 1, 0.5); }
+    if (plain && !covered && !back) { // hair strands: short light lines that follow the fringe, and darker roots
+      for (let k = 0; k < 6; k++) { const hx0 = (side ? 6 : 5) + k * 1.4, hy0 = 0.5 + (k % 3) * 0.5; Q(hairL, hx0, hy0, 0.5, 0.5); Q(hairL, hx0 + 0.5, hy0 + 0.5, 0.5, 0.5); Q(hairL, hx0 + 1, hy0 + 1, 0.5, 0.5); }
+      Q(dk(hair, 0.3), side ? 6 : 5, 4.5, side ? 7 : 8, 0.5);
+      if (front) { Q(hairL, 5.5, 2.5, 0.5, 2); Q(hairD, 12.5, 2, 0.5, 3); }
+    }
+    if (plain && !covered && back) { for (let k = 0; k < 6; k++) { Q(hairL, 5.5 + k * 1.3, 2.5 + (k % 2), 0.5, 1.5); Q(hairD, 6 + k * 1.3, 5 + (k % 2), 0.5, 2); } }
+    if (!chest && !L.robe && !BODY) { // cloth folds on the shirt, shoulder light and a stitched hem
+      const a0 = tx0, a1 = tx0 + tw;
+      Q(outL, a0 + 0.5, 12.5, tw - 1, 0.5);
+      for (let k = 0; k < 4; k++) { Q(outD, a0 + 2 + k * 0.5 + (side ? 0 : 0.5), 13.5 + k, 0.5, 1.5); }
+      if (!side) { for (let k = 0; k < 4; k++) Q(outD, a1 - 3 - k * 0.5, 13.5 + k * 1.2, 0.5, 1); Q(outL, a0 + 1.5, 14, 0.5, 3); Q(outD, 9, 14, 0.5, 4); }
+      Q(dk(out, 0.3), a0, 17.5, tw, 0.5); Q(lt(out, 0.3), a0 + 1, 18, tw - 2, 0.5);
+      for (let k = 0; k < tw; k += 1) Q(lt(out, 0.4), a0 + k + 0.5, 18.5, 0.5, 0.5);
+    }
+    if (!arms && !L.robe && !BODY && !side) { Q(outD, 2.5, 14.5, 0.5, 3); Q(outL, 2, 12.5, 1, 0.5); Q(outD, 15.5, 14.5, 0.5, 3); Q(dk(out, 0.35), 2, 16, 2, 0.5); Q(dk(out, 0.35), 14, 16, 2, 0.5); }
+    // belt: a lit edge, a buckle with a shine
+    Q(lt('#3a2a1e', 0.35), tx0, 19, tw, 0.5); if (front) { Q(lt(metalD, 0.5), 8, 19, 2, 0.5); Q('#ffffff', 8, 19, 0.5, 0.5); }
+    if (!legs && !L.robe && !BODY) { // trousers: knee creases, a lit outer edge and an inner shadow
+      if (!side) { Q(pantsD, 5, 23.5, 3, 0.5); Q(pantsD, 10, 23.5, 3, 0.5); Q(pantsL, 5, 21, 0.5, 3.5); Q(pantsL, 10, 21, 0.5, 3.5); Q(pantsD, 7.5, 21, 0.5, 4); Q(pantsD, 10, 21, 0.5, 4); }
+      else { Q(pantsD, 7, 23.5, 3, 0.5); Q(pantsL, 8, 20, 0.5, 4); }
+      Q(sandal, 5, 25.5, 3, 0.5); Q(lt(sandal, 0.3), 5.5, 25, 2, 0.5); Q(lt(sandal, 0.3), 10.5, 25, 2, 0.5); // sandals
+    }
   }
-  return outline(c);
+  // mirror for left
+  const fin = (cv) => (ART > 1 ? tagLogical(outline2(cv), W + 2, H + 2) : outline(cv));
+  if (dir === 1) {
+    const m = document.createElement('canvas'); m.width = body.width; m.height = body.height;
+    const mx = m.getContext('2d'); mx.translate(m.width, 0); mx.scale(-1, 1); mx.drawImage(body, 0, 0);
+    return fin(m);
+  }
+  return fin(body);
 }
 
 function mix(a, b, t) {
@@ -379,6 +424,24 @@ export function outline(src, color = '#24160e') {
     if (op(i - 1, j) || op(i + 1, j) || op(i, j - 1) || op(i, j + 1)) x.fillRect(i + 1, j + 1, 1, 1);
   }
   x.drawImage(src, 1, 1);
+  return c;
+}
+
+// 2x version of outline(): a 2-pixel dark outline (the same look as the 1px outline at 1x), canvas padded by 2 on each side
+function outline2(src, color = '#24160e') {
+  const w = src.width + 4, h = src.height + 4;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  const d = src.getContext('2d').getImageData(0, 0, src.width, src.height).data;
+  x.fillStyle = color;
+  const op = (i, j) => i >= 0 && j >= 0 && i < src.width && j < src.height && d[(j * src.width + i) * 4 + 3] > 0;
+  for (let j = -2; j < src.height + 2; j++) for (let i = -2; i < src.width + 2; i++) {
+    if (op(i, j)) continue;
+    let near = false;
+    for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) { if (Math.abs(dx) + Math.abs(dy) > 2) continue; if (op(i + dx, j + dy)) { near = true; break; } }
+    if (near) x.fillRect(i + 2, j + 2, 1, 1);
+  }
+  x.drawImage(src, 2, 2);
   return c;
 }
 

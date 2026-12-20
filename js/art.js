@@ -62,3 +62,9 @@ export function up2(src) {
   cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(out.buffer), w, h), 0, 0);
   return cv;
 }
+
+// Make a 2x canvas report its LOGICAL width/height (so all sizing and centring code keeps working).
+export function tagLogical(cv, lw, lh) {
+  Object.defineProperty(cv, 'width', { get: () => lw, configurable: true }); Object.defineProperty(cv, 'height', { get: () => lh, configurable: true });
+  cv.lw = lw; cv.lh = lh; cv.art = 2; return cv;
+}
