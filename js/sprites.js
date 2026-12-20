@@ -372,6 +372,22 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
       for (let k = 0; k < tw; k += 1) Q(lt(out, 0.4), a0 + k + 0.5, 18.5, 0.5, 0.5);
     }
     if (!arms && !L.robe && !BODY && !side) { Q(outD, 2.5, 14.5, 0.5, 3); Q(outL, 2, 12.5, 1, 0.5); Q(outD, 15.5, 14.5, 0.5, 3); Q(dk(out, 0.35), 2, 16, 2, 0.5); Q(dk(out, 0.35), 14, 16, 2, 0.5); }
+    if (!BODY && !back && !(head && (head.mask || head.helm || head.hood || head.crown || head.santa)) && (L.bandSpot === 0 || head) && !L.robe) { // forehead protector: bright edge, scratch, rivets
+      if (front) { Q(lt(metalL, 0.5), 7.5, 4.5, 3, 0.5); Q('#ffffff', 7.5, 4.5, 0.5, 0.5); Q(dk(metalD, 0.3), 8, 6.5, 4, 0.5); Q(dk(metal, 0.35), 8.5, 5.5, 1.5, 0.5); Q(lt(metal, 0.5), 7.5, 6, 0.5, 0.5); Q(lt(metal, 0.5), 11, 6, 0.5, 0.5); }
+      else { Q(lt(metalL, 0.5), 11.5, 4.5, 2, 0.5); Q('#ffffff', 11.5, 4.5, 0.5, 0.5); Q(dk(metalD, 0.3), 11.5, 6.5, 2, 0.5); }
+    }
+    if (head && head.helm && !back) { // helmet: gloss streak, rim light, rivets, dark brim
+      Q('#ffffff', (side ? 7 : 6), 0.5, 1.5, 0.5); Q(lt(head.l, 0.5), (side ? 6 : 5), 1.5, 0.5, 2); Q(dk(head.d, 0.3), 4.5, 5.5, 10, 0.5);
+      Q(lt(head.l, 0.6), (side ? 9 : 8.5), 3.5, 0.5, 0.5); Q(lt(head.l, 0.6), (side ? 12 : 12), 3.5, 0.5, 0.5); Q(dk(head.c, 0.3), 9, 1, 0.5, 3);
+    }
+    if (head && head.helm && back) { Q('#ffffff', 6, 0.5, 1.5, 0.5); Q(dk(head.d, 0.3), 4.5, 5.5, 10, 0.5); Q(lt(head.l, 0.5), 5.5, 2, 0.5, 2); }
+    if (head && head.mask && !back) { // porcelain mask: soft shading, deep eye sockets, red marks, a chin line
+      if (front) { Q('#ffffff', 5.5, 5.5, 2, 0.5); Q('#a8adb8', 12.5, 6, 0.5, 4.5); Q(dk('#c8ccd4', 0.3), 5.5, 10.5, 7, 0.5); Q('#3a3a44', 5.5, 6.5, 3, 0.5); Q('#3a3a44', 9.5, 6.5, 3, 0.5); Q('#e0584a', 6.5, 8, 0.5, 2); Q('#e0584a', 11.5, 8, 0.5, 2); Q('#7a1a14', 8.5, 4.5, 1, 0.5); Q('#a8adb8', 9, 8.5, 0.5, 2); }
+      else { Q('#ffffff', 9.5, 5.5, 2, 0.5); Q('#a8adb8', 9.5, 10.5, 5, 0.5); Q('#3a3a44', 10.5, 6.5, 3, 0.5); Q('#e0584a', 12.5, 8, 0.5, 2); }
+    }
+    if (L.mask === 'oni' && !back) { Q('#ff8a7a', 4.5, 4.5, 4, 0.5); Q('#6a1a14', 4.5, 11.5, 9, 0.5); Q('#ffffff', 7, 10.5, 0.5, 0.5); Q('#ffffff', 10.5, 10.5, 0.5, 0.5); Q('#ffe07a', 6.5, 7.5, 1.5, 0.5); Q('#ffe07a', 10.5, 7.5, 1.5, 0.5); }
+    if (L.mask === 'cloth' && !back) { const mc = L.maskCol || '#3a3e48'; Q(lt(mc, 0.3), side ? 9 : 4.5, 9.5, side ? 5 : 8, 0.5); for (let k = 0; k < 4; k++) Q(dk(mc, 0.4), (side ? 10 : 6) + k * 1.5, 10.5, 0.5, 1); }
+    if (head && head.hood && !back) { Q(lt(head.l, 0.4), 5.5, 0.5, 3, 0.5); Q(dk(head.d, 0.4), 4.5, 4.5, 9, 0.5); Q(dk(head.c, 0.35), 5, 7, 0.5, 4); Q(dk(head.c, 0.35), 12.5, 7, 0.5, 4); }
     if (chest && !L.robe && !BODY && !chest.cape) { // armour: a bright top edge, rivets, a gloss streak and a dark underside
       const cl = chest.l || lt(chest.c, 0.3), cd = chest.d || dk(chest.c, 0.4);
       Q(lt(cl, 0.45), tx0 + 0.5, 12.5, tw - 1, 0.5); Q(cd, tx0 + 0.5, 18.5, tw - 1, 0.5);

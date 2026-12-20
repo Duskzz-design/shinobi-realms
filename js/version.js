@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.5';
+export const VERSION = '0.47.6';
 
 export const CHANGES = [
+  { v: '0.47.6', date: '20 Dec 2026', title: 'Hand-painted masks and helmets', items: [
+    '<b>🎨 Redrawn headgear:</b> forehead protectors, helmets, hoods, ANBU masks, oni masks and cloth masks are repainted at twice the detail, with shine, shading and deeper eye holes.',
+  ] },
   { v: '0.47.5', date: '20 Dec 2026', title: 'Hand-painted armour', items: [
     '<b>🎨 Redrawn armour:</b> chest armour, vests, bracers and leg guards now have bright edges, rivets, gloss streaks and dark undersides at twice the detail.',
   ] },
