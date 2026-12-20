@@ -728,7 +728,7 @@ export async function enterWorld(app, char, hooks) {
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = world.th.edge === 'sea' ? world.th.water : '#2a3a1e';
     ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(world.groundCanvas, camX, camY, viewW, viewH, 0, 0, viewW * sc, viewH * sc);
+    ctx.drawImage(world.groundCanvas, camX * ART, camY * ART, viewW * ART, viewH * ART, 0, 0, viewW * sc, viewH * sc);
     // water shimmer
     ctx.fillStyle = world.th.waterL;
     for (let ty = Math.max(0, (camY / T) | 0); ty < Math.min(MH, (camY + viewH) / T + 1); ty++)

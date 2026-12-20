@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.46.2';
+export const VERSION = '0.46.3';
 
 export const CHANGES = [
+  { v: '0.46.3', date: '20 Dec 2026', title: 'Sharper graphics, stage 4: village ground', items: [
+    '<b>🎨 Sharper village ground:</b> grass, paths, paving stones and water in the village have finer grain, blades and edge highlights. Add ?art=1 to the address to see the old look.',
+  ] },
   { v: '0.46.2', date: '20 Dec 2026', title: 'Sharper graphics, stage 3: village buildings, trees and rocks', items: [
     '<b>🎨 Sharper village:</b> buildings, trees, lamps, signs and fight-arena rocks are drawn at twice the detail with smoother outlines. Add ?art=1 to the address to see the old look.',
   ] },

@@ -1,6 +1,6 @@
 // Village maps: tile grid, collision, props, and pixel-art rendering per village theme.
 import { outline } from './sprites.js';
-import { hd } from './art.js';
+import { ART, hd } from './art.js';
 import { drawText, textWidth } from './pixfont.js';
 
 export const T = 16;
@@ -122,10 +122,34 @@ export function blocked(world, px, py) {
   return false;
 }
 
+
+// Option C ground detail (half-pixel steps): grass blades, path grit, slab bevel highlights, water glints.
+function fineGround(R, ground, th) {
+  for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
+    const v = ground[ty * MW + tx], px = tx * T, py = ty * T;
+    let s = (tx * 73856093 ^ ty * 19349663) >>> 0; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    if (v === 0 || v === 4) {
+      for (let k = 0; k < 9; k++) { const a = px + 1 + Math.floor(rnd() * 28) / 2, b = py + 2 + Math.floor(rnd() * 26) / 2, hh = 1 + Math.floor(rnd() * 3) / 2 * 2;
+        R(k % 3 ? th.g3 : shadeHex(th.g1, 18), a, b - hh, 0.5, hh + 0.5); }
+      for (let k = 0; k < 6; k++) R(k % 2 ? th.g2 : shadeHex(th.g1, 10), px + Math.floor(rnd() * 30) / 2, py + Math.floor(rnd() * 30) / 2, 0.5, 0.5);
+    } else if (v === 1) {
+      for (let k = 0; k < 10; k++) R(k % 2 ? th.pathD : shadeHex(th.path, 14), px + Math.floor(rnd() * 30) / 2, py + Math.floor(rnd() * 30) / 2, 0.5 + (k % 3 === 0 ? 0.5 : 0), 0.5);
+      if (rnd() < 0.3) { const a = px + 2 + Math.floor(rnd() * 20) / 2, b = py + 2 + Math.floor(rnd() * 20) / 2; R(th.pathD, a + 0.5, b + 0.5, 1.5, 0.5); R(shadeHex(th.path, 22), a, b, 1.5, 1); }
+    } else if (v === 2) {
+      R(shadeHex(th.stone, 24), px + 0.5, py + 1, T - 1, 0.5); R(shadeHex(th.stone, 24), px + 1, py + 0.5, 0.5, T - 1);
+      R(shadeHex(th.stoneD, -12), px + 0.5, py + 14.5, T - 1, 0.5); R(shadeHex(th.stoneD, -12), px + 14.5, py + 0.5, 0.5, T - 1);
+      for (let k = 0; k < 7; k++) R(k % 2 ? shadeHex(th.stone, -12) : shadeHex(th.stone, 12), px + 2 + Math.floor(rnd() * 24) / 2, py + 2 + Math.floor(rnd() * 24) / 2, 0.5, 0.5);
+    } else if (v === 3) {
+      for (let k = 0; k < 3; k++) R(shadeHex(th.water, 30), px + 1 + Math.floor(rnd() * 20) / 2, py + 1 + Math.floor(rnd() * 26) / 2, 2 + (k % 2), 0.5);
+      R(shadeHex(th.water, -12), px + Math.floor(rnd() * 16) / 2, py + 12 + Math.floor(rnd() * 6) / 2, 3, 0.5);
+    }
+  }
+}
+
 // ---------- painting ----------
 function paintGround(ground, decor, th) {
-  const c = document.createElement('canvas'); c.width = MW * T; c.height = MH * T;
-  const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = MW * T * ART; c.height = MH * T * ART;
+  const x = c.getContext('2d'); x.scale(ART, ART); // option C: art in logical units, half-pixel detail allowed
   const R = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
     const v = ground[ty * MW + tx], px = tx * T, py = ty * T;
@@ -157,6 +181,7 @@ function paintGround(ground, decor, th) {
       if ((tx + ty) % 3 === 0) R(shadeHex(th.water, -14), px + 2, py + 9, 6, 1);
     }
   }
+  if (ART > 1) fineGround(R, ground, th);
   // soft edges: path borders on grass
   for (let ty = 1; ty < MH - 1; ty++) for (let tx = 1; tx < MW - 1; tx++) {
     const v = ground[ty * MW + tx]; if (v !== 0) continue;
