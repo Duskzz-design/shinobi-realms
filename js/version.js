@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.45.0';
+export const VERSION = '0.46.0';
 
 export const CHANGES = [
+  { v: '0.46.0', date: '20 Dec 2026', title: 'Sharper graphics, stage 1: the fight arena', items: [
+    '<b>🎨 Sharper arena:</b> the fight arena ground is drawn at twice the detail: softer tile edges, finer sand grain, pebbles, denser grass blades and finer water ripples. The first of seven steps to sharpen the whole game. Add ?art=1 to the address to see the old look.',
+  ] },
   { v: '0.45.0', date: '20 Dec 2026', notice: true, title: 'Fairer missions and new jutsu', items: [
     '<b>🗡 Fairer missions:</b> the toughest Genin and Chunin mission enemies hit softer and tire sooner, and Jonin missions are tuned to be a fair challenge.',
     '<b>🥋 Eight new Chunin jutsu:</b> Rising Dragon Kick and Twin Palm Strike (taijutsu), Kunai Rain and Poison Needles (bukijutsu), Mirror Maze and Sleeping Mist (genjutsu). Fire ninjutsu get <b>Flame Burst</b>, an area fireball, and <b>Chakra Pulse</b>, a no-element blast any Chunin can learn.',

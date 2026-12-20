@@ -3,6 +3,7 @@ import { xmasResultHTML } from './xmas.js';
 import { TITLE_FAMILY, BODY_FAMILY, isTitleFamily } from './fonts.js';
 // Hex tactical battle screen (missions and exams). The battle server decides every roll; this file draws and animates.
 import * as net from './net.js';
+import { ART } from './art.js';
 import { paintTerrain, obstacleSprite, LINE_BIOME, VILLAGE_BIOME } from './terrain.js';
 import { fillTextPx, EMOJI_RE, crispBody, crispTitle } from './pixemoji.js';
 import { gearIconHTML } from './itemicons.js';
@@ -429,9 +430,22 @@ export function battleView(root, char, cfg) {
     if (kind === 'water') {
       ctx.fillStyle = 'rgba(40,110,190,.55)'; ctx.fill(); ctx.strokeStyle = 'rgba(150,210,255,.55)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = 'rgba(210,240,255,.75)';
-      for (let i = 0; i < 3; i++) { const ph = ((t >> 3) + i * 5 + c * 3 + r * 7) % 12, ox = Math.round(x - 8 + ((i * 7 + c * 5) % 14)), oy = Math.round(y - 6 + i * 5); ctx.fillRect(ox + (ph > 6 ? 1 : 0), oy, 4, 1); }
+      if (ART > 1) { // finer ripples (option C): five half-pixel rows with a light edge on the top-left
+        ctx.fillStyle = 'rgba(235,250,255,.55)';
+        for (let i = 0; i < 6; i++) { const ph = ((t >> 3) + i * 4 + c * 3 + r * 7) % 14, ox = x - 9 + ((i * 5 + c * 3) % 15) + (ph > 7 ? 0.5 : 0), oy = y - 7 + i * 2.5; ctx.fillRect(ox, oy, 2.5 + (i % 2), 0.5); }
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - 12, y - 4, 0.5, 3); ctx.fillRect(x - 11, y - 8, 4, 0.5);
+      }
+      if (ART < 2) for (let i = 0; i < 3; i++) { const ph = ((t >> 3) + i * 5 + c * 3 + r * 7) % 12, ox = Math.round(x - 8 + ((i * 7 + c * 5) % 14)), oy = Math.round(y - 6 + i * 5); ctx.fillRect(ox + (ph > 6 ? 1 : 0), oy, 4, 1); }
     } else {
       ctx.fillStyle = 'rgba(25,80,25,.55)'; ctx.fill();
+      if (ART > 1) { // finer, denser blades (option C)
+        for (let i = 0; i < 16; i++) {
+          const bx = Math.round((x - 11 + ((i * 37 + c * 11 + r * 5) % 23)) * 2) / 2, by = Math.round((y - 4 + ((i * 23 + c * 7) % 13)) * 2) / 2, sw = ((t >> 4) + i) % 4 === 0 ? 0.5 : 0, hgt = 4 + (i % 3) * 1.5;
+          ctx.fillStyle = i % 3 === 0 ? '#2a6a26' : i % 3 === 1 ? '#3f9a34' : '#52b040'; ctx.fillRect(bx, by - hgt, 0.5, hgt + 1); ctx.fillRect(bx + 0.5 + sw, by - hgt - 1, 0.5, hgt * 0.5);
+          ctx.fillStyle = '#9fe070'; ctx.fillRect(bx + sw, by - hgt - 1, 0.5, 1);
+        }
+        return;
+      }
       for (let i = 0; i < 7; i++) {
         const bx = Math.round(x - 10 + ((i * 37 + c * 11 + r * 5) % 21)), by = Math.round(y - 5 + ((i * 23 + c * 7) % 11)), sway = ((t >> 4) + i) % 4 === 0 ? 1 : 0;
         ctx.fillStyle = i % 2 ? '#2f7a2a' : '#3f9a34'; ctx.fillRect(bx, by - 5, 1, 6); ctx.fillRect(bx + 1 + sway, by - 7, 1, 4); ctx.fillStyle = '#7ccf5a'; ctx.fillRect(bx + sway, by - 7, 1, 2);
@@ -462,7 +476,7 @@ export function battleView(root, char, cfg) {
     if (!cv.width || cv.width === W) fitCanvas();
     ctx.setTransform(sizing.k, 0, 0, sizing.k, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(ground, 0, 0);
+    ctx.drawImage(ground, 0, 0, W, H);
     const p = me(), e = foe(), myTurn = eng.side === MY && !busy && p.hp > 0;
     const reach = myTurn && !sel ? G.reachable(eng, p, p.ap) : null;
     const m = defOf(sel);
