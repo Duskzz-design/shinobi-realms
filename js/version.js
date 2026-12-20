@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.48.0';
+export const VERSION = '0.48.1';
 
 export const CHANGES = [
+  { v: '0.48.1', date: '20 Dec 2026', title: 'A village that moves', items: [
+    '<b>🍃 Village life:</b> trees sway in the breeze, lantern glow flickers, the fountain sparkles and the smithy chimney puffs smoke.',
+    '<b>🥷 Livelier ninjas:</b> ninjas breathe while standing still and bounce a little as they walk.',
+  ] },
   { v: '0.48.0', date: '20 Dec 2026', title: 'Livelier fights', items: [
     '<b>💥 Hits you can feel:</b> every hit now throws sparks and an impact ring in the jutsu colour, bigger on crits, and the ninja who is hit is shoved back and settles.',
     '<b>⚔️ Melee strikes:</b> ninjas step back to wind up, then lunge, with a slash arc where the strike lands.',

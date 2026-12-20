@@ -736,12 +736,30 @@ export async function enterWorld(app, char, hooks) {
       for (let tx = Math.max(0, (camX / T) | 0); tx < Math.min(MW, (camX + viewW) / T + 1); tx++)
         if (world.ground[ty * MW + tx] === 3) { const o = ((t * 4 + tx * 3 + ty * 5) | 0) % 12; ctx.fillRect((tx * T + o - camX) * sc, (ty * T + 6 + (tx % 3) * 3 - camY) * sc, 3 * sc, sc); }
     // sortable drawables
-    const list = [];
+    const list = [], over = [];
     for (const p of world.props) {
       if (!p.img) continue;
       const x = p.x + p.img.ox, y = p.y + p.img.oy;
       if (x > camX + viewW || y > camY + viewH || x + p.img.img.width < camX || y + p.img.img.height < camY) continue;
-      list.push({ y: p.y, draw: () => ctx.drawImage(p.img.img, Math.round((x - camX) * sc), Math.round((y - camY) * sc), p.img.img.width * sc, p.img.img.height * sc) });
+      const sway = p.kind === 'pine' || p.kind === 'blossom' || p.kind === 'palm' ? (p.kind === 'palm' ? 0.05 : 0.028) * Math.sin(t * 1.3 + p.x * 0.37 + p.y * 0.21) : 0; // trees sway gently in the breeze
+      list.push({ y: p.y, draw: () => {
+        if (!sway) { ctx.drawImage(p.img.img, Math.round((x - camX) * sc), Math.round((y - camY) * sc), p.img.img.width * sc, p.img.img.height * sc); return; }
+        const fx0 = (p.x - camX) * sc, fy0 = (p.y - camY) * sc; // pivot at the trunk's foot
+        ctx.save(); ctx.translate(fx0, fy0); ctx.transform(1, 0, sway, 1, 0, 0); ctx.translate(-fx0, -fy0);
+        ctx.drawImage(p.img.img, Math.round((x - camX) * sc), Math.round((y - camY) * sc), p.img.img.width * sc, p.img.img.height * sc); ctx.restore();
+      } });
+      if (p.kind === 'lamp') over.push(() => { // lantern glow that flickers
+        const gx = (p.x - camX) * sc, gy = (p.y + p.img.oy + 8 - camY) * sc, fl = 0.55 + 0.25 * Math.sin(t * 7 + p.x) + 0.1 * Math.sin(t * 17 + p.y), r = 14 * sc;
+        const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, `rgba(255,214,110,${0.38 * fl})`); g.addColorStop(1, 'rgba(255,200,90,0)');
+        ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+      });
+      if (p.kind === 'fountain') over.push(() => { // sparkles dancing on the water
+        for (let i = 0; i < 5; i++) { const a = t * 1.6 + i * 1.3, tw = Math.sin(t * 5 + i * 2); if (tw < 0.3) continue; ctx.fillStyle = `rgba(255,255,255,${0.4 + 0.5 * tw})`; ctx.fillRect(Math.round((p.x + Math.cos(a) * 12 - camX) * sc), Math.round((p.y + p.img.oy + 18 + Math.sin(a * 1.3) * 6 - camY) * sc), Math.max(1, sc * 0.5), Math.max(1, sc * 0.5)); }
+      });
+      if (p.kind === 'building' && p.b && p.b.chimney) over.push(() => { // smoke curling up from the smithy chimney
+        const cx2 = x + 4 + p.b.w * 16 - 17 + 1, cy2 = y + 1;
+        for (let i = 0; i < 6; i++) { const ph = (t * 0.35 + i / 6) % 1; ctx.fillStyle = `rgba(210,210,215,${0.55 * (1 - ph)})`; const sz = (1.5 + ph * 3) * sc; ctx.fillRect(Math.round((cx2 + Math.sin(t + i * 2) * 2 + ph * 5 - camX) * sc - sz / 2), Math.round((cy2 - ph * 22 - camY) * sc - sz / 2), sz, sz); }
+      });
     }
     for (const st of STATUES) {
       const ch = champions[st.rank], img = statueSprite(ch ? ch.look : null), bx = st.x * T + 8, by = (st.y + 1) * T - 1;
@@ -754,7 +772,9 @@ export async function enterWorld(app, char, hooks) {
       const x = n.x - spr.width / 2, y = n.y - spr.height + 1;
       list.push({ y: n.y, draw: () => {
         ctx.fillStyle = 'rgba(30,20,10,.28)'; ctx.fillRect(Math.round((n.x - 6 - camX) * sc), Math.round((n.y - 1 - camY) * sc), 12 * sc, 2 * sc);
-        ctx.drawImage(spr, Math.round((x - camX) * sc), Math.round((y - camY) * sc), spr.width * sc, spr.height * sc);
+        const mv = n.moving || n.anim > 0, br = mv ? 0 : 0.035 * Math.sin(t * 2.4 + (n.x || 0)), bob = mv ? -Math.abs(Math.sin(n.anim * 8 * 1.57)) * 0.7 : 0; // idle breathing, walking bounce
+        const hh = spr.height * (1 + br);
+        ctx.drawImage(spr, Math.round((x - camX) * sc), Math.round((y + spr.height - hh + bob - camY) * sc), spr.width * sc, hh * sc);
       }, label: { x: n.x, y: n.y - 32, name: ((isMe ? !!char.asleep_since : n.meta?.asleep) ? '💤 ' : '') + ((isMe ? char.clan?.tag : n.meta?.clan) ? `[${isMe ? char.clan.tag : String(n.meta.clan).slice(0, 4)}] ` : '') + (n.name || n.meta?.name), lv: isMe ? char.level : +n.meta?.level || 0, me: isMe, id: n.id || n.meta?.id } });
     };
     for (const o of others.values()) drawNinja(o, o.meta.look, false);
@@ -770,6 +790,7 @@ export async function enterWorld(app, char, hooks) {
     }
     list.sort((a, b) => a.y - b.y);
     for (const d of list) d.draw();
+    for (const f of over) f();
     if (world.th.snow) drawSnow(W, H, sc);
     drawGuideArrow(sc, viewW, viewH);
     // labels + bubbles (screen space, crisp text)
