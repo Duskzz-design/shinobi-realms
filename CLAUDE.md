@@ -44,7 +44,12 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
    save it). On PC and phone: look at the front page, the sign-in and the village; open the Mission Hall; play one fight
    by clicking; and try each new feature of this release as far as Bennny's rank allows. Boosting Bennny on live is only
    allowed when the CEO has OK'd it (he did on 17 Dec 2026). Save screenshots in a dated folder under
-   `claude/reports/` and tell the CEO plainly what passed and what failed. A failure is reported straight away.
+   `claude/reports/<date>-live-play/` and tell the CEO plainly what passed and what failed. A failure is reported straight away.
+   **Screenshots of every shipped change (CEO, 20 Dec 2026).** The play-test is not done until each change in the shipped
+   bundle has at least one screenshot at PC size (1280x800) and one at phone size (390x780) showing that change on
+   live (a mission board, a jutsu in the loadout, a page, etc.). Keep it to ONE quick fight and keep live data care
+   (only Bennny's row). Attach the pictures to the message that tells the CEO the ship is out, with a plain-English line
+   per change saying what the picture shows and whether it passed. A change that cannot be shown is listed as such.
    **Set Bennny's level and rank first (CEO's standing OK, 17 Dec 2026).** Read the release's changelog, pick the lowest
    level and rank that unlocks every new feature (e.g. Genin for rank-up missions and Sensei requests, Jonin for new Jonin
    jutsu), and set Bennny to it before testing. Do it only on Bennny's own row of the live `characters` table
