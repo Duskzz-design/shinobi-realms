@@ -107,7 +107,7 @@ export function buildWorld(village, opts = {}) {
   const spots = BUILDINGS.filter((b) => b.name).map((b) => ({ id: b.id, name: b.name, x: (b.x + b.w / 2) * T, y: (b.y + b.h) * T + 10 }));
   spots.push({ id: 'gate', name: 'Village Gate', x: 24 * T, y: (MH - 3) * T });
   const groundCanvas = paintGround(ground, decor, th);
-  props.forEach((p) => { const r = propSprite(p, th, village); if (r && r.img) r.img = grain(hd(r.img)); p.img = r; });
+  props.forEach((p) => { const r = propSprite(p, th, village); if (r && r.img) r.img = p.kind === 'building' ? hd(r.img) : grain(hd(r.img)); p.img = r; });
   return { village, th, ground, solid, props, spots, groundCanvas, spawn: { x: 24 * T, y: 25 * T } };
 }
 
@@ -472,8 +472,8 @@ function buildingSprite(b, th, village) {
         Q('#5a3418', wx - 0.5, wy - 0.5, 13, 0.5); Q('#ffffff', wx + 1, wy + 1.5, 1, 0.5); Q('#7a4a26', wx - 1.5, wy + 11.5, 15, 0.5); Q('#fff0d0', wx - 1.5, wy + 10, 15, 0.5);
       }
       // door: plank grain, iron hinges, a handle, curtain folds and a stone step
-      for (let q = 0; q < dh - 1; q += 3) for (let i = 1; i < dw; i += 4) Q('#a87444', dx + i + 1.5, dy + q + 0.5, 0.5, 1);
-      for (const hy of [(b.big ? 12 : 10), dh - 5]) { Q('#2a2e38', dx, dy + hy, 3, 1); Q('#9aa0aa', dx, dy + hy, 3, 0.5); }
+      for (let q = (b.big ? 11 : 9); q < dh - 2; q += 3) for (let i = 1; i < dw - 1; i += 4) Q('#a87444', dx + i + 1.5, dy + q + 0.5, 0.5, 1);
+      for (const hy of [(b.big ? 13 : 11), dh - 5]) { Q('#3a3e48', dx, dy + hy, 2, 0.5); Q('#6a707c', dx, dy + hy + 0.5, 2, 0.5); }
       Q('#e0c070', cx + 2, dy + dh / 2 + 3, 1, 1); Q('#ffffff', cx + 2, dy + dh / 2 + 3, 0.5, 0.5);
       for (let i = 0; i < dw + 2; i += 2) { if (Math.abs(dx - 1 + i - cx) < 5) continue; Q(shadeHex(nc, -30), dx - 1 + i, dy + 2, 0.5, b.big ? 6 : 5); Q(shadeHex(nc, 40), dx - 1 + i + 1, dy + 1, 0.5, 2); }
       Q(shadeHex(nc, -60), dx - 1, dy + (b.big ? 9.5 : 7.5), dw + 2, 0.5);

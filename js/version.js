@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.11';
+export const VERSION = '0.47.12';
 
 export const CHANGES = [
+  { v: '0.47.12', date: '20 Dec 2026', title: 'Shop front fixes', items: [
+    '<b>🔧 Shop fronts:</b> removed speckle from shop signs, and the plank marks that showed through the door curtain.',
+  ] },
   { v: '0.47.11', date: '20 Dec 2026', title: 'Building art fixes', items: [
     '<b>🔧 Shop fronts:</b> fixed stray marks on the Ramen shop sign, curtain and walls; detail is now only painted on the wall or wood it belongs to.',
   ] },
