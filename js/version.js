@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.9';
+export const VERSION = '0.47.10';
 
 export const CHANGES = [
+  { v: '0.47.10', date: '20 Dec 2026', title: 'Hand-painted village buildings', items: [
+    '<b>🎨 Redrawn buildings:</b> every building now has individually shaded roof tiles with curved lips, wood-grain posts, plaster texture, finer paper-window lattices, plank doors with hinges and handles, curtain folds, mortared foundations and detailed arena walls.',
+  ] },
   { v: '0.47.9', date: '20 Dec 2026', title: 'Textured village buildings and trees', items: [
     '<b>🎨 Textured scenery:</b> village buildings, roofs, trees and rocks gain fine grain (plaster speckle, leaf and tile texture) at twice the detail.',
   ] },

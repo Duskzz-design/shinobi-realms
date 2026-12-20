@@ -474,7 +474,7 @@ export function outline(src, color = '#24160e') {
 }
 
 // 2x version of outline(): a 2-pixel dark outline (the same look as the 1px outline at 1x), canvas padded by 2 on each side
-function outline2(src, color = '#24160e') {
+export function outline2(src, color = '#24160e') {
   const w = src.width + 4, h = src.height + 4;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d');

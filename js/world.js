@@ -1,6 +1,6 @@
 // Village maps: tile grid, collision, props, and pixel-art rendering per village theme.
-import { outline } from './sprites.js';
-import { ART, hd, grain } from './art.js';
+import { outline, outline2 } from './sprites.js';
+import { ART, hd, grain, up2, tagLogical } from './art.js';
 import { drawText, textWidth } from './pixfont.js';
 
 export const T = 16;
@@ -334,6 +334,7 @@ function buildingSprite(b, th, village) {
   const R = (col, a, bb, w, h) => { x.fillStyle = col; x.fillRect(a, bb, w, h); };
   const ox = 4, base = roofH + H; // wall bottom at y=base
   const cx = ox + W / 2;
+  let fine = null; // option C: half-pixel hand detail painted after the 1x design is smoothed to 2x
   if (b.arena) {
     // stone arena wall: coursed blocks with highlights, crenellations, banners and a big gate
     R(th.stoneD, ox, roofH, W, H);
@@ -355,6 +356,16 @@ function buildingSprite(b, th, village) {
     for (let i = -10; i < 12; i += 4) R('#4a2c16', cx + i, base - 27, 1, 27);
     R(th.stone, cx - 16, base - 34, 32, 3); R(shadeHex(th.stone, 22), cx - 16, base - 34, 32, 1);
     signBoard(x, cx, base - 48, 'ARENA');
+    fine = (Q) => {
+      for (let row = 0, yy = roofH + 6; yy < base; row++, yy += 8) for (let xx = ox - (row % 2) * 6; xx < ox + W; xx += 12) {
+        const a = Math.max(ox, xx), aw = Math.min(11, ox + W - a - 1); if (aw <= 0) continue; Q(shadeHex(th.stoneD, -34), a, yy + 6.5, aw, 0.5); Q(shadeHex(th.stone, 34), a + 0.5, yy + 0.5, 4, 0.5);
+        if ((xx + yy) % 5 === 0) { Q(shadeHex(th.stoneD, -30), a + 4, yy + 2, 0.5, 2); Q(shadeHex(th.stoneD, -30), a + 4.5, yy + 3.5, 1, 0.5); }
+        if (a + 9.5 < ox + W - 1) Q(shadeHex(th.stone, -14), a + 9.5, yy + 1, 0.5, 5);
+      }
+      for (let i = 0; i < W; i += 12) { Q('#ffffff', ox + i + 0.5, roofH - 5.5, 3, 0.5); Q(shadeHex(th.stoneD, -40), ox + i + 0.5, roofH - 0.5, 7, 0.5); }
+      for (let i = -10; i < 12; i += 4) { Q('#2a1608', cx + i + 0.5, base - 27, 0.5, 27); Q('#8a5a32', cx + i - 0.5, base - 27, 0.5, 27); }
+      Q('#ffffff', cx - 15.5, base - 33.5, 5, 0.5); Q('#120a05', cx - 12, base - 30, 24, 0.5); Q('#a87444', cx - 11, base - 14, 0.5, 2); Q('#a87444', cx + 10, base - 14, 0.5, 2);
+    };
   } else {
     // walls: plaster with a soft shadow under the eaves
     R('#f2e2c4', ox, roofH, W, H);
@@ -429,6 +440,54 @@ function buildingSprite(b, th, village) {
       R('#e8d8b0', cx - 9, roofH + 2, 1, 6); R('#e8d8b0', cx + 8, roofH + 2, 1, 6); R('#e8d8b0', cx - 9, roofH + 2, 4, 1); R('#e8d8b0', cx + 5, roofH + 2, 4, 1);
       R('#e8d8b0', cx - 7, roofH, 1, 3); R('#e8d8b0', cx + 6, roofH, 1, 3); R('#a8703a', ox + W - 14, roofH + 12, 10, 12); R('#7a4a22', ox + W - 14, roofH + 23, 10, 1); R('#c8945a', ox + W - 13, roofH + 13, 2, 2);
     }
+    fine = (Q) => {
+      const rC = roofCol, rD = roofD, rL = roofL, hh = (a, bq) => (((a * 73856093) ^ (bq * 19349663)) >>> 0) % 11;
+      // roof: every tile gets a lit top-left edge, a curved shadow lip and the odd lighter or darker tile
+      for (let i = r0; i < roofH - 6; i++) {
+        const inset = Math.round((roofH - 6 - i) * 0.35) - (b.tower ? 10 : 0), rx = ox - 4 + inset, rw = W + 8 - inset * 2, row = Math.floor((i - r0) / 4), k = (i - r0) % 4;
+        for (let sx = rx + 3 + (row % 2) * 3, n = 0; sx < rx + rw - 5; sx += 6, n++) {
+          const v = hh(n + row * 7, row);
+          if (k === 0) { Q(shadeHex(rL, 30), sx + 0.5, i + 4, 3, 0.5); }
+          if (k === 1 && v < 3) Q(shadeHex(rC, 14), sx + 1, i + 4, 3, 1); else if (k === 1 && v > 8) Q(shadeHex(rC, -14), sx + 1, i + 4, 3, 1);
+          if (k === 2) { Q(shadeHex(rD, 20), sx + 1, i + 4.5, 4, 0.5); Q(shadeHex(rD, 20), sx, i + 4, 0.5, 0.5); Q(shadeHex(rD, 20), sx + 5, i + 4, 0.5, 0.5); }
+          if (k === 3) { Q(shadeHex(rD, -30), sx - 0.5, i + 4.5, 6, 0.5); }
+        }
+      }
+      Q(shadeHex(rL, 40), ox - 5.5, roofH - 3.5, W + 10, 0.5); Q(shadeHex(rD, -40), ox - 5.5, roofH - 0.5, W + 11, 0.5);
+      // wall under the eaves gets a soft cast shadow, plaster gets speckle and a hairline crack
+      for (let j = 0; j < 4; j++) Q('#a88858', ox, roofH + 7 + j * 0.5, W, 0.5);
+      for (let i = 0; i < W; i += 3) for (let j = 12; j < H - 8; j += 4) { const v = hh(i, j); if (v === 0) Q('#fff8e6', ox + i + 0.5, roofH + j, 1, 0.5); else if (v === 1) Q('#d8c29a', ox + i, roofH + j + 0.5, 0.5, 0.5); }
+      Q('#cdb68c', ox + 11.5, roofH + 22, 0.5, 3); Q('#cdb68c', ox + 12, roofH + 25, 1, 0.5);
+      // timber posts: wood grain streaks, a lit edge and knots; the beam gets a shadow below
+      for (const i of posts) { for (let j = 0; j < H - 6; j += 3) { Q('#5a3418', ox + i + 1 + (j % 2) * 0.5, roofH + j, 0.5, 2); Q('#b88a52', ox + i + 0.5, roofH + 1 + j, 0.5, 1); } Q('#3a2008', ox + i + 1, roofH + 15, 1, 0.5); Q('#3a2008', ox + i + 1.5, roofH + 15.5, 0.5, 0.5); }
+      Q('#ffd8a0', ox, roofH + 2.5, W, 0.5); Q('#3a2008', ox, roofH + 5, W, 0.5); for (let i = 0; i < W; i += 9) Q('#5a3418', ox + i, roofH + 3.5, 4, 0.5);
+      // windows: paper glow fading downward, a finer lattice, a dark inner frame and a sill shadow
+      for (let i = 10; i < W - 14; i += b.big ? 26 : 20) {
+        if (Math.abs(ox + i + 6 - cx) < 16) continue;
+        const wx = ox + i, wy = roofH + 13;
+        Q('#fff6d0', wx + 1, wy + 1, 10, 0.5); Q('#ffd878', wx + 1, wy + 7, 10, 0.5); Q('#f0c060', wx + 1, wy + 8, 10, 0.5);
+        Q('#c89a58', wx + 3.5, wy + 1, 0.5, 8); Q('#c89a58', wx + 8.5, wy + 1, 0.5, 8); Q('#c89a58', wx + 1, wy + 3, 10, 0.5); Q('#c89a58', wx + 1, wy + 7, 10, 0.5);
+        Q('#5a3418', wx - 0.5, wy - 0.5, 13, 0.5); Q('#ffffff', wx + 1, wy + 1.5, 1, 0.5); Q('#7a4a26', wx - 1.5, wy + 11.5, 15, 0.5); Q('#fff0d0', wx - 1.5, wy + 10, 15, 0.5);
+      }
+      // door: plank grain, iron hinges, a handle, curtain folds and a stone step
+      for (let q = 0; q < dh - 1; q += 3) for (let i = 1; i < dw; i += 4) Q('#a87444', dx + i + 1.5, dy + q + 0.5, 0.5, 1);
+      for (const hy of [6, dh - 6]) { Q('#2a2e38', dx, dy + hy, 3, 1); Q('#9aa0aa', dx, dy + hy, 3, 0.5); }
+      Q('#e0c070', cx + 2, dy + dh / 2 + 3, 1, 1); Q('#ffffff', cx + 2, dy + dh / 2 + 3, 0.5, 0.5);
+      for (let i = 0; i < dw + 2; i += 2) { Q(shadeHex(nc, -30), dx - 1 + i, dy + 2, 0.5, b.big ? 6 : 5); Q(shadeHex(nc, 40), dx - 1 + i + 1, dy + 1, 0.5, 2); }
+      Q(shadeHex(nc, -60), dx - 1, dy + (b.big ? 9.5 : 7.5), dw + 2, 0.5);
+      Q(shadeHex(th.stone, 40), dx - 4, base - 1.5, dw + 8, 0.5); Q(shadeHex(th.stoneD, -30), dx - 4, base - 0.5, dw + 8, 0.5);
+      // stone foundation: mortar lines and chips
+      for (let i = 0; i < W; i += 8) { Q(shadeHex(th.stoneD, -30), ox + i + 7, base - 5, 0.5, 4); Q(shadeHex(th.stone, 36), ox + i + 1.5, base - 4.5, 3, 0.5); Q(shadeHex(th.stoneD, -20), ox + i + 1, base - 1.5, 6, 0.5); }
+    };
+  }
+  if (ART > 1 && fine) {
+    const body = up2(c), x2 = body.getContext('2d'); x2.scale(ART, ART);
+    fine((col, px, py, bw = 0.5, bh = 0.5) => { x2.fillStyle = col; x2.fillRect(px, py, bw, bh); });
+    const img2 = outline2(body), iw = c.width + 2, ih = c.height + 2;
+    const out2 = document.createElement('canvas'); out2.width = (iw + 4) * ART; out2.height = (ih + 3) * ART;
+    const o2 = out2.getContext('2d'); o2.scale(ART, ART); o2.fillStyle = 'rgba(30,20,10,.22)'; o2.fillRect(3, ih - 2, iw - 2, 4); o2.fillRect(iw - 1, roofH + 2, 4, ih - roofH);
+    o2.drawImage(img2, 0, 0, iw, ih);
+    return { img: tagLogical(out2, iw + 4, ih + 3), ox: -ox - 1, oy: -(roofH + H) - 1 + 1 };
   }
   const img = outline(c, '#24160e');
   // soft ground shadow along the front of the building, painted after the outline so it stays see-through
