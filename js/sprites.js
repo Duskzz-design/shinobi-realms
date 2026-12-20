@@ -345,7 +345,7 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
     const Q = (col, px, py, w = 0.5, h = 0.5) => { if (!col) return; x2.fillStyle = col; x2.fillRect(px + 2, py + 1, w, h); };
     const lt = (cc, t) => mix(cc, '#ffffff', t), dk = (cc, t) => mix(cc, '#1a0f08', t);
     const plain = !BODY && !L.robe;
-    const faceOpen = plain && !covered && !(head && head.mask) && !L.mask && !L.glow;
+    const faceOpen = !BODY && !covered && !(head && head.mask) && !L.mask && !L.glow;
     if (faceOpen && front) {
       Q(dk(skin, 0.45), 5.5, 6.5, 3, 0.5); Q(dk(skin, 0.45), 9.5, 6.5, 3, 0.5);           // upper lids
       Q(eye, 5.5, 7, 0.5, 1.5); Q(eye, 11.5, 7, 0.5, 1.5);                                  // lashes at the outer corners
@@ -357,12 +357,12 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
       Q(dk(skin, 0.18), 12.5, 4, 0.5, 6.5); Q(lt(skin, 0.3), 4.5, 4, 0.5, 4);               // face shading
     }
     if (faceOpen && side) { Q(dk(skin, 0.45), 11, 6.5, 2, 0.5); Q(eye, 12.5, 7, 0.5, 1.5); Q('#ffffff', 11.5, 7.5, 0.5, 0.5); Q(dk(skin, 0.3), 14, 8.5, 1, 0.5); Q(mouth, 12, 10, 1.5, 0.5); Q(blush, 10.5, 9.5, 1, 0.5); }
-    if (plain && !covered && !back) { // hair strands: short light lines that follow the fringe, and darker roots
+    if (!BODY && !covered && !back) { // hair strands: short light lines that follow the fringe, and darker roots
       for (let k = 0; k < 6; k++) { const hx0 = (side ? 6 : 5) + k * 1.4, hy0 = 0.5 + (k % 3) * 0.5; Q(hairL, hx0, hy0, 0.5, 0.5); Q(hairL, hx0 + 0.5, hy0 + 0.5, 0.5, 0.5); Q(hairL, hx0 + 1, hy0 + 1, 0.5, 0.5); }
       Q(dk(hair, 0.3), side ? 6 : 5, 4.5, side ? 7 : 8, 0.5);
       if (front) { Q(hairL, 5.5, 2.5, 0.5, 2); Q(hairD, 12.5, 2, 0.5, 3); }
     }
-    if (plain && !covered && back) { for (let k = 0; k < 6; k++) { Q(hairL, 5.5 + k * 1.3, 2.5 + (k % 2), 0.5, 1.5); Q(hairD, 6 + k * 1.3, 5 + (k % 2), 0.5, 2); } }
+    if (!BODY && !covered && back) { for (let k = 0; k < 6; k++) { Q(hairL, 5.5 + k * 1.3, 2.5 + (k % 2), 0.5, 1.5); Q(hairD, 6 + k * 1.3, 5 + (k % 2), 0.5, 2); } }
     if (!chest && !L.robe && !BODY) { // cloth folds on the shirt, shoulder light and a stitched hem
       const a0 = tx0, a1 = tx0 + tw;
       Q(outL, a0 + 0.5, 12.5, tw - 1, 0.5);
@@ -388,6 +388,23 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
     if (L.mask === 'oni' && !back) { Q('#ff8a7a', 4.5, 4.5, 4, 0.5); Q('#6a1a14', 4.5, 11.5, 9, 0.5); Q('#ffffff', 7, 10.5, 0.5, 0.5); Q('#ffffff', 10.5, 10.5, 0.5, 0.5); Q('#ffe07a', 6.5, 7.5, 1.5, 0.5); Q('#ffe07a', 10.5, 7.5, 1.5, 0.5); }
     if (L.mask === 'cloth' && !back) { const mc = L.maskCol || '#3a3e48'; Q(lt(mc, 0.3), side ? 9 : 4.5, 9.5, side ? 5 : 8, 0.5); for (let k = 0; k < 4; k++) Q(dk(mc, 0.4), (side ? 10 : 6) + k * 1.5, 10.5, 0.5, 1); }
     if (head && head.hood && !back) { Q(lt(head.l, 0.4), 5.5, 0.5, 3, 0.5); Q(dk(head.d, 0.4), 4.5, 4.5, 9, 0.5); Q(dk(head.c, 0.35), 5, 7, 0.5, 4); Q(dk(head.c, 0.35), 12.5, 7, 0.5, 4); }
+    if (L.robe && !BODY) { // robes: long folds, a lit shoulder, a bright hem and a sash
+      const rD = dk(L.robe, 0.4), rL = lt(L.robe, 0.3), rLL = lt(L.robe, 0.5);
+      Q(rLL, tx0 + 0.5, 12.5, tw - 1, 0.5); Q(rD, tx0, 18.5, tw, 0.5);
+      for (let k = 0; k < 5; k++) { Q(rD, 5 + k * 1.8, 20 + (k % 2), 0.5, 4.5 - (k % 2)); Q(rL, 5.5 + k * 1.8, 19.5, 0.5, 3); }
+      Q(rLL, 4.5, 19.5, 0.5, 5); Q(rD, 13, 20, 0.5, 5.5); Q(rL, 5, 25.5, 8, 0.5); Q(dk(L.robe, 0.55), 4.5, 25, 9, 0.5);
+      if (!side) { Q(rD, 9, 13, 0.5, 5); Q(rD, 8, 14.5, 0.5, 3); Q(rD, 10, 14.5, 0.5, 3); Q(rL, 6, 14, 0.5, 3); }
+    }
+    if (BODY && !back) { // puppets, golems, shades and wraiths
+      if (L.body === 'puppet') { for (const [jx, jy] of [[2, 15], [15.5, 15], [5, 22], [12, 22], [8.5, 12.5]]) { Q('#3a2410', jx, jy, 1, 1); Q('#e0b27a', jx, jy, 0.5, 0.5); } Q('#3a2410', 5.5, 8.5, 0.5, 1.5); Q('#3a2410', 12, 8.5, 0.5, 1.5); Q('#ffffff', 6, 7.5, 0.5, 0.5); Q('#ffffff', 11, 7.5, 0.5, 0.5); Q('#3a2410', 8, 11, 2, 0.5); for (let k = 0; k < 5; k++) Q('#e0b27a', 4 + k * 2.4, 13.5, 0.5, 0.5); }
+      if (L.body === 'golem') { for (const [cx2, cy2] of [[5, 13], [11, 14], [7, 21], [12, 23], [4, 6]]) { Q('#4a4438', cx2, cy2, 0.5, 2); Q('#4a4438', cx2 + 0.5, cy2 + 1.5, 1, 0.5); } for (const [mx2, my2] of [[3, 12.5], [14, 13], [6, 24]]) { Q('#6aa04a', mx2, my2, 1.5, 0.5); Q('#8acc6a', mx2, my2 - 0.5, 0.5, 0.5); } Q('#c8c0ae', 5, 12.5, 3, 0.5); Q('#c8c0ae', 4.5, 3.5, 2, 0.5); Q('#ffe07a', 6.5, 7.5, 1.5, 0.5); Q('#ffe07a', 10.5, 7.5, 1.5, 0.5); }
+      if (L.body === 'shade') { for (let k = 0; k < 6; k++) { Q('#6a5a90', 4 + k * 2, 12.5 + (k % 3) * 3, 0.5, 2); Q('#14101e', 5 + k * 2, 14 + (k % 2) * 4, 0.5, 2); } Q('#6a5a90', 4.5, 5.5, 9, 0.5); Q('#ffffff', 6, 7, 0.5, 0.5); Q('#ffffff', 10, 7, 0.5, 0.5); }
+      if (L.body === 'wraith') { for (let k = 0; k < 7; k++) { Q('#ffffff', 4 + k * 1.8, 13 + (k % 3) * 3, 0.5, 1.5); Q('#9fc4d8', 5 + k * 1.8, 20 + (k % 2) * 3, 0.5, 2.5); } Q('#ffffff', 4.5, 4.5, 3, 0.5); Q('#7cc4ff', 6, 7.5, 2, 0.5); Q('#7cc4ff', 10, 7.5, 2, 0.5); }
+    }
+    if (L.glow) { // magical aura: bright motes drifting around the body
+      for (let k = 0; k < 9; k++) { const gx = 2 + ((k * 7) % 15), gy = 4 + ((k * 5) % 21); Q(L.glow, gx, gy, 0.5, 0.5); if (k % 2) Q(lt(L.glow, 0.6), gx + 0.5, gy - 0.5, 0.5, 0.5); }
+      Q(lt(L.glow, 0.4), tx0 - 0.5, 14, 0.5, 4); Q(lt(L.glow, 0.4), tx0 + tw, 14, 0.5, 4);
+    }
     if (chest && !L.robe && !BODY && !chest.cape) { // armour: a bright top edge, rivets, a gloss streak and a dark underside
       const cl = chest.l || lt(chest.c, 0.3), cd = chest.d || dk(chest.c, 0.4);
       Q(lt(cl, 0.45), tx0 + 0.5, 12.5, tw - 1, 0.5); Q(cd, tx0 + 0.5, 18.5, tw - 1, 0.5);
@@ -485,7 +502,7 @@ export function ninjaSprite(look, dir, frame) {
 export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
   const k = kind + tint + frame + v;
   if (cache.has(k)) return cache.get(k);
-  if (kind === 'beast_snake' && v === 'giant') { const g = hd(giantSerpent(tint, frame)); cache.set(k, g); return g; }
+  if (kind === 'beast_snake' && v === 'giant') { const g = giantDetail(giantSerpent(tint, frame, true), tint, frame); cache.set(k, g); return g; }
   const c = document.createElement('canvas'); c.width = 30; c.height = 24;
   const x = c.getContext('2d');
   const P = (col, px, py, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(px, py, w, h); };
@@ -582,7 +599,7 @@ function beastDetail(c, kind, v, t) {
 }
 function mixC(a, b, t) { return mix(a, b, t); }
 // Venomfang: a giant coiled serpent with a hood, fangs and glowing eyes (drawn big, not scaled)
-function giantSerpent(tint, frame) {
+function giantSerpent(tint, frame, raw) {
   const c = document.createElement('canvas'); c.width = 50; c.height = 44;
   const x = c.getContext('2d');
   const P = (col, px, py, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(px, py, w, h); };
@@ -604,6 +621,7 @@ function giantSerpent(tint, frame) {
   P('#c6ff5a', 12, 4 + b, 3, 2); P('#1b1424', 13, 4 + b, 1, 2); P('#c6ff5a', 20, 4 + b, 3, 2); P('#1b1424', 21, 4 + b, 1, 2);
   P(DD, 13, 8 + b, 9, 1); P('#fff4dc', 14, 9 + b, 1, 3); P('#fff4dc', 20, 9 + b, 1, 3); P('#c6ff5a', 14, 12 + b, 1, 1); P('#c6ff5a', 20, 12 + b, 1, 1);
   P('#c43c32', 17, 9 + b, 1, 4); P('#c43c32', 16, 13 + b, 1, 1); P('#c43c32', 18, 13 + b, 1, 1);
+  if (raw) return c;
   return outline(c);
 }
 
@@ -627,4 +645,17 @@ export function emblem(village, size = 48) {
   const s = document.createElement('canvas'); s.width = size; s.height = size;
   const sx = s.getContext('2d'); sx.imageSmoothingEnabled = false; sx.drawImage(o, 0, 0, size, size);
   return s;
+}
+
+// Option C: the giant serpent gets scales, a glossy back, hood shading and glowing eyes at half-pixel detail.
+function giantDetail(c, tint, frame) {
+  if (ART < 2) return hd(outline(c));
+  const body = up2(c), x2 = body.getContext('2d'); x2.scale(ART, ART);
+  const Q = (col, px, py, w = 0.5, h = 0.5) => { x2.fillStyle = col; x2.fillRect(px, py, w, h); };
+  const L = shade(tint, 36), LL = shade(tint, 70), D = shade(tint, -36), DD = shade(tint, -64), b = frame ? 1 : 0;
+  for (let yy = 26; yy < 41; yy += 2) for (let xx = 8 + ((yy / 2) % 2) * 1.5; xx < 44; xx += 3) { Q(L, xx, yy, 0.5, 0.5); Q(D, xx + 0.5, yy + 0.5, 0.5, 0.5); }
+  for (let xx = 10; xx < 44; xx += 4) Q(LL, xx, 27.5, 1.5, 0.5);
+  Q(LL, 12.5, 3 + b, 4, 0.5); Q('#ffffff', 13, 4 + b, 0.5, 0.5); Q('#ffffff', 21, 4 + b, 0.5, 0.5); Q('#eaffa0', 12, 5.5 + b, 3, 0.5); Q('#eaffa0', 20, 5.5 + b, 3, 0.5);
+  Q('#ffffff', 14, 9 + b, 0.5, 2); Q('#ffffff', 20, 9 + b, 0.5, 2); Q(LL, 9, 11 + b, 0.5, 5); Q(DD, 24.5, 12 + b, 0.5, 6);
+  return tagLogical(outline2(body), 50 + 2, 44 + 2);
 }
