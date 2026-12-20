@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.12';
+export const VERSION = '0.48.0';
 
 export const CHANGES = [
+  { v: '0.48.0', date: '20 Dec 2026', title: 'Livelier fights', items: [
+    '<b>💥 Hits you can feel:</b> every hit now throws sparks and an impact ring in the jutsu colour, bigger on crits, and the ninja who is hit is shoved back and settles.',
+    '<b>⚔️ Melee strikes:</b> ninjas step back to wind up, then lunge, with a slash arc where the strike lands.',
+    '<b>🔥 Jutsu trails:</b> spells leave fire embers, water drops, wind streaks, earth chips or lightning zig-zags behind them.',
+  ] },
   { v: '0.47.12', date: '20 Dec 2026', title: 'Shop front fixes', items: [
     '<b>🔧 Shop fronts:</b> removed speckle from shop signs, and the plank marks that showed through the door curtain.',
   ] },

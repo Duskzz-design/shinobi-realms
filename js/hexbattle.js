@@ -89,7 +89,7 @@ export function battleView(root, char, cfg) {
   let sel = null, hover = null, busy = false, alive = true, tab = null, t = 0;
   // test server only (?netdebug): lets the automated play-tests drive a fight through the normal server path
   if (net.IS_TEST && new URLSearchParams(location.search).has('netdebug')) window.__hx = { G, MY, get eng() { return eng; }, get busy() { return busy; }, me, foes, send: (a) => send(a) };
-  const fx = { floats: [], proj: null, flash: null, anim: {} };
+  const fx = { floats: [], proj: null, flash: null, anim: {}, parts: [] };
   const mine = () => me().moves.filter((id) => id !== 'focus' && id !== 'guard' && !G.MOVES[id]?.counter);
   const styles = () => [...new Set(mine().map((id) => G.MOVES[id].style))].sort((a, b) => Object.keys(STYLE_INFO).indexOf(a) - Object.keys(STYLE_INFO).indexOf(b));
   tab = styles()[0] || 'taijutsu';
@@ -357,7 +357,7 @@ export function battleView(root, char, cfg) {
         else {
           const to = ev.at || [u.c, u.r];
           if (m.range[1] <= 1 && !m.aoe) { fx.anim[ev.who] = t; fx.lunge = { who: ev.who, to: [tgt.c, tgt.r], start: t }; await pause(260); fx.lunge = null; }
-          else if (m.range[1] > 0) await shoot([u.c, u.r], to, col, ev.style === 'bukijutsu' ? 'blade' : ev.style === 'genjutsu' ? 'swirl' : 'orb', !!ev.aoe);
+          else if (m.range[1] > 0) await shoot([u.c, u.r], to, col, ev.style === 'bukijutsu' ? 'blade' : ev.style === 'genjutsu' ? 'swirl' : 'orb', !!ev.aoe, ev.element);
           if (ev.aoe) { fx.flash = { at: to, r: ev.aoe, col, life: 22 }; await pause(200); }
         }
         if (ev.focus) { float(ev.who, `+${ev.focus} 💪💧`, '#7cc4ec'); lg.push(`+${ev.focus} stamina and chakra`); }
@@ -372,7 +372,7 @@ export function battleView(root, char, cfg) {
           if (hit.dispelled) { float(hit.who, hit.dispelled.length ? '🚫 Dispelled!' : '🚫 Nothing to dispel', '#e0a0ff'); const v = unit(hit.who); v.effects = (v.effects || []).filter((x) => !hit.dispelled.includes(x.k)); continue; }
           if (!hit.hit) { sfx('miss'); float(hit.who, hit.dodge ? 'DODGE' : 'MISS', hit.dodge ? '#9fe0a0' : '#c9ccd4'); lg.push(hit.dodge ? `${whoN(hit.who)} dodged` : `missed ${hit.who === MY ? 'you' : whoN(hit.who)}`); continue; }
           sfx(hit.crit ? 'crit' : 'hit');
-          const v = unit(hit.who); v.hp = Math.max(0, v.hp - hit.dmg); fx.hurt = { who: hit.who, start: t };
+          const v = unit(hit.who); v.hp = Math.max(0, v.hp - hit.dmg); fx.hurt = { who: hit.who, start: t, from: ev.who, crit: !!hit.crit }; hitFx(hit.who, col, hit.crit, ev.element);
           if (hit.absorbed) { float(hit.who, `🫧 -${hit.absorbed}`, '#7cc4ff', 28); if (hit.shieldBroken) { v.effects = (v.effects || []).filter((x) => x.k !== 'shield'); setTimeout(() => float(hit.who, '🫧 Barrier broken', '#7cc4ff', 40), 250); } }
           if (hit.moved) { v.c = hit.moved[0]; v.r = hit.moved[1]; fx.anim[hit.who] = t; }
           if (hit.slam) setTimeout(() => float(hit.who, `💥 Slam! -${hit.slam}`, '#ffb04a', 40), 300);
@@ -421,10 +421,25 @@ export function battleView(root, char, cfg) {
       } else if (ev.t === 'end') { if (!eng.raid) fx.dead = ev.winner === 'a' ? 'b' : 'a'; sfx((eng.raid ? ev.winner === team() : fx.dead !== MY) ? 'win' : 'lose'); fx.deadAt = t; await pause(1500); }
     }
   }
-  function shoot(from, to, col, kind, big) {
+  // ---------- hit and spell particles (v0.48.0): sparks on every hit, element trails behind spells, a slash arc on melee hits ----------
+  const hf = (v) => Math.round(v * 2) / 2; // half-pixel steps (the board is drawn at twice the detail)
+  function burst(x, y, col, n, speed = 1.6, kind = 'spark', up = 0) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = (0.4 + Math.random()) * speed; fx.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - up, g: kind === 'water' ? 0.12 : kind === 'earth' ? 0.14 : kind === 'fire' ? -0.05 : 0.04, life: 14 + Math.random() * 12, max: 26, col, kind }); }
+  }
+  const ELKIND = { fire: 'fire', water: 'water', wind: 'wind', earth: 'earth', lightning: 'bolt' };
+  const trail = (pr) => { // a few particles behind the flying spell, shaped by its element
+    const kd = ELKIND[pr.el] || 'spark', c = pr.col;
+    fx.parts.push({ x: pr.cx, y: pr.cy, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, g: kd === 'water' ? 0.1 : kd === 'fire' ? -0.08 : 0.02, life: 10 + Math.random() * 6, max: 16, col: kd === 'wind' ? '#e8f4ff' : kd === 'bolt' ? '#fff4a0' : c, kind: kd, tr: 1 });
+  };
+  const hitFx = (who, col, crit, el) => { // the impact itself
+    const v = unit(who); if (!v) return; const [x, y] = hx(v.c, v.r); const kd = ELKIND[el] || 'spark';
+    burst(x, y - 8, '#ffffff', crit ? 8 : 4, 1.4); burst(x, y - 8, col, crit ? 16 : 9, crit ? 2.4 : 1.7, kd, 0.5);
+    fx.parts.push({ x, y: y - 8, vx: 0, vy: 0, g: 0, life: crit ? 12 : 8, max: crit ? 12 : 8, col: crit ? '#ffe07a' : '#ffffff', kind: 'ring', r0: crit ? 10 : 6 });
+  };
+  function shoot(from, to, col, kind, big, el) {
     return new Promise((res) => {
       let fin = false; const done = () => { if (!fin) { fin = true; if (fx.proj && fx.proj.done === done) fx.proj = null; res(); } };
-      const [x0, y0] = hx(...from), [x1, y1] = hx(...to); fx.proj = { x0, y0: y0 - 10, x1, y1: y1 - 10, k: 0, col, kind, big, done };
+      const [x0, y0] = hx(...from), [x1, y1] = hx(...to); fx.proj = { x0, y0: y0 - 10, x1, y1: y1 - 10, k: 0, col, kind, big, done, el, cx: x0, cy: y0 - 10 };
       setTimeout(done, document.hidden ? 0 : 700);
     });
   }
@@ -522,7 +537,15 @@ export function battleView(root, char, cfg) {
       if (US !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(US, US); ctx.translate(-x, -y); }
       if (th.rock) { rock(x, y, th.c, th.r); if (US !== 1) ctx.restore(); continue; }
       const u = th.u, foeU = Object.values(eng.units).filter((x) => x.team !== u.team && x.hp > 0).sort((p, q) => G.dist([u.c, u.r], [p.c, p.r]) - G.dist([u.c, u.r], [q.c, q.r]))[0] || u;
-      if (fx.lunge && fx.lunge.who === th.id) { const [tx, ty] = hx(...fx.lunge.to), k = Math.sin(Math.min(1, (t - fx.lunge.start) / 14) * Math.PI) * 0.45; x += (tx - x) * k; y += (ty - y) * k; }
+      if (fx.lunge && fx.lunge.who === th.id) { // wind-up (a small step back), then a fast strike with a slash arc where it lands
+        const [tx, ty] = hx(...fx.lunge.to), pp = Math.min(1, (t - fx.lunge.start) / 16), k = pp < 0.3 ? -0.14 * Math.sin(pp / 0.3 * Math.PI) : 0.5 * Math.sin((pp - 0.3) / 0.7 * Math.PI);
+        x += (tx - x) * k; y += (ty - y) * k;
+        if (pp > 0.55 && !fx.lunge.slashed) { fx.lunge.slashed = 1; fx.parts.push({ x: tx, y: ty - 8, vx: 0, vy: 0, g: 0, life: 9, max: 9, col: '#ffffff', kind: 'slash', ang: Math.atan2(ty - y, tx - x) }); }
+      }
+      if (fx.hurt && fx.hurt.who === th.id && t - fx.hurt.start < 10) { // knock-back: a shove away from the attacker that settles back
+        const af = fx.hurt.from && eng.units[fx.hurt.from], pk = (1 - (t - fx.hurt.start) / 10), dxx = af ? Math.sign(x - hx(af.c, af.r)[0]) || 1 : 1;
+        x += dxx * (fx.hurt.crit ? 4 : 2.5) * pk * pk; y -= Math.sin(pk * Math.PI) * (fx.hurt.crit ? 2 : 1);
+      }
       const hurt = fx.hurt && fx.hurt.who === th.id && t - fx.hurt.start < 16;
       const dir = foeU.c < u.c || (foeU.c === u.c && th.id === 'b') ? 1 : 2;
       const moving = fx.anim[th.id] && t - fx.anim[th.id] < 8;
@@ -568,7 +591,25 @@ export function battleView(root, char, cfg) {
       if (pr.kind === 'blade') { ctx.save(); ctx.translate(x, y); ctx.rotate(t / 2); ctx.fillRect(-4, -1, 8, 2); ctx.fillRect(-1, -4, 2, 8); ctx.restore(); }
       else if (pr.kind === 'swirl') { ctx.strokeStyle = pr.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 5, t / 3, t / 3 + 4); ctx.stroke(); }
       else { const s = pr.big ? 6 : 4; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(x - 1, y - 2, 2, 2); }
+      pr.cx = x; pr.cy = y; trail(pr); trail(pr);
       if (pr.k >= 1) { fx.proj = null; pr.done(); }
+    }
+    if (fx.parts.length) { // spark, element and slash particles
+      fx.parts = fx.parts.filter((q) => --q.life > 0).slice(-160);
+      for (const q of fx.parts) {
+        const a = Math.min(1, q.life / (q.max * 0.6)); ctx.globalAlpha = a;
+        if (q.kind === 'ring') { ctx.strokeStyle = q.col; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, q.r0 * (1 - q.life / q.max) + 2, 0, 7); ctx.stroke(); continue; }
+        if (q.kind === 'slash') { ctx.strokeStyle = q.col; ctx.lineWidth = 1.5; const pg = 1 - q.life / q.max; ctx.beginPath(); ctx.arc(q.x, q.y, 9, q.ang - 1.2 + pg * 2.2, q.ang - 0.6 + pg * 2.2); ctx.stroke(); ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(q.x, q.y, 10.5, q.ang - 1.2 + pg * 2.2, q.ang - 0.7 + pg * 2.2); ctx.stroke(); continue; }
+        q.x += q.vx; q.y += q.vy; q.vy += q.g; q.vx *= 0.96;
+        ctx.fillStyle = q.col;
+        if (q.kind === 'wind') ctx.fillRect(hf(q.x), hf(q.y), 2.5, 0.5);
+        else if (q.kind === 'bolt') { ctx.fillRect(hf(q.x), hf(q.y), 0.5, 2); ctx.fillRect(hf(q.x + 0.5), hf(q.y + 1.5), 1.5, 0.5); }
+        else if (q.kind === 'water') { ctx.fillRect(hf(q.x), hf(q.y), 1, 1.5); ctx.fillStyle = '#ffffff'; ctx.fillRect(hf(q.x), hf(q.y), 0.5, 0.5); }
+        else if (q.kind === 'earth') ctx.fillRect(hf(q.x), hf(q.y), 1.5, 1.5);
+        else if (q.kind === 'fire') { ctx.fillRect(hf(q.x), hf(q.y), 1, 1); ctx.fillStyle = '#ffe07a'; ctx.fillRect(hf(q.x), hf(q.y), 0.5, 0.5); }
+        else ctx.fillRect(hf(q.x), hf(q.y), q.tr ? 1 : 1.5, q.tr ? 1 : 0.5 + (q.life % 2));
+      }
+      ctx.globalAlpha = 1;
     }
     ctx.textAlign = 'center';
     if (fx.embers) { fx.embers = fx.embers.filter((e) => e.life-- > 0); for (const e of fx.embers) { ctx.globalAlpha = e.life / 30; ctx.fillStyle = e.col; ctx.fillRect(Math.round(e.x + Math.sin(e.life / 4) * 2), Math.round(e.y - (30 - e.life) * 1.2), 1, 2); } ctx.globalAlpha = 1; }
