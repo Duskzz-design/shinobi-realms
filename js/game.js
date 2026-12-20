@@ -29,6 +29,7 @@ import { openHome } from './homeui.js';
 import { openXmas } from './xmas.js';
 import { setupEvents, festivePopup, askHeard } from './events.js';
 import * as presence from './presence.js';
+import { openBook, LESSON_PAGES } from './book.js';
 import { ART } from './art.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 import { openMissionBoard, openTraining, runBattle, openExamHall } from './battle.js';
@@ -489,7 +490,7 @@ export async function enterWorld(app, char, hooks) {
   const watcher = craftWatcher(char, { onChange: () => refreshPlate(), chip: root.querySelector('#craftChip') });
   if (net.isOffline() || (net.IS_TEST && new URLSearchParams(location.search).has('netdebug'))) window.__game = { startBattle: (m) => startBattle(m), board: () => openMissionBoard(root, char, startBattle), char, exam: () => startExam(), hall: () => openExamHall(root, char, startExam, startLesson), map: (f) => worldMap(f), shop: (t) => shop(t), library: () => openLibrary(root, char, () => refreshPlate()), market: () => openMarket(root, char, () => refreshPlate()), hospital: () => openHospital(root, char, () => refreshPlate()), ramen: () => openRamen(root, char, () => refreshPlate()), gather: (sp) => openGather(root, char, sp, { onChange: () => refreshPlate() }), gear: () => gear(), tower: (t) => kageTower(t), war: (id) => warAt(id), lesson: (id) => startLesson(id), guide: () => guide, handbook: (p) => handbook(p), click: (x, y) => { const sp = spotAt(x, y); sp ? goTo(sp.x, sp.y, sp) : goTo(x, y); }, me };
   function startExam() { startBattle(null, () => net.startExam()); }
-  function startLesson(id) { startBattle(null, () => net.startLesson(id)); }
+  function startLesson(id) { const go = () => startBattle(null, () => net.startLesson(id)); LESSON_PAGES[id] ? openBook(root, { ids: LESSON_PAGES[id], title: 'Before you spar', cta: 'Start the lesson', onDone: go, onSkip: go }) : go(); }
   let warReturn = null; // reopen the war camp after a war duel
   function warCamp(war, name) {
     path = []; dest = null; warReturn = { war, name };

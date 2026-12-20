@@ -9,7 +9,8 @@ import { fillTextPx, EMOJI_RE, crispBody, crispTitle } from './pixemoji.js';
 import { gearIconHTML } from './itemicons.js';
 import { numbersInHeadingFont } from './numfont.js';
 import * as G from './engine.js';
-import { coachWanted, coachTip, helpSheetHTML, setCoachOff } from './coach.js';
+import { coachWanted, coachTip, setCoachOff } from './coach.js';
+import { openBook } from './book.js';
 import { ninjaSprite, beastSprite, lookOf } from './sprites.js';
 import { enemyLook, beastVariant } from './enemylooks.js';
 import { MATERIALS } from './crafting.js';
@@ -187,7 +188,7 @@ export function battleView(root, char, cfg) {
     coachBox.innerHTML = `<div>💡 ${t.html}${t.extra ? `<div class="cx">${t.extra}</div>` : ''}</div><button data-off title="Hide tips">Got it</button>`; coachBox.hidden = false;
   }
   coachBox.addEventListener('click', (ev) => { if (ev.target.closest('[data-off]')) { setCoachOff(); coachOn = false; coachBox.hidden = true; } });
-  el.querySelector('.hx-help').onclick = () => { const sh = h(`<div class="ov coach-ov">${helpSheetHTML()}</div>`); sh.querySelector('[data-x]').onclick = () => sh.remove(); sh.onclick = (ev) => { if (ev.target === sh) sh.remove(); }; el.appendChild(sh); };
+  el.querySelector('.hx-help').onclick = () => openBook(el);
   function say(html) { info.innerHTML = html; }
   function idleInfo() {
     if (me().hp <= 0) return say('You are down. Cheer on your team!');
@@ -195,7 +196,7 @@ export function battleView(root, char, cfg) {
     const p = me();
     if (G.hasStatus(p, 'root')) return say(`🌿 You are <b>rooted</b> and cannot move this turn. Use a technique or end your turn.`);
     const here = G.terrainAt(eng, p.c, p.r);
-    say(`<b>Tap a blue hex</b> to move (1 AP each, 💧 water 2), or <b>pick a technique</b> below. You have <b>${p.ap} AP</b>.${here ? `<br><small>${G.TERRAIN[here].icon} You stand in <b>${G.TERRAIN[here].label.toLowerCase()}</b>: ${esc(G.TERRAIN[here].desc)}</small>` : ''}`);
+    say(`<b>Tap a yellow hex</b> to move (1 AP each, 💧 blue water costs 2), or <b>pick a technique</b> below. You have <b>${p.ap} AP</b>.${here ? `<br><small>${G.TERRAIN[here].icon} You stand in <b>${G.TERRAIN[here].label.toLowerCase()}</b>: ${esc(G.TERRAIN[here].desc)}</small>` : ''}`);
   }
   let pvTarget = null;
   const aimAt = () => pvTarget && pvTarget.hp > 0 ? pvTarget : foes().sort((a, b) => G.dist([me().c, me().r], [a.c, a.r]) - G.dist([me().c, me().r], [b.c, b.r]))[0] || foe();
@@ -503,7 +504,7 @@ export function battleView(root, char, cfg) {
       const ter = G.terrainAt(eng, c, r);
       if (ter) terrainHex(ter, x, y, c, r);
       hexPath(ctx, x, y, S - 1.5);
-      if (reach && reach.has(k) && reach.get(k).cost > 0) { ctx.fillStyle = 'rgba(70,170,255,.42)'; ctx.fill(); ctx.strokeStyle = 'rgba(200,236,255,.85)'; ctx.lineWidth = 1; ctx.stroke(); }
+      if (reach && reach.has(k) && reach.get(k).cost > 0) { ctx.fillStyle = 'rgba(255,238,120,.5)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,230,.95)'; ctx.lineWidth = 1.5; ctx.stroke(); if (ter === 'water') { ctx.fillStyle = '#10305a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💧2', x, y); } }
       if (m && myTurn && m.target !== 'self' && m.range[1] > 0 && G.canHitFrom(eng, m, [p.c, p.r], [c, r])) { ctx.fillStyle = 'rgba(255,140,30,.5)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,220,150,.8)'; ctx.lineWidth = 1; ctx.stroke(); }
       if (aoe && G.dist(aoe.at, [c, r]) <= aoe.r) { ctx.fillStyle = 'rgba(230,50,40,.35)'; ctx.fill(); }
       if (fx.flash && G.dist(fx.flash.at, [c, r]) <= fx.flash.r) { ctx.globalAlpha = fx.flash.life / 22; ctx.fillStyle = fx.flash.col; ctx.fill(); ctx.globalAlpha = 1; }

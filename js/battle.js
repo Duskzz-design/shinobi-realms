@@ -5,6 +5,7 @@ import { hpFrac, hpBarHTML } from './ramen.js';
 import { injuredLeft, mmss } from './hospital.js';
 import { VILLAGES } from './sprites.js';
 import * as G from './engine.js';
+import { openBook } from './book.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -69,8 +70,9 @@ export async function openMissionBoard(root, char, onPick) {
 
 // ---------- academy: rank exams ----------
 export async function openExamHall(root, char, onStart, onLesson = null, startTab = null) {
-  const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Academy</h3><div class="ttabs"><button data-tab="lessons">🥋 Sparring lessons</button><button data-tab="exam">📜 Rank exam</button></div><div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
+  const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Academy</h3><button class="btn small" data-book style="width:100%;margin-bottom:6px">📖 Fighting Book: how to fight</button><div class="ttabs"><button data-tab="lessons">🥋 Sparring lessons</button><button data-tab="exam">📜 Rank exam</button></div><div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
   el.querySelector('[data-x]').onclick = () => el.remove();
+  el.querySelector('[data-book]').onclick = () => openBook(root);
   el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
   const done = char.lessons_done || [];
   let tab = startTab || (char.rank === 'Academy Student' && done.length < 5 ? 'lessons' : 'exam');

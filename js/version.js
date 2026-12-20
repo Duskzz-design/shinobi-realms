@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.0';
+export const VERSION = '0.47.1';
 
 export const CHANGES = [
+  { v: '0.47.1', date: '20 Dec 2026', title: 'Fighting Book, yellow walk hexes, weaker sparring partners', items: [
+    '<b>📖 Fighting Book:</b> a flip-through book at the Academy (and behind the ? button in every fight) explains the goal, AP, moving, attacking, chakra, elements, cover and status icons. Before each sparring lesson it recaps just the pages that lesson needs.',
+    '<b>🟡 Clearer moving:</b> hexes you can walk to now glow yellow instead of blue, so they are not mistaken for the blue water, which now says it costs 2 AP.',
+    '<b>🥋 Weaker partners:</b> sparring partners in Lessons 1 to 4 are weaker still, and Lesson 5 is only slightly easier than an average ninja.',
+  ] },
   { v: '0.47.0', date: '20 Dec 2026', title: 'Easier Academy and a fight coach for new ninjas', notice: true, items: [
     '<b>🥋 Easier Academy:</b> the sparring partners in Lessons 2 to 5 are weaker, and the first Academy and Genin missions are gentler, so a new ninja should win almost every time.',
     '<b>💡 Fight coach:</b> in your first fights a small yellow card tells you the one next thing to do (walk closer, attack, end your turn, use Focus) and how your element matches up. Press Got it to hide it.',
