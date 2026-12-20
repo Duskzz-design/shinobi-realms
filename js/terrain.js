@@ -1,6 +1,6 @@
 // Pixel-art battlefields: per-biome hex tiles (pixel-perfect, bevelled), scenery around the grid, and obstacles.
 import { outline } from './sprites.js';
-import { ART } from './art.js';
+import { ART, hd } from './art.js';
 
 // base: 3 tile shades; L/D: bevel light/dark; grout: gaps between tiles; out: ground beyond the grid;
 // tex: texture pixel colours; deco: accent pixels (flowers, pebbles...); prop: scenery kind around the edge; rock: obstacle style
@@ -76,7 +76,7 @@ export function paintTerrain(biome, centres, s, hw, W, H, seed = 7) {
   const sprite = PROPS[B.prop];
   if (sprite) for (let k = 0; k < 90; k++) {
     const img = sprite(R), a = Math.round(R() * W) - 6, b = Math.round(R() * H) - 8;
-    if (free(a - 2, b, img.width + 4, img.height + 2)) x.drawImage(img, a, b);
+    if (free(a - 2, b, img.width + 4, img.height + 2)) x.drawImage(img, a, b, img.width, img.height);
   }
   return cv;
 }
@@ -127,7 +127,7 @@ function fineDetail(x, P, B, biome, centres, own, W, H, R, shade, s, hw) {
 }
 
 // ---------- scenery props (small, outlined) ----------
-function spr(w, h, draw, ol = '#1c1410') { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return outline(c, ol); }
+function spr(w, h, draw, ol = '#1c1410') { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return hd(outline(c, ol)); }
 const R_ = (x, col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
 const cacheP = {};
 const variants = (key, n, make) => (R) => { const arr = cacheP[key] || (cacheP[key] = Array.from({ length: n }, (_, i) => make(i))); return arr[(R() * n) | 0]; };

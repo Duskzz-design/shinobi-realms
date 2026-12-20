@@ -23,7 +23,7 @@ export function hd(src) {
     if (b === d && b !== a && d !== c) e3 = d;
     out[(2 * j) * w + 2 * i] = e0; out[(2 * j) * w + 2 * i + 1] = e1; out[(2 * j + 1) * w + 2 * i] = e2; out[(2 * j + 1) * w + 2 * i + 1] = e3;
   }
-  const solid = (i, j) => i >= 0 && j >= 0 && i < w && j < h && (out[j * w + i] >>> 24) > 0;
+  const solid = (i, j) => i >= 0 && j >= 0 && i < w && j < h && (out[j * w + i] >>> 24) >= 200; // soft shadows (see-through) do not count as the body
   const run = (i, j, di, dj) => { for (let n = 1; n <= 3; n++) if (!solid(i + di * n, j + dj * n)) return n; return 9; };
   const px = new Uint8ClampedArray(out.buffer.slice(0)), res = new Uint32Array(px.buffer);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {

@@ -452,7 +452,7 @@ export function battleView(root, char, cfg) {
       }
     }
   }
-  function rock(x, y, c, r) { const img = obstacleSprite(biome, (c * 7 + r * 3) % 2); ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y + 7 - img.height)); }
+  function rock(x, y, c, r) { const img = obstacleSprite(biome, (c * 7 + r * 3) % 2); ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y + 7 - img.height), img.width, img.height); }
   // The arena is drawn on a 320x200 art grid, but the canvas itself matches the real screen pixels:
   // sprites stay pixel-art (nearest-neighbour), while numbers and names are drawn sharp at full resolution.
   function fitCanvas() {

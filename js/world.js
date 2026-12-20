@@ -1,5 +1,6 @@
 // Village maps: tile grid, collision, props, and pixel-art rendering per village theme.
 import { outline } from './sprites.js';
+import { hd } from './art.js';
 import { drawText, textWidth } from './pixfont.js';
 
 export const T = 16;
@@ -106,7 +107,7 @@ export function buildWorld(village, opts = {}) {
   const spots = BUILDINGS.filter((b) => b.name).map((b) => ({ id: b.id, name: b.name, x: (b.x + b.w / 2) * T, y: (b.y + b.h) * T + 10 }));
   spots.push({ id: 'gate', name: 'Village Gate', x: 24 * T, y: (MH - 3) * T });
   const groundCanvas = paintGround(ground, decor, th);
-  props.forEach((p) => (p.img = propSprite(p, th, village)));
+  props.forEach((p) => { const r = propSprite(p, th, village); if (r && r.img) r.img = hd(r.img); p.img = r; });
   return { village, th, ground, solid, props, spots, groundCanvas, spawn: { x: 24 * T, y: 25 * T } };
 }
 
