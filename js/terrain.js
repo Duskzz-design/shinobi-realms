@@ -82,47 +82,71 @@ export function paintTerrain(biome, centres, s, hw, W, H, seed = 7) {
 }
 
 
-// Option C detail pass: half-pixel bevels, grain, blades, cracks. Everything is drawn in logical units with 0.5 steps.
+// Option C hand-painted tile pass (half-pixel steps, high contrast): two-step bevels, soft light across each tile,
+// dune ripples, pebbles with cast shadows, grass tufts, wood grain, cracked slabs. Everything is placed by a seeded generator.
 function fineDetail(x, P, B, biome, centres, own, W, H, R, shade, s, hw) {
   const o = (px, py) => (px < 0 || py < 0 || px >= W || py >= H ? -1 : own[py * W + px]);
-  // soft two-step bevel: a half-pixel highlight just inside the lit edge, a half-pixel shadow just inside the dark edge
+  const lite = (c, t) => mix(c, '#fff6d8', t), dark = (c, t) => mix(c, '#3a1c0a', t);
+  // 1. two-step bevel: bright rim + soft step on the lit edges, deep rim + soft step on the shaded edges
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-    const i = o(px, py); if (i < 0) continue;
-    const base = shade[i];
-    if (o(px, py - 1) === i && o(px, py - 2) !== i) P(mix(base, B.L, 0.5), px, py, 1, 0.5);
-    if (o(px - 1, py) === i && o(px - 2, py) !== i) P(mix(base, B.L, 0.4), px, py, 0.5, 1);
-    if (o(px, py + 1) === i && o(px, py + 2) !== i) P(mix(base, B.D, 0.45), px, py + 0.5, 1, 0.5);
-    if (o(px + 1, py) === i && o(px + 2, py) !== i) P(mix(base, B.D, 0.4), px + 0.5, py, 0.5, 1);
+    const i = o(px, py); if (i < 0) continue; const base = shade[i];
+    const up1 = o(px, py - 1) !== i, up2 = o(px, py - 2) !== i, lf1 = o(px - 1, py) !== i, lf2 = o(px - 2, py) !== i;
+    const dn1 = o(px, py + 1) !== i, dn2 = o(px, py + 2) !== i, rt1 = o(px + 1, py) !== i, rt2 = o(px + 2, py) !== i;
+    if (up1 || lf1) P(lite(base, 0.7), px, py + (up1 ? 0 : 0), 1, 1);
+    else if (up2 || lf2) { P(lite(base, 0.35), px, py, 1, 0.5); P(lite(base, 0.18), px, py + 0.5, 1, 0.5); }
+    if (dn1 || rt1) P(dark(base, 0.5), px, py, 1, 1);
+    else if (dn2 || rt2) { P(dark(base, 0.3), px, py + 0.5, 1, 0.5); P(dark(base, 0.15), px, py, 1, 0.5); }
   }
-  // fine noise on the ground beyond the grid
-  for (let k = 0; k < W * H / 5; k++) { const a = ((R() * W * 2) | 0) / 2, b = ((R() * H * 2) | 0) / 2; if (o(Math.floor(a), Math.floor(b)) >= 0) continue; P(B.outT[(R() * 2) | 0], a, b, 0.5, 0.5); }
-  const inside = (i, a, b) => o(Math.floor(a - 1), Math.floor(b)) === i && o(Math.floor(a + 1), Math.floor(b)) === i && o(Math.floor(a), Math.floor(b - 2)) === i && o(Math.floor(a), Math.floor(b + 2)) === i;
+  // 2. soft light from the top-left across every tile
   centres.forEach((h, i) => {
-    const base = shade[i], at = () => { const a = Math.round((h.x - hw / 2 + 2 + R() * (hw - 4)) * 2) / 2, b = Math.round((h.y - s + 3 + R() * (s * 2 - 6)) * 2) / 2; return [a, b]; };
-    const n = 22 + ((R() * 14) | 0);
-    for (let k = 0; k < n; k++) {
-      const [a, b] = at(); if (!inside(i, a, b)) continue;
-      if (biome === 'grass' || biome === 'marsh') {
-        const col = k % 3 === 0 ? B.tex[1] : k % 3 === 1 ? B.tex[0] : mix(B.tex[0], B.D, 0.5);
-        P(col, a, b - 1.5, 0.5, 2); if (k % 2) P(B.tex[1], a, b - 1.5, 0.5, 0.5);
-        if (k % 4 === 0) { P(col, a + 0.5, b - 1, 0.5, 1.5); P(col, a - 0.5, b - 0.5, 0.5, 1); }
-      } else if (biome === 'dojo') {
-        P(k % 2 ? B.tex[0] : B.tex[1], a - 2, b, 4, 0.5);
-      } else if (biome === 'stone' || biome === 'night') {
-        if (k % 5 === 0) { P(B.tex[0], a, b, 1.5, 0.5); P(B.tex[0], a + 1.5, b + 0.5, 1, 0.5); P(B.tex[1], a, b - 0.5, 1.5, 0.5); }
-        else P(k % 2 ? B.tex[0] : B.tex[1], a, b, 0.5, 0.5);
-      } else if (biome === 'snow') {
-        P(k % 3 === 0 ? '#ffffff' : B.tex[0], a, b, 0.5, 0.5);
-      } else { // sand, arena: grain
-        P(k % 2 ? B.tex[0] : B.tex[1], a, b, 0.5, 0.5); if (k % 6 === 0) P(B.tex[0], a + 0.5, b + 0.5, 0.5, 0.5);
+    for (let py = Math.floor(h.y - s); py <= Math.ceil(h.y + s); py++) for (let px = Math.floor(h.x - hw / 2); px <= Math.ceil(h.x + hw / 2); px++) {
+      if (o(px, py) !== i) continue;
+      const t = ((px + 0.5 - h.x) / (hw / 2) + (py + 0.5 - h.y) / s) / 2;
+      const a = Math.min(0.3, Math.abs(t) * 0.34);
+      x.fillStyle = t < 0 ? `rgba(255,244,200,${a})` : `rgba(70,36,10,${a})`; x.fillRect(px, py, 1, 1);
+    }
+  });
+  // 3. a shadow line under the whole grid so tiles read as raised slabs
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    if (o(px, py) >= 0) continue;
+    if (o(px - 1, py - 1) >= 0 || o(px, py - 1) >= 0 || o(px - 1, py) >= 0) { x.fillStyle = 'rgba(30,14,0,.3)'; x.fillRect(px, py + 0.5, 1, 0.5); }
+  }
+  // 4. fine noise on the ground beyond the grid
+  for (let k = 0; k < W * H / 5; k++) { const a = ((R() * W * 2) | 0) / 2, b = ((R() * H * 2) | 0) / 2; if (o(Math.floor(a), Math.floor(b)) >= 0) continue; P(B.outT[(R() * 2) | 0], a, b, 0.5, 0.5); }
+  // 5. per-tile detail by biome
+  const inside = (i, a, b, m = 3) => o(Math.floor(a - m), Math.floor(b)) === i && o(Math.floor(a + m), Math.floor(b)) === i && o(Math.floor(a), Math.floor(b - m + 1)) === i && o(Math.floor(a), Math.floor(b + m - 1)) === i;
+  const half = (v) => Math.round(v * 2) / 2;
+  centres.forEach((h, i) => {
+    const base = shade[i], at = (m) => [half(h.x - hw / 2 + m + R() * (hw - 2 * m)), half(h.y - s + m + R() * (s * 2 - 2 * m))];
+    if (biome === 'grass' || biome === 'marsh') {
+      const nt = 4 + ((R() * 3) | 0);
+      for (let k = 0; k < nt; k++) { // tufts: a fan of 5 blades, three tones, bright tips
+        const [a, b] = at(5); if (!inside(i, a, b, 4)) continue;
+        for (let bl = -2; bl <= 2; bl++) {
+          const hgt = 3 + (2 - Math.abs(bl)) * 1.2 + R(), lean = bl * 0.5, col = bl === 0 ? B.tex[1] : (bl % 2 ? B.tex[0] : dark(B.tex[0], 0.3));
+          for (let sg = 0; sg < hgt * 2; sg++) P(sg > hgt * 2 - 3 ? lite(col, 0.45) : col, a + bl * 0.5 + lean * (sg / (hgt * 2)), b - sg * 0.5, 0.5, 0.5);
+        }
+        P(dark(B.D, 0.2), a - 1.5, b + 0.5, 3.5, 0.5); // tiny ground shadow
       }
+      if (R() < 0.5) { const [a, b] = at(5); if (inside(i, a, b, 4)) { const d = B.deco[(R() * B.deco.length) | 0]; P('#2f6a30', a + 0.5, b, 0.5, 2); P(d, a - 0.5, b - 1.5, 1.5, 1.5); P('#ffffff', a, b - 1.5, 0.5, 0.5); P(dark(d, 0.3), a + 0.5, b - 0.5, 1, 0.5); } }
+    } else if (biome === 'dojo') {
+      for (let k = 0; k < 3; k++) { const yy = half(h.y - s + 6 + k * (s * 2 - 8) / 3); for (let a = h.x - hw / 2 + 2; a < h.x + hw / 2 - 2; a += 0.5) { if (!inside(i, a, yy, 2)) continue; P(dark(base, 0.4), a, yy, 0.5, 0.5); P(lite(base, 0.4), a, yy + 0.5, 0.5, 0.5); } }
+      for (let k = 0; k < 6; k++) { const [a, b] = at(4); if (inside(i, a, b)) { P(dark(base, 0.25), a, b, 2 + (k % 3), 0.5); P(lite(base, 0.25), a + 0.5, b - 0.5, 1.5, 0.5); } }
+      P(dark(base, 0.6), h.x - 5, h.y - 4, 0.5, 0.5); P(dark(base, 0.6), h.x + 5, h.y + 4, 0.5, 0.5);
+    } else if (biome === 'stone' || biome === 'night') {
+      if (R() < 0.7) { let [a, b] = at(5); for (let sg = 0; sg < 6; sg++) { P(dark(base, 0.45), a, b, 1, 0.5); P(lite(base, 0.3), a + 0.5, b + 0.5, 1, 0.5); a += 0.5 + (R() < 0.5 ? 0.5 : 0); b += R() < 0.5 ? 0.5 : 1; if (!inside(i, a, b, 3)) break; } }
+      for (let k = 0; k < 8; k++) { const [a, b] = at(4); if (inside(i, a, b)) P(k % 2 ? B.tex[0] : B.tex[1], a, b, 1, 0.5); }
+      if (R() < 0.3) { const [a, b] = at(5); if (inside(i, a, b)) { P(B.deco[0], a, b, 1.5, 0.5); P(B.deco[1], a + 0.5, b - 0.5, 1, 0.5); } }
+    } else { // sand, arena, snow: curved ripple lines like wind on dunes, plus pebbles
+      const nr = biome === 'arena' ? 2 : 3 + ((R() * 2) | 0);
+      for (let k = 0; k < nr; k++) {
+        const [a0, b0] = at(5), len = 5 + ((R() * 6) | 0), amp = 0.8 + R() * 0.8;
+        for (let sg = 0; sg < len * 2; sg++) { const a = a0 + sg * 0.5, b = half(b0 + Math.sin(sg / len * Math.PI) * -amp); if (!inside(i, a, b, 3)) continue; P(dark(base, 0.4), a, b + 0.5, 0.5, 0.5); P(lite(base, 0.7), a, b, 0.5, 0.5); }
+      }
+      for (let k = 0; k < 14; k++) { const [a, b] = at(4); if (inside(i, a, b)) P(k % 2 ? B.tex[0] : B.tex[1], a, b, 0.5, 0.5); }
+      const np = R() < 0.6 ? 1 + ((R() * 2) | 0) : 0;
+      for (let k = 0; k < np; k++) { const [a, b] = at(5); if (!inside(i, a, b, 4)) continue; const pc = B.deco[0]; P('rgba(40,20,0,.35)', a + 0.5, b + 1, 2.5, 0.5); P(dark(pc, 0.35), a, b, 2, 1.5); P(pc, a, b, 1.5, 1); P(lite(pc, 0.65), a, b, 1, 0.5); }
     }
-    // a few pebbles with a lit top and a soft shadow
-    if (biome === 'sand' || biome === 'arena' || biome === 'stone') {
-      const np = R() < 0.55 ? 1 + ((R() * 2) | 0) : 0;
-      for (let k = 0; k < np; k++) { const [a, b] = at(); if (!inside(i, a, b)) continue; P(B.D, a + 0.5, b + 0.5, 1.5, 0.5); P(B.deco[0], a, b, 1.5, 1); P(mix(B.deco[0], B.L, 0.6), a, b, 1, 0.5); }
-    }
-    if (biome === 'grass' && R() < 0.5) { const [a, b] = at(); if (inside(i, a, b)) { const d = B.deco[(R() * B.deco.length) | 0]; P(d, a, b, 1, 1); P('#fff4c0', a + 0.25, b + 0.25, 0.5, 0.5); P('#3f8a3e', a + 0.25, b + 1, 0.5, 1.5); } }
   });
 }
 

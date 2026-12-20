@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.2';
+export const VERSION = '0.47.3';
 
 export const CHANGES = [
+  { v: '0.47.3', date: '20 Dec 2026', title: 'Hand-painted fight arena tiles', items: [
+    '<b>🎨 New arena tiles:</b> fight arena tiles are repainted by hand at twice the detail: raised, bevelled stones lit from the top-left, wind ripples in the sand, tufts of grass with tiny flowers, wood grain on dojo floors and cracks in stone. Add ?art=1 to the address to see the old look.',
+  ] },
   { v: '0.47.2', date: '20 Dec 2026', title: 'Sharper graphics: icons, map and backdrops', items: [
     '<b>🎨 Sharper icons and maps:</b> item icons, the small pixel icons, the world map, the title backdrop and the war field are drawn at twice the detail. This finishes the sharper-graphics upgrade across the game. Add ?art=1 to the address to see the old look.',
   ] },
