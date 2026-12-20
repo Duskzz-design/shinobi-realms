@@ -68,3 +68,22 @@ export function tagLogical(cv, lw, lh) {
   Object.defineProperty(cv, 'width', { get: () => lw, configurable: true }); Object.defineProperty(cv, 'height', { get: () => lh, configurable: true });
   cv.lw = lw; cv.lh = lh; cv.art = 2; return cv;
 }
+
+// Material grain for scenery (trees, roofs, walls): on big flat colour areas of an hd() sprite, scatter a few half-pixel lights
+// and darks so roof tiles, leaves, plaster and wood stop looking like flat paint. Edits the canvas in place and returns it.
+export function grain(cv) {
+  if (ART < 2 || !cv || !cv.lw) return cv;
+  const lw = cv.lw, lh = cv.lh, w = lw * 2, h = lh * 2, g = cv.getContext('2d');
+  const img = g.getImageData(0, 0, w, h), d = img.data;
+  const at = (i, j) => { if (i < 0 || j < 0 || i >= lw || j >= lh) return -1; const o = (j * 2 * w + i * 2) * 4; return d[o + 3] < 200 ? -1 : (d[o] << 16) | (d[o + 1] << 8) | d[o + 2]; };
+  const bump = (x, y, k) => { const o = (y * w + x) * 4; d[o] = Math.max(0, Math.min(255, d[o] + k)); d[o + 1] = Math.max(0, Math.min(255, d[o + 1] + k)); d[o + 2] = Math.max(0, Math.min(255, d[o + 2] + k)); };
+  for (let j = 1; j < lh - 1; j++) for (let i = 1; i < lw - 1; i++) {
+    const p = at(i, j); if (p < 0) continue;
+    if (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255) < 150) continue; // outlines and deep shadow stay clean
+    if (at(i - 1, j) !== p || at(i + 1, j) !== p || at(i, j - 1) !== p || at(i, j + 1) !== p) continue; // only flat interiors
+    const hh = (((i * 73856093) ^ (j * 19349663)) >>> 0) % 13;
+    if (hh === 0) bump(i * 2, j * 2, 20); else if (hh === 1) bump(i * 2 + 1, j * 2 + 1, -22); else if (hh === 2) { bump(i * 2 + 1, j * 2, 12); bump(i * 2, j * 2 + 1, -12); }
+  }
+  g.putImageData(img, 0, 0);
+  return cv;
+}

@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.8';
+export const VERSION = '0.47.9';
 
 export const CHANGES = [
+  { v: '0.47.9', date: '20 Dec 2026', title: 'Textured village buildings and trees', items: [
+    '<b>🎨 Textured scenery:</b> village buildings, roofs, trees and rocks gain fine grain (plaster speckle, leaf and tile texture) at twice the detail.',
+  ] },
   { v: '0.47.8', date: '20 Dec 2026', title: 'Hand-painted bosses and summons', items: [
     '<b>🎨 Redrawn bosses:</b> robed bosses and enemies (cultists, witches, the Mist Reaper, the Eclipse Sage, Santa Claws), puppets, golems, shades, wraiths and the giant serpent Venomfang now have robe folds, glowing motes, joints, cracks and scales at twice the detail. Summoned beasts use the new animal art.',
   ] },
