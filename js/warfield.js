@@ -3,6 +3,7 @@ import * as net from './net.js';
 import * as presence from './presence.js';
 import { fillTextPx, measurePx } from './pixemoji.js';
 import { drawNameTag } from './numfont.js';
+import { up2 } from './art.js';
 import { ninjaSprite, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,7 +54,7 @@ export function openWarField(root, char, war, terrName, hooks = {}) {
     <div class="wf-hint"></div><div class="wf-card" hidden></div></div>`);
   root.appendChild(el);
   const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), stage = el.querySelector('.wf-stage'), hint = el.querySelector('.wf-hint'), card = el.querySelector('.wf-card');
-  const ground = paint(war.territory);
+  const ground = up2(paint(war.territory));
   // spawn point for a side: left/right on a wide field, top/bottom on a tall one
   const spawn = (side) => { const a = side !== 'defender', jit = (Math.random() * 6 - 3) * T; return TALL ? [MW / 2 * T + jit, (a ? 3 : MH - 2) * T] : [(a ? 3 : MW - 3) * T, MH / 2 * T + jit]; };
   const [sx0, sy0] = spawn(mySide);

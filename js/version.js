@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.1';
+export const VERSION = '0.47.2';
 
 export const CHANGES = [
+  { v: '0.47.2', date: '20 Dec 2026', title: 'Sharper graphics: icons, map and backdrops', items: [
+    '<b>🎨 Sharper icons and maps:</b> item icons, the small pixel icons, the world map, the title backdrop and the war field are drawn at twice the detail. This finishes the sharper-graphics upgrade across the game. Add ?art=1 to the address to see the old look.',
+  ] },
   { v: '0.47.1', date: '20 Dec 2026', title: 'Fighting Book, yellow walk hexes, weaker sparring partners', items: [
     '<b>📖 Fighting Book:</b> a flip-through book at the Academy (and behind the ? button in every fight) explains the goal, AP, moving, attacking, chakra, elements, cover and status icons. Before each sparring lesson it recaps just the pages that lesson needs.',
     '<b>🟡 Clearer moving:</b> hexes you can walk to now glow yellow instead of blue, so they are not mistaken for the blue water, which now says it costs 2 AP.',

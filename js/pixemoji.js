@@ -3,6 +3,7 @@ import { BODY_UNIT, TITLE_UNIT } from './fonts.js';
 // palette and auto-outlined. startPixify() swaps emoji in page text for <img> icons as screens appear;
 // fillTextPx() does the same for text drawn on canvases.
 import { outline } from './sprites.js';
+import { hd } from './art.js';
 import { gearIconURL } from './itemicons.js';
 
 const PAL = {
@@ -164,7 +165,7 @@ export function emojiURL(ch) {
   if (f && f.gear) url = gearIconURL(f.gear);
   else if (typeof f === 'function') {
     const c = document.createElement('canvas'); c.width = 16; c.height = 16; f(c.getContext('2d'));
-    url = outline(c, '#24160e').toDataURL();
+    url = hd(outline(c, '#24160e')).toDataURL();
   }
   cache.set(k, url); return url;
 }

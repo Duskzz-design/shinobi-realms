@@ -1,6 +1,7 @@
 // Pixel-art icons for every weapon and armour piece (16x16, auto-outlined to 18x18).
 // gearIconHTML(id) returns an <img> to drop into any screen in place of an emoji.
 import { outline } from './sprites.js';
+import { hd } from './art.js';
 
 const sh = (hex, amt) => {
   const n = parseInt(hex.slice(1), 16), f = (v) => Math.max(0, Math.min(255, v + amt));
@@ -338,6 +339,7 @@ export function gearIconURL(id, ghost = false) {
     for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3]) { d.data[i] = 201; d.data[i + 1] = 168; d.data[i + 2] = 106; d.data[i + 3] = 150; }
     g.putImageData(d, 0, 0);
   }
+  if (!ghost) img = hd(img); // option C: twice the detail, shown at the same size
   const url = img.toDataURL(); cache.set(k, url); return url;
 }
 export function gearIconHTML(id, px = 36, fallback = '') {

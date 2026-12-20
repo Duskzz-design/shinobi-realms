@@ -3,6 +3,7 @@ import * as net from './net.js';
 import { gearIconHTML } from './itemicons.js';
 import * as G from './engine.js';
 import { VILLAGES } from './sprites.js';
+import { ART, up2 } from './art.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -128,9 +129,9 @@ function lineState(char, line, steps) {
 
 export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar, focus }) {
   const el = h(`<div class="ov wmap"><div class="wm-top"><b>🗺️ The Land of Five Winds</b><button class="btn small ghost" data-log>📜 Quests</button><button class="btn small primary" data-home>🏠 Home</button></div>
-    <div class="wm-stage"><canvas width="${W}" height="${H}"></canvas><div class="wm-pins"></div><div class="wm-me" aria-hidden="true">🥷</div></div><div class="wm-panel"></div></div>`);
+    <div class="wm-stage"><canvas width="${W * ART}" height="${H * ART}"></canvas><div class="wm-pins"></div><div class="wm-me" aria-hidden="true">🥷</div></div><div class="wm-panel"></div></div>`);
   root.appendChild(el);
-  el.querySelector('canvas').getContext('2d').drawImage(paint(), 0, 0);
+  { const mc = el.querySelector('canvas').getContext('2d'); mc.imageSmoothingEnabled = false; mc.drawImage(up2(paint()), 0, 0, W * ART, H * ART); }
   const panel = el.querySelector('.wm-panel'), pins = el.querySelector('.wm-pins');
   const close = () => { closed = true; el.remove(); };
   let closed = false;

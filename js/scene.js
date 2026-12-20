@@ -1,19 +1,21 @@
 // Animated pixel-art title backdrop: sunset village with falling leaves.
+import { ART, up2 } from './art.js';
 const VW = 320, VH = 180;
 
 export function startTitleScene(canvas) {
   const ctx = canvas.getContext('2d');
-  const buf = document.createElement('canvas'); buf.width = VW; buf.height = VH;
-  const b = buf.getContext('2d');
+  const buf = document.createElement('canvas'); buf.width = VW * ART; buf.height = VH * ART;
+  const b = buf.getContext('2d'); b.scale(ART, ART); // option C: painted at twice the detail, animated bits still in logical units
   const stat = document.createElement('canvas'); stat.width = VW; stat.height = VH;
   paintStatic(stat.getContext('2d'));
+  const stat2 = up2(stat);
   const leaves = Array.from({ length: 28 }, () => newLeaf(true));
   const clouds = [{ x: 30, y: 26, w: 46 }, { x: 170, y: 16, w: 60 }, { x: 260, y: 40, w: 34 }];
   let run = true, t = 0;
   function frame() {
     if (!run) return;
     t++;
-    b.drawImage(stat, 0, 0);
+    b.drawImage(stat2, 0, 0, VW, VH);
     // clouds
     for (const c of clouds) {
       c.x += 0.05; if (c.x > VW + 10) c.x = -c.w - 10;
@@ -35,7 +37,7 @@ export function startTitleScene(canvas) {
     const s = Math.max(cw / VW, ch / VH);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#ffb27a'; ctx.fillRect(0, 0, cw, ch);
-    ctx.drawImage(buf, (cw - VW * s) / 2, (ch - VH * s) / 2, VW * s, VH * s);
+    ctx.drawImage(buf, 0, 0, VW * ART, VH * ART, (cw - VW * s) / 2, (ch - VH * s) / 2, VW * s, VH * s);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

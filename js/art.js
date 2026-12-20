@@ -41,3 +41,24 @@ export function hd(src) {
   cv.lw = lw; cv.lh = lh; cv.art = 2;
   return cv;
 }
+
+// Plain Scale2x of a painted canvas (backdrops): smoother steps, no rim light. Returns a canvas with ART times the pixels.
+export function up2(src) {
+  if (ART < 2) return src;
+  const lw = src.width, lh = src.height, w = lw * 2, h = lh * 2;
+  const s32 = new Uint32Array(src.getContext('2d').getImageData(0, 0, lw, lh).data.buffer);
+  const at = (i, j) => (i < 0 || j < 0 || i >= lw || j >= lh ? s32[Math.max(0, Math.min(lh - 1, j)) * lw + Math.max(0, Math.min(lw - 1, i))] : s32[j * lw + i]);
+  const out = new Uint32Array(w * h);
+  for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) {
+    const p = at(i, j), a = at(i, j - 1), b = at(i + 1, j), c = at(i - 1, j), d = at(i, j + 1);
+    let e0 = p, e1 = p, e2 = p, e3 = p;
+    if (c === a && c !== d && a !== b) e0 = a;
+    if (a === b && a !== c && b !== d) e1 = b;
+    if (d === c && d !== b && c !== a) e2 = c;
+    if (b === d && b !== a && d !== c) e3 = d;
+    out[(2 * j) * w + 2 * i] = e0; out[(2 * j) * w + 2 * i + 1] = e1; out[(2 * j + 1) * w + 2 * i] = e2; out[(2 * j + 1) * w + 2 * i + 1] = e3;
+  }
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(out.buffer), w, h), 0, 0);
+  return cv;
+}
