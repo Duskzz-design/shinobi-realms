@@ -1,5 +1,6 @@
 // Procedural pixel-art ninja sprites. 22x28 grid (body 18 wide + room for a drawn weapon), auto-outlined.
 // look = appearance from the creator, plus optional look.eq = equipped gear ids {weapon, head, chest, arms, legs}.
+import { hd } from './art.js';
 export const W = 22, H = 28;
 
 export const PALETTES = {
@@ -384,7 +385,7 @@ export function outline(src, color = '#24160e') {
 const cache = new Map();
 export function ninjaSprite(look, dir, frame) {
   const k = JSON.stringify(look) + dir + ':' + frame;
-  if (!cache.has(k)) { if (cache.size > 600) cache.clear(); cache.set(k, drawNinjaRaw(look, dir, frame)); }
+  if (!cache.has(k)) { if (cache.size > 600) cache.clear(); cache.set(k, hd(drawNinjaRaw(look, dir, frame))); }
   return cache.get(k);
 }
 
@@ -392,7 +393,7 @@ export function ninjaSprite(look, dir, frame) {
 export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
   const k = kind + tint + frame + v;
   if (cache.has(k)) return cache.get(k);
-  if (kind === 'beast_snake' && v === 'giant') { const g = giantSerpent(tint, frame); cache.set(k, g); return g; }
+  if (kind === 'beast_snake' && v === 'giant') { const g = hd(giantSerpent(tint, frame)); cache.set(k, g); return g; }
   const c = document.createElement('canvas'); c.width = 30; c.height = 24;
   const x = c.getContext('2d');
   const P = (col, px, py, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(px, py, w, h); };
@@ -450,8 +451,7 @@ export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
     if (v === 'wyrm') { P('#fff4dc', 9, 1 + b, 1, 3); P('#fff4dc', 11, 1 + b, 1, 3); for (let i2 = 13; i2 < 27; i2 += 3) P(LL, i2, 11, 2, 1); P('#ff8a3a', 5, 4 + b, 1, 1); }
   }
   const o = outline(c);
-  cache.set(k, o);
-  return o;
+  cache.set(k, hd(o)); return cache.get(k);
 }
 function mixC(a, b, t) { return mix(a, b, t); }
 // Venomfang: a giant coiled serpent with a hood, fangs and glowing eyes (drawn big, not scaled)

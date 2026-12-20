@@ -3,3 +3,41 @@
 // more pixels, so detail can be drawn in half-pixel steps. Add ?art=1 to the address for today's art (instant rollback).
 let q = ''; try { q = typeof location !== 'undefined' ? location.search : ''; } catch { q = ''; }
 export const ART = /[?&]art=1(&|$)/.test(q) ? 1 : 2;
+
+// Sprite upgrade (stage 2 to 4 of option C): smooth the pixel steps with Scale2x (so diagonals and curves get finer),
+// then add a half-step rim light on the lit edges and a soft shade on the far edges. The returned canvas has ART times
+// the pixels, but reports its LOGICAL width/height, so every place that sizes or centres a sprite keeps working.
+// Code that crops a sprite with a source rectangle must multiply the rectangle by ART.
+export function hd(src) {
+  if (ART < 2 || !src || src.lw) return src;
+  const lw = src.width, lh = src.height, w = lw * 2, h = lh * 2;
+  const s32 = new Uint32Array(src.getContext('2d').getImageData(0, 0, lw, lh).data.buffer);
+  const at = (i, j) => (i < 0 || j < 0 || i >= lw || j >= lh ? 0 : s32[j * lw + i]);
+  const out = new Uint32Array(w * h);
+  for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) {
+    const p = at(i, j), a = at(i, j - 1), b = at(i + 1, j), c = at(i - 1, j), d = at(i, j + 1);
+    let e0 = p, e1 = p, e2 = p, e3 = p;
+    if (c === a && c !== d && a !== b) e0 = a;
+    if (a === b && a !== c && b !== d) e1 = b;
+    if (d === c && d !== b && c !== a) e2 = c;
+    if (b === d && b !== a && d !== c) e3 = d;
+    out[(2 * j) * w + 2 * i] = e0; out[(2 * j) * w + 2 * i + 1] = e1; out[(2 * j + 1) * w + 2 * i] = e2; out[(2 * j + 1) * w + 2 * i + 1] = e3;
+  }
+  const solid = (i, j) => i >= 0 && j >= 0 && i < w && j < h && (out[j * w + i] >>> 24) > 0;
+  const run = (i, j, di, dj) => { for (let n = 1; n <= 3; n++) if (!solid(i + di * n, j + dj * n)) return n; return 9; };
+  const px = new Uint8ClampedArray(out.buffer.slice(0)), res = new Uint32Array(px.buffer);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    if (!solid(i, j)) continue;
+    const dU = run(i, j, 0, -1), dD = run(i, j, 0, 1), dL = run(i, j, -1, 0), dR = run(i, j, 1, 0);
+    if (Math.min(dU, dD, dL, dR) <= 2) continue; // the outline itself stays dark
+    let k = 0; if (dU === 3) k += 22; if (dL === 3) k += 12; if (dD === 3) k -= 24; if (dR === 3) k -= 14;
+    if (!k) continue;
+    const o = (j * w + i) * 4;
+    px[o] = Math.max(0, Math.min(255, px[o] + k)); px[o + 1] = Math.max(0, Math.min(255, px[o + 1] + k)); px[o + 2] = Math.max(0, Math.min(255, px[o + 2] + k * 0.9));
+  }
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+  Object.defineProperty(cv, 'width', { get: () => lw, configurable: true }); Object.defineProperty(cv, 'height', { get: () => lh, configurable: true });
+  cv.lw = lw; cv.lh = lh; cv.art = 2;
+  return cv;
+}
