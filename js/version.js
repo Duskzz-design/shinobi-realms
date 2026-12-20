@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.6';
+export const VERSION = '0.47.7';
 
 export const CHANGES = [
+  { v: '0.47.7', date: '20 Dec 2026', title: 'Hand-painted animals', items: [
+    '<b>🎨 Redrawn beasts:</b> cats, boars, wolves and snakes now have fur, scales, eye shine, whiskers and claw highlights at twice the detail.',
+  ] },
   { v: '0.47.6', date: '20 Dec 2026', title: 'Hand-painted masks and helmets', items: [
     '<b>🎨 Redrawn headgear:</b> forehead protectors, helmets, hoods, ANBU masks, oni masks and cloth masks are repainted at twice the detail, with shine, shading and deeper eye holes.',
   ] },

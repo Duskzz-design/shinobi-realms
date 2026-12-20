@@ -542,8 +542,43 @@ export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
     if (v === 'swamp') { P('#6aa04a', 15, 11, 3, 1); P('#6aa04a', 22, 15, 3, 1); P('#6aa04a', 5, 3 + b, 2, 1); }
     if (v === 'wyrm') { P('#fff4dc', 9, 1 + b, 1, 3); P('#fff4dc', 11, 1 + b, 1, 3); for (let i2 = 13; i2 < 27; i2 += 3) P(LL, i2, 11, 2, 1); P('#ff8a3a', 5, 4 + b, 1, 1); }
   }
+  if (ART > 1) { const o2 = beastDetail(c, kind, v, { tint, L, LL, D, DD, cream, eyeC, b }); cache.set(k, o2); return o2; }
   const o = outline(c);
   cache.set(k, hd(o)); return cache.get(k);
+}
+// Option C: smooth the 1x beast, then paint half-pixel fur, eye shine, whiskers and claw highlights, and re-outline at 2x.
+function beastDetail(c, kind, v, t) {
+  const body = up2(c), x2 = body.getContext('2d'); x2.scale(ART, ART);
+  const Q = (col, px, py, w = 0.5, h = 0.5) => { x2.fillStyle = col; x2.fillRect(px, py, w, h); };
+  const { tint, L, LL, D, DD, cream, eyeC, b } = t;
+  const fur = (x0, y0, w, h, col, step = 1) => { for (let i = 0; i < w; i += step) Q(col, x0 + i + ((i * 7) % 3) * 0.5, y0 + ((i * 5) % Math.max(1, h)), 0.5, 1); };
+  if (kind === 'beast_wolf') {
+    fur(12, 10 + b, 13, 5, D); fur(13, 9.5 + b, 10, 3, LL, 2); fur(7.5, 9, 5, 6, D); fur(8, 11, 3, 4, '#fff4dc', 2);
+    Q(LL, 28.5, 3.5 - b, 0.5, 1.5); fur(25, 7 - b, 3, 6, D, 1);
+    Q('#ffffff', 5.5, 6, 0.5, 0.5); Q(DD, 4.5, 5.5, 2.5, 0.5); Q('#fff4dc', 0.5, 11.5, 0.5, 0.5); Q('#fff4dc', 3.5, 11.5, 0.5, 0.5); Q('#ffffff', 0.5, 7, 0.5, 0.5);
+    Q(D, 5, 2, 0.5, 1.5); Q(LL, 4, 1.5, 0.5, 1); Q(LL, 8.5, 1.5, 0.5, 1); Q(L, 3.5, 7.5, 3, 0.5);
+    Q(LL, 8, 22.5, 0.5, 0.5); Q(LL, 11.5, 22.5, 0.5, 0.5); Q(D, 21.5, 17, 0.5, 4); Q(LL, 13, 8.5 + b, 4, 0.5);
+  } else if (kind === 'beast_cat') {
+    for (const xx of [12, 15, 18]) { Q(DD, xx + 0.5, 11 + b, 0.5, 4.5); Q(D, xx - 0.5, 12 + b, 0.5, 3); }
+    fur(10, 12 + b, 12, 4, L, 2); Q(LL, 11, 11.5 + b, 6, 0.5);
+    Q('#ffffff', 4.5, 8.5, 0.5, 0.5); Q('#ffffff', 7.5, 8.5, 0.5, 0.5); Q('#3a9a4a', 4, 9.5, 1, 0.5); Q('#3a9a4a', 7, 9.5, 1, 0.5);
+    Q('#fff4dc', -0.5, 10.5, 1.5, 0.5); Q('#fff4dc', -0.5, 12.5, 1.5, 0.5); Q('#fff4dc', 0, 11.5, 1.5, 0.5);
+    Q(D, 2.5, 7, 0.5, 1.5); Q(D, 9.5, 7, 0.5, 1.5); Q('#ffd0e0', 3.5, 4, 0.5, 1.5); Q('#ffd0e0', 9.5, 4, 0.5, 1.5);
+    Q(LL, 23.5, 3, 0.5, 3); Q(D, 22.5, 7 - b, 0.5, 6); Q(cream, 10.5, 21.5, 2, 0.5); Q(cream, 17.5, 21.5, 2, 0.5);
+  } else if (kind === 'beast_boar') {
+    fur(9, 9 + b, 14, 4, L, 1); fur(9, 14 + b, 13, 3, D, 2); for (let i = 9; i < 25; i += 2) Q(LL, i + 0.5, 7 + b, 0.5, 1);
+    Q('#ffffff', 4.5, 12, 0.5, 0.5); Q('#ff6a5a', 4, 12.5, 1, 0.5); Q('#fff4dc', 2, 15, 0.5, 3); Q('#ffffff', 2.5, 15.5, 0.5, 1.5); Q('#a89c88', 1.5, 18, 1, 0.5);
+    Q(LL, 0, 13.5, 1.5, 0.5); Q(DD, 0.5, 14, 0.5, 1); Q(L, 5.5, 8.5, 1, 0.5); Q(D, 6, 10, 0.5, 1);
+    Q(LL, 13.5, 18.5, 2, 0.5); Q(LL, 24.5, 18.5, 2, 0.5); Q(DD, 13, 22.5, 3, 0.5); Q(DD, 24, 22.5, 3, 0.5);
+  } else { // snake: scales and a glossy back
+    for (let i = 10; i < 27; i += 2) { Q(L, i, 16.5, 0.5, 0.5); Q(D, i + 0.5, 17.5, 0.5, 0.5); Q(L, i + 1, 12.5, 0.5, 0.5); }
+    for (let i = 9; i < 27; i += 3) Q(LL, i, 15, 1.5, 0.5);
+    for (let i = 11; i < 27; i += 2) Q(D, i, 19.5, 0.5, 0.5);
+    Q('#ffffff', 6, 4, 0.5, 0.5); Q('#ffd36b', 5, 4.5, 2, 0.5); Q(LL, 4.5, 3.5, 3, 0.5); Q(DD, 3.5, 7.5, 8, 0.5);
+    Q(D, 10.5, 6 + b, 0.5, 7); Q(LL, 10.5, 5 + b, 0.5, 4); Q('#ff6a5a', -0.5, 6 + b, 1, 0.5); Q('#fff4dc', 3.5, 7 + b, 0.5, 1);
+    if (v === 'viper') Q(LL, 8.5, 3 + b, 0.5, 4);
+  }
+  return tagLogical(outline2(body), 30 + 2, 24 + 2);
 }
 function mixC(a, b, t) { return mix(a, b, t); }
 // Venomfang: a giant coiled serpent with a hood, fangs and glowing eyes (drawn big, not scaled)
