@@ -20,7 +20,7 @@ for (const id of process.argv.slice(2).length ? process.argv.slice(2) : ['l3', '
       const pe = ELS[(R() * 5) | 0], idx = ELS.indexOf(pe);
       const el = L.el === 'weak' ? ELS[(idx + 1) % 5] : L.el === 'strong' ? ELS[(idx + 4) % 5] : L.el === 'random' ? ELS[(R() * 5) | 0] : null;
       const elemMove = el ? Object.keys(G.MOVES).find((k) => G.MOVES[k].element === el && G.MOVES[k].tier === 0) : null;
-      const foe = { kit: 'student', atk: +(process.env.ATK || L.atk), level: L.enemy_level, element: el, moves: L.moves.map((m) => (m === 'ELEM' ? elemMove : m)), ranged: L.ranged };
+      const foe = { kit: 'student', atk: +(process.env.ATK || L.atk), level: +(process.env.LVL||L.enemy_level), element: el, moves: L.moves.map((m) => (m === 'ELEM' ? elemMove : m)), ranged: L.ranged };
       const s = G.newBattle({ seed: 1000 + i, a: player(L.min_level, Math.max(1, Math.round(L.min_level * perLevel)), pe), b: G.enemySpec({ foe, enemy: { name: L.enemy_name, kind: 'ninja', level: L.enemy_level, look: L.enemy_look, element: el } }), aStarts: true });
       let g = 0; while (s.status === 'active' && g++ < 600) { const side = s.side; G.aiTurn(s, side, 16); if (s.status === 'active' && s.side === side) G.act(s, side, { t: 'end' }); }
       if (s.winner === 'A' || s.winner === 'a') w++;

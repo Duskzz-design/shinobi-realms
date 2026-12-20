@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.46.3';
+export const VERSION = '0.47.0';
 
 export const CHANGES = [
+  { v: '0.47.0', date: '20 Dec 2026', title: 'Easier Academy and a fight coach for new ninjas', notice: true, items: [
+    '<b>🥋 Easier Academy:</b> the sparring partners in Lessons 2 to 5 are weaker, and the first Academy and Genin missions are gentler, so a new ninja should win almost every time.',
+    '<b>💡 Fight coach:</b> in your first fights a small yellow card tells you the one next thing to do (walk closer, attack, end your turn, use Focus) and how your element matches up. Press Got it to hide it.',
+    '<b>❓ How fighting works:</b> a new ? button in every fight opens a short guide to the goal, AP, moving, attacking, chakra, elements and status icons.',
+  ] },
   { v: '0.46.3', date: '20 Dec 2026', title: 'Sharper graphics, stage 4: village ground', items: [
     '<b>🎨 Sharper village ground:</b> grass, paths, paving stones and water in the village have finer grain, blades and edge highlights. Add ?art=1 to the address to see the old look.',
   ] },

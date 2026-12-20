@@ -9,6 +9,7 @@ import { fillTextPx, EMOJI_RE, crispBody, crispTitle } from './pixemoji.js';
 import { gearIconHTML } from './itemicons.js';
 import { numbersInHeadingFont } from './numfont.js';
 import * as G from './engine.js';
+import { coachWanted, coachTip, helpSheetHTML, setCoachOff } from './coach.js';
 import { ninjaSprite, beastSprite, lookOf } from './sprites.js';
 import { enemyLook, beastVariant } from './enemylooks.js';
 import { MATERIALS } from './crafting.js';
@@ -72,10 +73,10 @@ export function battleView(root, char, cfg) {
   const allies = () => Object.values(eng.units).filter((u) => u.team === team() && u.id !== MY);
   const turnName = (id) => (id === MY ? 'Your turn' : `${eng.units[id].name}'s turn`);
   const el = h(`<div class="ov battle hexb">
-    <div class="b-top">${cfg.head}<span class="tmr" hidden></span><span class="turn"></span></div>
+    <div class="b-top">${cfg.head}<span class="tmr" hidden></span><span class="turn"></span><button class="hx-help" title="How fighting works" aria-label="How fighting works">?</button></div>
     <div class="hx-arena" style="--ar:${W / H}"><canvas width="${W}" height="${H}" style="aspect-ratio:${W} / ${H}"></canvas><div class="hx-hit"></div><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
     <div class="hx-cards"><div class="hx-card p"></div><div class="hx-card e"></div></div>${cfg.raid ? '<div class="hx-allies"></div>' : ''}
-    <div class="hx-info"></div>
+    <div class="hx-coach" hidden></div><div class="hx-info"></div>
     <details class="hx-logbox"><summary>Battle log <span class="hx-last"></span></summary><ol class="hx-log"></ol></details>
     <div class="b-tabs"></div>
     <div class="hx-moves"></div>
@@ -175,8 +176,18 @@ export function battleView(root, char, cfg) {
       }));
       its.querySelectorAll('[data-i]').forEach((b) => b.classList.toggle('sel', sel === 'it:' + b.dataset.i));
     }
-    cards(); updateStrike(); syncHit();
+    cards(); updateStrike(); syncHit(); coach();
   }
+  // new-player coach (js/coach.js): one next-step tip in the first fights, plus the "?" sheet any time
+  let coachOn = coachWanted(char, cfg); const coachBox = el.querySelector('.hx-coach'); let acted = false;
+  function coach() {
+    if (!coachOn || busy || over) { coachBox.hidden = true; return; }
+    const t = coachTip({ eng, me, foe, acted });
+    if (!t || (eng.side === MY && sel)) { coachBox.hidden = true; return; }
+    coachBox.innerHTML = `<div>💡 ${t.html}${t.extra ? `<div class="cx">${t.extra}</div>` : ''}</div><button data-off title="Hide tips">Got it</button>`; coachBox.hidden = false;
+  }
+  coachBox.addEventListener('click', (ev) => { if (ev.target.closest('[data-off]')) { setCoachOff(); coachOn = false; coachBox.hidden = true; } });
+  el.querySelector('.hx-help').onclick = () => { const sh = h(`<div class="ov coach-ov">${helpSheetHTML()}</div>`); sh.querySelector('[data-x]').onclick = () => sh.remove(); sh.onclick = (ev) => { if (ev.target === sh) sh.remove(); }; el.appendChild(sh); };
   function say(html) { info.innerHTML = html; }
   function idleInfo() {
     if (me().hp <= 0) return say('You are down. Cheer on your team!');
@@ -290,7 +301,7 @@ export function battleView(root, char, cfg) {
   // ---------- server round trip ----------
   let chain = Promise.resolve(), lastSeq = cfg.seq || 0, over = false;
   async function send(action) {
-    if (busy && !(cfg.duel && action.t === 'flee')) return; busy = true; panel();
+    if (busy && !(cfg.duel && action.t === 'flee')) return; busy = true; if (action.t !== 'end') acted = true; panel();
     let res;
     try { res = await cfg.act(action); }
     catch (e) { busy = false; panel(); say(`<span class="bad">${esc(e.message)}</span>`); return; }
