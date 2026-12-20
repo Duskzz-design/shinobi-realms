@@ -83,6 +83,7 @@ export const MOVES = {
   // ---- v0.36.0 (16 Dec 2026): 5 more element jutsu, no stuns ----
   fireblossom: J({ name: 'Fire Blossoms', style: 'ninjutsu', element: 'fire', tier: 2, ap: 3, chakra: 18, range: [2, 4], power: 14, hits: 3, effects: [E('burn', 2, 0.3)], desc: 'Three small fireballs from range. Each may set them alight.' }),
   flamebomb: J({ name: 'Flame Burst', style: 'ninjutsu', element: 'fire', tier: 2, ap: 4, chakra: 22, range: [1, 4], aoe: 1, target: 'hex', power: 26, effects: [E('burn', 2, 0.4)], desc: 'A ball of fire that bursts over an area and may set everyone alight.' }),
+  chakrapulse: J({ name: 'Chakra Pulse', style: 'ninjutsu', tier: 2, ap: 4, chakra: 20, range: [0, 0], aoe: 2, target: 'hex', power: 27, acc: 0.95, desc: 'A pulse of raw chakra bursts out from you. Any Chunin can learn it, whatever their element.' }),
   windscythe: J({ name: 'Wind Scythe', style: 'ninjutsu', element: 'wind', tier: 1, ap: 3, chakra: 12, range: [1, 3], power: 20, crit: 0.25, desc: 'A curved blade of wind with a high chance to crit.' }),
   rockspear: J({ name: 'Rock Spear', style: 'ninjutsu', element: 'earth', tier: 2, ap: 3, chakra: 16, range: [1, 3], power: 31, effects: [E('armor_break', 2, 0.3)], desc: 'A spear of stone that may break armour.' }),
   rainspear: J({ name: 'Rain Spear', style: 'ninjutsu', element: 'water', tier: 1, ap: 3, chakra: 13, range: [2, 4], power: 29, desc: 'A lance of rain from a distance.' }),
