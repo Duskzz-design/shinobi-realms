@@ -372,6 +372,19 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
       for (let k = 0; k < tw; k += 1) Q(lt(out, 0.4), a0 + k + 0.5, 18.5, 0.5, 0.5);
     }
     if (!arms && !L.robe && !BODY && !side) { Q(outD, 2.5, 14.5, 0.5, 3); Q(outL, 2, 12.5, 1, 0.5); Q(outD, 15.5, 14.5, 0.5, 3); Q(dk(out, 0.35), 2, 16, 2, 0.5); Q(dk(out, 0.35), 14, 16, 2, 0.5); }
+    if (chest && !L.robe && !BODY && !chest.cape) { // armour: a bright top edge, rivets, a gloss streak and a dark underside
+      const cl = chest.l || lt(chest.c, 0.3), cd = chest.d || dk(chest.c, 0.4);
+      Q(lt(cl, 0.45), tx0 + 0.5, 12.5, tw - 1, 0.5); Q(cd, tx0 + 0.5, 18.5, tw - 1, 0.5);
+      if (chest.plate) { Q('#ffffff', tx0 + 1, 13.5, 0.5, 2); Q(lt(cl, 0.5), tx0 + 1.5, 14, 0.5, 1); for (let k = 0; k < 3; k++) { Q(lt(cl, 0.6), tx0 + 1 + k * 3, 17, 0.5, 0.5); Q(cd, tx0 + 1.5 + k * 3, 17.5, 0.5, 0.5); } }
+      if (chest.vest) { Q(cd, tx0 + 2, 14.5, 0.5, 3); Q(cd, tx0 + tw - 3, 14.5, 0.5, 3); Q(lt(cl, 0.4), tx0 + 1, 13, 0.5, 2); for (let k = 0; k < 4; k++) Q(cd, tx0 + 1 + k * 2, 18, 0.5, 0.5); }
+      if (chest.strap) { Q(lt(chest.a || chest.c, 0.4), tx0 + 2, 13.5, 0.5, 0.5); Q(dk(chest.c, 0.4), tx0 + 2.5, 14.5, 0.5, 0.5); }
+    }
+    if (arms && !L.robe && !BODY && !side) { // bracers: lit top, dark bottom, rivet
+      for (const bx of [1.5, 14.5]) { Q(lt(arms.l || arms.c, 0.4), bx, 15, 2, 0.5); Q(dk(arms.c, 0.4), bx, 17.5, 2, 0.5); Q('#ffffff', bx + 0.5, 16, 0.5, 0.5); }
+    }
+    if (legs && !L.robe && !BODY) { // leg armour: knee shine and a dark hem
+      for (const lx of (side ? [7.5] : [5, 10])) { Q(lt(legs.l || legs.c, 0.5), lx, 22, 2, 0.5); Q('#ffffff', lx + 0.5, 22, 0.5, 0.5); Q(dk(legs.c, 0.4), lx, 25.5, 3, 0.5); }
+    }
     // belt: a lit edge, a buckle with a shine
     Q(lt('#3a2a1e', 0.35), tx0, 19, tw, 0.5); if (front) { Q(lt(metalD, 0.5), 8, 19, 2, 0.5); Q('#ffffff', 8, 19, 0.5, 0.5); }
     if (!legs && !L.robe && !BODY) { // trousers: knee creases, a lit outer edge and an inner shadow
