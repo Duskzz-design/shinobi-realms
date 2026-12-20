@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.47.10';
+export const VERSION = '0.47.11';
 
 export const CHANGES = [
+  { v: '0.47.11', date: '20 Dec 2026', title: 'Building art fixes', items: [
+    '<b>🔧 Shop fronts:</b> fixed stray marks on the Ramen shop sign, curtain and walls; detail is now only painted on the wall or wood it belongs to.',
+  ] },
   { v: '0.47.10', date: '20 Dec 2026', title: 'Hand-painted village buildings', items: [
     '<b>🎨 Redrawn buildings:</b> every building now has individually shaded roof tiles with curved lips, wood-grain posts, plaster texture, finer paper-window lattices, plank doors with hinges and handles, curtain folds, mortared foundations and detailed arena walls.',
   ] },
