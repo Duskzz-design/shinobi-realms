@@ -26,6 +26,8 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
    Supabase connector any more: its approval prompts stall when the CEO is away. Read-only queries through it are fine.
 3. Publish the website to test: `python3 tools/deploy.py`
 4. Check it on test.shinobirealms.com on desktop and phone (Playwright offline mode, plus online checks with tester ninjas).
+   Also run `node tools/stale_mix_check.mjs https://test.shinobirealms.com` (stale-browser-cache check, see below) and
+   click every game action ONLINE once (Train a stat, Mine, Forge, shop, ...): offline mode never uses the server code path, so it cannot catch server-connection bugs.
 5. Report: when the CEO is away, game-design choices are made by Claude and listed under "Decisions to review" in the
    report, so the CEO can overrule them before anything goes live. When the CEO is present, ask.
 6. LIVE still needs the CEO's "ship it" in chat (CEO's choice, 10 Dec 2026). Before asking, list the whole bundle.
@@ -58,6 +60,12 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
    such as ryo or jutsu). First read his row and the column names (read-only), and check afterwards that exactly one row
    changed. Never touch another player or any other table. Put "Bennny set from <old level/rank> to <new>" and why in
    the report. Setting him back down is optional.
+
+### Old-browser-cache check (21 Dec 2026)
+A player whose browser holds an older copy of the game files while we ship can get a second, never-started copy of `js/net.js`
+(GitHub Pages serves the newest file for any `?v=` tag), so Train/Mine fail with "null is not an object (evaluating 'sb.rpc')".
+Offline tests, the smoke test and a fresh Bennny login cannot see this. Run `node tools/stale_mix_check.mjs <site>` after every
+test publish (step 4) and after every live publish (step 7; it is look-only, no login). It must print PASS.
 
 ### Nightly work (CEO, 10 Dec 2026)
 A scheduled task starts a session every night. It works through `claude/backlog.md` in the claude.ai project
