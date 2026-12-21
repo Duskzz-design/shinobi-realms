@@ -648,6 +648,7 @@ export function battleView(root, char, cfg) {
 }
 
 const DOUBLE_TAG = '<p class="dbl-tag">⚡ Double XP</p>';
+const dtag = (r) => r.double_ryo ? '<p class="dbl-tag">⚡ Double XP + ryo (festival)</p>' : DOUBLE_TAG;
 function missionResult(root, char, res, S0, battle, onEnd, finish) {
   const el = root.querySelector('.hexb');
   {
@@ -659,7 +660,7 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     const blood = r.bloodline_test ? (BL ? `<div class="blood tier-${BL.tier}" style="--bt:${BT.color}"><div class="bico">${BL.icon}</div><span class="btier">${BT.label}</span><h4>Bloodline awakened: ${esc(BL.label)}!</h4><p>${esc(BL.desc)} ${esc(BT.desc)} You gain its passive (${esc(BL.passive)}) and ${nJ} secret techniques that unlock as you rank up.</p></div>`
       : `<div class="blood none"><h4>🧬 Bloodline test</h4><p>The ${r.promoted === 'Chunin' ? 'Chunin examiners tested your blood again' : 'Academy tested your blood'}: no bloodline awakened. About 1 ninja in 5 carries one.${r.promoted === 'Genin' ? ' You get one more chance at the Chunin exam.' : ''} Most legends were made by training and clever tactics.</p></div>`) : '';
     if (r.lesson) body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Lesson complete!' : 'Sparring lost'}</h3>
-      ${won ? (r.first ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? DOUBLE_TAG : ''}<p>First time clear! Replay any lesson as often as you like for practice.</p>${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}` : '<p>Well sparred! Rewards are only given the first time, but every spar trains your jutsu.</p>')
+      ${won ? (r.first ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? dtag(r) : ''}<p>First time clear! Replay any lesson as often as you like for practice.</p>${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}` : '<p>Well sparred! Rewards are only given the first time, but every spar trains your jutsu.</p>')
         : '<p>No penalty in the Academy. Read the lesson tip, change your plan and try again.</p>'}${ups}
       <div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;
     else if (exam && won && r.next) body = `<h3 class="win">Round ${r.exam_round} cleared!</h3>${ups}<p>Catch your breath: you recover 30% of your HP, stamina and chakra before the next round.</p>
@@ -671,7 +672,7 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     else if (exam) body = `<h3 class="lose">Exam failed…</h3><p>The proctors send you home to recover. You can try again after a 5-minute rest.</p>${ups}
       <p class="sub">Tip: use elements your opponent is weak to, and debuff them before big attacks.</p><div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;
     else body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Mission complete!' : 'Defeated…'}</h3>
-      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? DOUBLE_TAG : ''}${r.cane_xp ? '<p class="lvl">🟢 Candy cane bonus: +25% XP</p>' : ''}${r.bounty ? '<p class="lvl">🎯 Daily bounty complete: triple ryo!</p>' : ''}${dropsHTML(r.drops)}${xmasResultHTML(r.xmas)}${r.cane ? `<p class="drops">🍬 You found a ${r.cane} candy cane! Eat it from the Kage Tower priority mission.</p>` : ''}
+      ${won ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? dtag(r) : ''}${r.cane_xp ? '<p class="lvl">🟢 Candy cane bonus: +25% XP</p>' : ''}${r.bounty ? '<p class="lvl">🎯 Daily bounty complete: triple ryo!</p>' : ''}${dropsHTML(r.drops)}${xmasResultHTML(r.xmas)}${r.cane ? `<p class="drops">🍬 You found a ${r.cane} candy cane! Eat it from the Kage Tower priority mission.</p>` : ''}
         ${r.daily_limit ? (r.reduced ? `<p class="daily over">📋 Daily full rewards used (${r.daily_limit}). This mission paid 20%. Full rewards return tomorrow.</p>` : r.daily >= r.daily_limit - 5 ? `<p class="daily">📋 Full-reward missions today: ${r.daily} / ${r.daily_limit}</p>` : '') : ''}
         ${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.<br>Your HP, stamina and chakra grew, and your energy is full!</p>` : ''}
         ${r.capped ? `<p class="cap">You've reached the highest level for your rank. Take the rank exam at the Academy to keep growing.</p>` : ''}

@@ -25,7 +25,10 @@ export function setupEvents(root, char, ev, { showModal }) {
     if (!e) { chip.hidden = true; return; }
     const low = LOW_RANKS.includes(char.rank || 'Academy Student');
     const winter = e.reason === 'winter';
-    if (low && e.double_xp) {
+    if (e.double_xp && e.all_ranks) {
+      chip.innerHTML = `<b>⚡ Double XP + ryo</b> <span>❄️ festival${e.ends ? ` · ${left(new Date(e.ends).getTime() - now())} left` : ''}</span>`;
+      chip.className = 'ev-chip on winter'; chip.hidden = false;
+    } else if (low && e.double_xp) {
       chip.innerHTML = `<b>⚡ Double XP</b> <span>${winter ? '❄️ festival' : 'weekend'}${e.ends ? ` · ${left(new Date(e.ends).getTime() - now())} left` : ''}</span>`;
       chip.className = 'ev-chip on'; chip.hidden = false;
     } else if (low && !e.double_xp && e.next) {
@@ -40,9 +43,16 @@ export function setupEvents(root, char, ev, { showModal }) {
   }
   chip.onclick = () => {
     const low = LOW_RANKS.includes(char.rank || 'Academy Student');
+    if (e && e.all_ranks) {
+      showModal(`<div class="dp-ico">❄️</div><h3>Winter festival: double XP and ryo</h3>
+        <p>Until <b>1 January</b>, <b>every ninja of every rank</b> earns <b>double XP and double ryo</b> from missions, lessons, quests, boss fights and training, and double crafting XP from mining, forging and crafting.</p>
+        <p>Plus a <b>gift each day you log in</b>. Collect 5 gifts for the title <b>Winter Wanderer</b>.</p>
+        ${e.ends ? `<p><b>On now:</b> ends in ${left(new Date(e.ends).getTime() - now())}.</p>` : ''}`);
+      return;
+    }
     showModal(`<div class="dp-ico">⚡</div><h3>Double XP</h3>
       <p>Every <b>Saturday and Sunday</b> (UK time), <b>Academy students and Genin</b> earn <b>double XP</b> from training, missions, lessons and quests.</p>
-      ${e && e.gifts ? '<p>❄️ During the <b>winter festival</b> (24 December to 1 January) it\'s double XP every day, and you get a <b>gift each day you log in</b>. Collect 5 gifts for the title <b>Winter Wanderer</b>.</p>' : ''}
+      ${e && e.gifts ? '<p>❄️ During the <b>winter festival</b> (24 December to 1 January) it\'s double XP and double ryo for every rank, every day, and you get a <b>gift each day you log in</b>. Collect 5 gifts for the title <b>Winter Wanderer</b>.</p>' : ''}
       <p class="sub">${low ? 'It helps you reach Chunin faster, where team boss fights open up.' : 'You\'re a Chunin or higher, so double XP no longer applies to you. Bring a friend who\'s just starting!'}</p>
       ${e && e.double_xp && e.ends ? `<p><b>On now:</b> ends in ${left(new Date(e.ends).getTime() - now())}.</p>` : e && e.next ? `<p><b>Next double XP:</b> starts in ${left(new Date(e.next).getTime() - now())}.</p>` : ''}`);
   };

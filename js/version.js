@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.48.2';
+export const VERSION = '0.49.0';
 
 export const CHANGES = [
+  { v: '0.49.0', date: '21 Dec 2026', notice: true, title: 'Winter festival: double XP and double ryo for everyone', items: [
+    '<b>❄️⚡ Festival bonus for every rank:</b> from 24 December to 1 January, Academy students, Genin, Chunin and Jonin all earn <b>double XP and double ryo</b> from missions, lessons, quests and boss fights, double XP from training, and double crafting XP from mining, forging and crafting. The Smith\'s daily order pays double too.',
+    '<b>Festival chip for everyone:</b> the ⚡ chip under the village name now shows for every rank during the festival, with a countdown. Tap it for details.',
+  ] },
   { v: '0.48.2', date: '21 Dec 2026', title: 'Mining and training fixed', items: [
     '<b>⛏️ Mining and 💪 training:</b> fixed an error ("null is not an object") that stopped mining trips and stat training from working on some phones.',
   ] },
