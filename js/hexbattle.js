@@ -73,7 +73,7 @@ export function battleView(root, char, cfg) {
   const foe = () => foes()[0] || Object.values(eng.units).find((u) => u.team !== team());
   const allies = () => Object.values(eng.units).filter((u) => u.team === team() && u.id !== MY);
   const turnName = (id) => (id === MY ? 'Your turn' : `${eng.units[id].name}'s turn`);
-  const el = h(`<div class="ov battle hexb">
+  const el = h(`<div class="ov battle hexb${G.RANKS.indexOf(char.rank) >= 2 ? ' tips-small' : ''}">
     <div class="b-top">${cfg.head}<span class="tmr" hidden></span><span class="turn"></span><button class="hx-help" title="How fighting works" aria-label="How fighting works">?</button></div>
     <div class="hx-arena" style="--ar:${W / H}"><canvas width="${W}" height="${H}" style="aspect-ratio:${W} / ${H}"></canvas><div class="hx-hit"></div><div class="hx-banner" hidden></div><button class="hx-strike" hidden></button></div>
     <div class="hx-cards"><div class="hx-card p"></div><div class="hx-card e"></div></div>${cfg.raid ? '<div class="hx-allies"></div>' : ''}

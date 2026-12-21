@@ -28,8 +28,7 @@ export function coachTip({ eng, me, foe, acted }) {
   const usable = attacks.filter((x) => !G.canUse(eng, p, x.id));
   const inReach = usable.filter((x) => G.canHitFrom(eng, x.m, [p.c, p.r], [f.c, f.r]));
   let html;
-  if (!acted && p.ap >= G.apMax(p)) html = `🎯 <b>Goal:</b> empty the enemy's <b>red ❤ bar</b> before yours runs out. Each turn you get <b>AP</b> (the yellow diamonds). Walking and attacking both spend AP.`;
-  else if (inReach.length) html = `⚔️ <b>In range!</b> Tap an attack below, then tap the enemy, or press the big <b>Strike</b> button.`;
+  if (inReach.length) html = `⚔️ <b>In range!</b> Tap an attack below, then tap the enemy, or press the big <b>Strike</b> button.`;
   else if (usable.length && p.ap >= 1) html = `👣 <b>Too far to hit.</b> Tap a <b>yellow hex</b> to walk closer (1 AP each), and keep off the 💧 blue water (2 AP). Ranged attacks reach further.`;
   else if (p.ap < 1 || !usable.length && p.ap < 2) html = `⏭️ <b>Out of AP.</b> Press <b>End turn ▶</b>. Your AP refills next turn.`;
   else if (p.ch < p.chmax * 0.25 || p.st < p.stmax * 0.25) html = `🧘 <b>Running low.</b> Jutsu cost 💧 chakra and 💪 stamina. <b>Focus</b> refills them.`;

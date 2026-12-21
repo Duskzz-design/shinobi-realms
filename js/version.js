@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.49.1';
+export const VERSION = '0.49.2';
 
 export const CHANGES = [
+  { v: '0.49.2', date: '21 Dec 2026', title: 'Cleaner fight screen', items: [
+    '<b>Fight screen:</b> the yellow "Goal" tip is gone, and once you are a Chunin the tips box is smaller so the jutsu list has more room.',
+  ] },
   { v: '0.49.1', date: '21 Dec 2026', title: 'Fight screen fits on big PC windows', items: [
     '<b>⚔️ Fight screen on PC:</b> the row of buttons under the jutsu list (Guard, Focus, items, End turn) now wraps instead of running off the right edge, and the hint box is shorter so the jutsu list gets more room.',
   ] },
