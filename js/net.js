@@ -10,7 +10,16 @@ export const SUPABASE_URL = SERVERS[IS_TEST ? 'test' : 'live'].url;
 export const SUPABASE_KEY = SERVERS[IS_TEST ? 'test' : 'live'].key;
 
 const OFFLINE = new URLSearchParams(location.search).has('offline');
-let sb = null;
+let realClient = null;
+// The database client is created the first time anything needs it (v0.48.2). It used to be created only inside init(),
+// and on some phones a screen reached the database before that had run ("null is not an object (evaluating 'sb.rpc')").
+function makeClient() {
+  if (realClient) return realClient;
+  if (!window.supabase) throw new Error('Could not reach the game servers. Check your connection and refresh.');
+  realClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', ...(TESTER ? { storage: window.sessionStorage, storageKey: 'sr-tester' } : {}) } });
+  return realClient;
+}
+const sb = new Proxy({}, { get(_t, k) { const c = makeClient(), v = c[k]; return typeof v === 'function' ? v.bind(c) : v; } });
 // Hidden tester entrance: a secret word in the address (?<word>). Only its SHA-256 is kept here,
 // so reading the code does not reveal the word.
 const TESTER_HASH = '13c2dee896deedb1666670f10b64286af3f26c7cebbabe1481b006c18aaf8bf4';
@@ -33,9 +42,9 @@ export async function init() {
   if (OFFLINE) return;
   if (!window.supabase) throw new Error('Could not reach the game servers. Check your connection and refresh.');
   // tester mode keeps each tab's login separate, so two test ninjas can duel each other
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', ...(TESTER ? { storage: window.sessionStorage, storageKey: 'sr-tester' } : {}) } });
+  makeClient();
 }
-export function client() { return sb; }
+export function client() { return OFFLINE ? null : makeClient(); }
 
 // ---------- auth ----------
 const mock = { user: null, char: null };

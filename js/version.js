@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.48.1';
+export const VERSION = '0.48.2';
 
 export const CHANGES = [
+  { v: '0.48.2', date: '21 Dec 2026', title: 'Mining and training fixed', items: [
+    '<b>⛏️ Mining and 💪 training:</b> fixed an error ("null is not an object") that stopped mining trips and stat training from working on some phones.',
+  ] },
   { v: '0.48.1', date: '20 Dec 2026', title: 'A village that moves', items: [
     '<b>🍃 Village life:</b> trees sway in the breeze, lantern glow flickers, the fountain sparkles and the smithy chimney puffs smoke.',
     '<b>🥷 Livelier ninjas:</b> ninjas breathe while standing still and bounce a little as they walk.',
