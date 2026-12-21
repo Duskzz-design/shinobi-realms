@@ -311,8 +311,8 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 .hx-moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; padding: 8px; background: var(--paper); flex: 1; align-content: start; }
 .mv.hx { margin: 0; } .mv.hx.sel { background: #fff1b8; box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #ffd23a, inset 6px 0 0 var(--c); }
 .mv .ap { font-style: normal; font-weight: 700; color: var(--wood); }
-.hx-bar { display: flex; gap: 6px; padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); background: var(--wood); }
-.hx-bar .btn { flex: 1; font-size: 11px; } .hx-bar [data-flee] { flex: 0 0 auto; } .hx-bar .btn small { display: block; font-size: 10px; opacity: .8; } .hx-bar .btn.sel { box-shadow: 0 0 0 3px #ffd23a; }
+.hx-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); background: var(--wood); }
+.hx-bar .btn { flex: 1 1 auto; min-width: 0; font-size: 11px; } .hx-bar [data-flee] { flex: 0 0 auto; } .hx-bar .btn small { display: block; font-size: 10px; opacity: .8; } .hx-bar .btn.sel { box-shadow: 0 0 0 3px #ffd23a; }
 .blood { background: linear-gradient(#fbe3f0, #fff4dc); box-shadow: 0 0 0 3px #c43c8a; padding: 8px; margin: 8px 0; }
 .blood.none { background: #f3ead6; box-shadow: 0 0 0 3px #8a7a5a; } .blood h4 { margin: 2px 0 4px; font-size: 17px; } .blood p { font-size: 15px; margin: 0; }
 .bico { font-size: 40px; animation: pop 1s steps(5) infinite alternate; } @keyframes pop { to { transform: scale(1.15); } }
@@ -488,7 +488,7 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 .lo-status { text-align: center; margin: 10px 0 4px; }
 .lo-go { display: block; margin: 10px auto 2px; }
 /* items in the fight bar */
-.hx-items { display: inline-flex; gap: 4px; } .hx-it b { font-size: 12px; margin-left: 2px; }
+.hx-items { display: contents; } .hx-it b { font-size: 12px; margin-left: 2px; }
 /* shop */
 .board.shop { text-align: left; } .board.shop h3, .board.shop > [data-x] { text-align: center; } .board.shop > [data-x] { display: block; margin: 12px auto 0; }
 .sh-ryo { text-align: center; background: #24160e; color: #ffe07a; padding: 6px; margin: 6px 3px 10px; font-size: 16px; }
@@ -808,7 +808,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
   .hexb > .hx-cards { grid-row: 2; } .hexb > .hx-allies { grid-row: 3; } .hexb > .hx-info { grid-row: 4; } .hexb > .hx-logbox { grid-row: 5; }
   .hexb > .b-tabs { grid-row: 6; } .hexb > .hx-moves { grid-row: 7; min-height: 0; overflow-y: auto; } .hexb > .hx-bar { grid-row: 8; }
   .hexb .hx-arena canvas { width: min(100cqw, calc(100cqh * var(--ar, 1.6))); height: auto; max-width: none; max-height: none; }
-  .hexb .hx-info { height: clamp(150px, 26vh, 220px); min-height: 0; overflow-y: auto; }
+  .hexb .hx-info { height: clamp(72px, 13vh, 140px); min-height: 0; overflow-y: auto; }
   .hexb .hx-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   /* result popups cover the whole battle, not just the right-hand column */
   .hexb > .b-result { position: fixed; inset: 0; grid-column: auto; grid-row: auto; z-index: 30; }
@@ -826,7 +826,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
   .hexb .hx-cards { padding: 4px; gap: 4px; } .hexb .hx-card { padding: 3px 5px; } .hexb .hx-card .nm { font-size: 12px; } .hexb .hx-card .aprow { margin-top: 2px; }
   .hexb .b-tabs button span { display: none; } .hexb .b-tabs button { font-size: 16px; padding: 4px; }
   .hexb .hx-moves { grid-template-columns: 1fr; padding: 4px; gap: 4px; }
-  .hexb .hx-bar { padding: 4px; gap: 4px; } .hexb .hx-bar .btn { padding: 5px 4px; font-size: 10px; }
+  .hexb .hx-bar { flex-wrap: nowrap; padding: 4px; gap: 4px; } .hexb .hx-bar .btn { padding: 5px 4px; font-size: 10px; }
 }
 /* every fighter card keeps a line ready for status effects, so cards don't grow when someone gets burned */
 .hx-card .sts { min-height: 20px; }

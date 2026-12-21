@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.49.0';
+export const VERSION = '0.49.1';
 
 export const CHANGES = [
+  { v: '0.49.1', date: '21 Dec 2026', title: 'Fight screen fits on big PC windows', items: [
+    '<b>⚔️ Fight screen on PC:</b> the row of buttons under the jutsu list (Guard, Focus, items, End turn) now wraps instead of running off the right edge, and the hint box is shorter so the jutsu list gets more room.',
+  ] },
   { v: '0.49.0', date: '21 Dec 2026', notice: true, title: 'Winter festival: double XP and double ryo for everyone', items: [
     '<b>❄️⚡ Festival bonus for every rank:</b> from 24 December to 1 January, Academy students, Genin, Chunin and Jonin all earn <b>double XP and double ryo</b> from missions, lessons, quests and boss fights, double XP from training, and double crafting XP from mining, forging and crafting. The Smith\'s daily order pays double too.',
     '<b>Festival chip for everyone:</b> the ⚡ chip under the village name now shows for every rank during the festival, with a countdown. Tap it for details.',
