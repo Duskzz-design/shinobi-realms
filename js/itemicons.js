@@ -261,6 +261,22 @@ const CRAFT_ICONS = {
   herb: (c) => plant(c, '#4aa84a'),
   blossom: (c) => plant(c, '#3a8a5a', '#3a7fd4', '#e8f6ff'),
   moonpetal: (c) => plant(c, '#5a7a8a', '#d8d0f0', '#fff6c8'),
+  spirit_resin: (c) => { // an amber drop on a bark chip
+    const { rows, P } = kit(c);
+    rows({ b: '#6a4a2a', d: '#4a301a' }, 1, 11, ['bbbbbbbbbbbb', '.bbbdbbbbbb.']);
+    rows({ a: '#e8a030', l: '#ffd878', d: '#a8681a' }, 4, 2, ['....aa....', '...alaaa..', '..alaaaaa.', '.alaaaaaad', '.aaaaaaadd', '.aaaaaaadd', '..aaaaadd.', '...ddddd..']);
+    P('#fff6c8', 6, 5, 1, 2);
+  },
+  deep_pearl: (c) => { // a round blue-white pearl with a shine
+    const { rows, P } = kit(c);
+    rows({ w: '#e8f2ff', b: '#9ac4ec', d: '#5a86b8', l: '#ffffff' }, 3, 3, ['...wwww...', '..wllwwww.', '.wlwwwwwwb', '.wlwwwwwbb', 'wwwwwwwwbd', 'wwwwwwwbdd', '.wwwwbbdd.', '.bwbbbbdd.', '..dbbddd..']);
+    P('#7ad0ff', 4, 13, 8, 1);
+  },
+  raven_feather: (c) => { // a long black feather with a blue sheen
+    const { rows, P } = kit(c);
+    rows({ k: '#24242e', s: '#4a5a8a', l: '#7a8ac0' }, 4, 1, ['.......kk.', '......kskk', '.....kslkk', '....kskkk.', '...kslkkk.', '..kskkkk..', '.kslkkk...', 'kskkkk....', 'kkkk......']);
+    P('#8a8a96', 3, 11, 1, 3);
+  },
   blast_powder: (c) => { // a tied sack with black powder spilling out and a red seal
     const { rows, P } = kit(c);
     rows({ s: '#c8a070', l: '#e8c890', d: '#8a6a3a', t: '#5a3a1a' }, 2, 1, ['...tttt.....', '....tt......', '..lsssssd...', '.lsssssssd..', 'lsssssssssd.', 'lsssssssssd.', 'lsssssssssdd', 'lsssssssssdd', '.dsssssssdd.', '..ddddddd...']);

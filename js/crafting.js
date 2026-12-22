@@ -13,6 +13,9 @@ export const MATERIALS = {
   thunder_hide: { name: 'Thunder Hide', tier: 3, spot: 'hunt', desc: 'Crackling hide from the storm beasts of the peaks.' },
   moonpetal: { name: 'Moonpetal', tier: 3, spot: 'garden', desc: 'A silver petal that only opens at night.' },
   storm_scale: { name: 'Storm Scale', tier: 4, spot: null, desc: 'A golden scale that crackles with lightning. Only level 55+ enemies and the Storm Dragon drop it.' },
+  spirit_resin: { name: 'Spirit Resin', tier: 2, spot: 'garden', desc: 'Warm amber resin from the old trees of the Spirit Grove.' },
+  deep_pearl: { name: 'Deep Pearl', tier: 3, spot: null, desc: 'A pearl-white stone that sometimes turns up in the Chakra Caverns.' },
+  raven_feather: { name: 'Raven Feather', tier: 2, spot: null, desc: 'A glossy black feather; ravens drop them at the Forest Edge.' },
   blast_powder: { name: 'Blast Powder', tier: 2, spot: null, desc: 'Explosive powder. Dropped by enemy ninja, sometimes found in the deep mine.' },
 };
 export const MAT_CAP = 999;
@@ -37,12 +40,13 @@ export const TRIP_SECS = 120, TRIPS_PER_DAY = 12;
 export const AREAS = {
   mine1: { spot: 'mine', name: 'Village Mine', rank: 0, mat: 'iron_ore', lo: 2, hi: 4, xp: 5 },
   mine2: { spot: 'mine', name: 'Deep Mine', rank: 2, mat: 'steel_ore', lo: 2, hi: 3, extra: 'blast_powder', chance: 0.25, xp: 8 },
-  mine3: { spot: 'mine', name: 'Chakra Caverns', rank: 3, mat: 'chakra_ore', lo: 2, hi: 3, xp: 12 },
-  hunt1: { spot: 'hunt', name: 'Forest Edge', rank: 0, mat: 'leather', lo: 2, hi: 4, xp: 5 },
+  mine3: { spot: 'mine', name: 'Chakra Caverns', rank: 3, mat: 'chakra_ore', lo: 2, hi: 3, extra: 'deep_pearl', chance: 0.25, xp: 12 },
+  hunt1: { spot: 'hunt', name: 'Forest Edge', rank: 0, mat: 'leather', lo: 2, hi: 4, extra: 'raven_feather', chance: 0.2, xp: 5 },
   hunt2: { spot: 'hunt', name: 'Boar Ridge', rank: 2, mat: 'hide', lo: 2, hi: 3, xp: 8 },
   hunt3: { spot: 'hunt', name: 'Storm Peaks', rank: 3, mat: 'thunder_hide', lo: 2, hi: 3, xp: 12 },
   garden1: { spot: 'garden', name: 'Herb Beds', rank: 0, mat: 'herb', lo: 3, hi: 5, xp: 5 },
   garden2: { spot: 'garden', name: 'Blossom Terrace', rank: 2, mat: 'blossom', lo: 2, hi: 3, xp: 8 },
+  garden4: { spot: 'garden', name: 'Spirit Grove', rank: 2, mat: 'spirit_resin', lo: 1, hi: 3, xp: 8 },
   garden3: { spot: 'garden', name: 'Moon Garden', rank: 3, mat: 'moonpetal', lo: 2, hi: 3, xp: 12 },
 };
 

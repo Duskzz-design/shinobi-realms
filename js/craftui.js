@@ -134,7 +134,7 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
   }
   function matsTab() {
     const bag = char.materials || {};
-    const where = (id) => { const m = CR.MATERIALS[id]; if (!m.spot) return 'Fights against ninja; sometimes the Deep Mine'; const a = Object.values(CR.AREAS).find((x) => x.mat === id); return `${CR.SPOTS[m.spot].name}: ${a.name}`; };
+    const where = (id) => { const m = CR.MATERIALS[id]; if (!m.spot) return 'Fights against ninja; sometimes the Deep Mine'; const a = Object.values(CR.AREAS).find((x) => x.mat === id); if (!a) { const e = Object.values(CR.AREAS).find((x) => x.extra === id); return `Sometimes found at the ${e.name} (${Math.round(e.chance * 100)}%)`; } return `${CR.SPOTS[m.spot].name}: ${a.name}`; };
     return `<p class="sub">Gather at the ⛏️ Mine, 🏹 Hunting Grounds and 🌿 Herb Garden, win fights, or buy from other ninja at the Auction House.</p>
       <div class="cr-bag">${Object.entries(CR.MATERIALS).map(([id, m]) => `<div class="cr-b ${bag[id] ? '' : 'none'}">${icon(id, 32)}<b>${bag[id] || 0}</b><span>${esc(m.name)}<small>${esc(where(id))}</small></span></div>`).join('')}</div>`;
   }
