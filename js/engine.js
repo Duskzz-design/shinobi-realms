@@ -308,7 +308,8 @@ export function gearStats(c) {
   for (const [set, n] of Object.entries(out.sets)) if (n >= 4) { out.hp += GEAR_SETS[set].hp || 0; out.dodge += GEAR_SETS[set].dodge || 0; out.fullSet = set; }
   return out;
 }
-export const ITEM_SLOTS = 3, ITEM_STACK = 10;
+// ITEM_STACK: how many of one item a fight takes. ITEM_STORE: how many of one crafted item you may keep (v0.51.2, CEO 22 Dec).
+export const ITEM_SLOTS = 3, ITEM_STACK = 10, ITEM_STORE = 99;
 // v0.20.0: bloodlines come in four tiers. Rarer tiers get stronger passives and more jutsu.
 // odds: chance of awakening a bloodline of that tier at the Genin exam (halved for a second try at the Chunin exam)
 export const BLOOD_TIERS = {
@@ -991,7 +992,7 @@ export function loadoutMoves(c) {
 }
 export function loadoutItems(c) {
   const owned = c.items || {}, saved = (c.loadout && c.loadout.items) || [], out = {};
-  for (const id of saved.slice(0, ITEM_SLOTS)) if (ITEMS[id] && owned[id] > 0) out[id] = owned[id];
+  for (const id of saved.slice(0, ITEM_SLOTS)) if (ITEMS[id] && owned[id] > 0) out[id] = Math.min(owned[id], ITEM_STACK);
   return out;
 }
 export function playerSpec(c, jl, pools) {

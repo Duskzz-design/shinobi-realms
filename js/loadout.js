@@ -56,7 +56,7 @@ export function openLoadout(root, char, opts) {
       <div class="lo-presets"><small>Saved loadouts:</small>${[1, 2, 3].map((n) => { const sv = presets()[n]; return `<span class="lo-slot"><button class="btn small ghost" data-load="${n}" ${sv ? '' : 'disabled'}>${sv ? `📂 ${n} <small>(${sv.j.length} jutsu)</small>` : `${n} empty`}</button><button class="btn small ghost" data-save="${n}" title="Save this loadout in slot ${n}">💾</button></span>`; }).join('')}</div>
       <h4>Items <b>${items.length}/${G.ITEM_SLOTS}</b> <small>· buy more at the Tool Shop</small></h4>
       ${Object.keys(G.ITEMS).some((id) => owned[id] > 0) ? `<div class="lo-grid">${Object.entries(G.ITEMS).filter(([id]) => owned[id] > 0).map(([id, it]) => { const n = owned[id] || 0, on = items.includes(id);
-        return `<button class="lo-j it ${on ? 'on' : ''}" data-it="${id}"><b>${itemIconHTML(id, 20, it.icon)} ${esc(it.name)} <em>×${n}</em></b><small>${it.ap} AP · ${esc(it.desc)}</small></button>`; }).join('')}</div>`
+        return `<button class="lo-j it ${on ? 'on' : ''}" data-it="${id}"><b>${itemIconHTML(id, 20, it.icon)} ${esc(it.name)} <em>×${Math.min(n, G.ITEM_STACK)}</em>${n > G.ITEM_STACK ? `<small> (${n} stored, a fight takes ${G.ITEM_STACK})</small>` : ''}</b><small>${it.ap} AP · ${esc(it.desc)}</small></button>`; }).join('')}</div>`
         : '<p class="sub lo-none">No items yet. Pills, kunai and smoke bombs are sold at the Tool Shop.</p>'}
       ${opts.status ? `<p class="lo-status">${opts.status()}</p>` : ''}
       <button class="btn primary lo-go" data-go ${saving ? 'disabled' : ''}>${edit ? '💾 Save loadout' : '⚔️ Ready, fight now!'}</button>${edit ? '<button class="btn ghost lo-cancel" data-cancel>Close without saving</button>' : ''}`;

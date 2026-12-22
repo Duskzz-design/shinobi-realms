@@ -607,7 +607,7 @@ export function mockCraft(c) {
     },
     craftItem(id, times = 1) {
       const r = CR.RECIPE[id], t = Math.min(10, Math.max(1, times)); check(r);
-      const have = (c.items || {})[r.out] || 0; if (have + r.qty * t > 10) throw new Error(`Your pouch holds 10 of each item (you have ${have}).`);
+      const have = (c.items || {})[r.out] || 0; if (have + r.qty * t > 99) throw new Error(`You can keep 99 of each item (you have ${have}).`);
       pay(r.mats, t); c.items = { ...(c.items || {}), [r.out]: have + r.qty * t };
       return { made: { id: r.out, qty: r.qty * t }, craft_xp: r.xp * t, craft_up: addXp(r.xp * t) };
     },

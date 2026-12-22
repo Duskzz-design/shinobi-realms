@@ -115,9 +115,9 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
     return `<div class="cr-anvil ${done ? 'done' : ''}">${icon(o.recipe.out, 32)}<span><b>📜 Smith's Order: 1 ${esc(it.name)}</b><small>${done ? 'Filled today. A new order comes tomorrow.' : `${esc(ORDER_FLAVOUR[CR.orderDay() % 3])} Hand one in for 💰 ${n(o.ryo)} ryo and ${o.xp} crafting XP, once a day. You have ${have}.`}</small></span>${done ? '' : `<button class="btn small primary" data-order ${busy || have < 1 ? 'disabled' : ''}>Hand in</button>`}</div>`;
   }
   function itemsTab() {
-    return `${orderCard()}<p class="sub">Made on the spot. Your pouch holds 10 of each item.</p><div class="sh-list">${CR.RECIPES.filter((r) => r.kind === 'item').map((r) => {
-      const it = G.ITEMS[r.out], have = (char.items || {})[r.out] || 0, lock = lockText(r), room = Math.floor((10 - have) / r.qty);
-      const act = lock ? `<small>${lock}</small>` : (room < 1 ? `<small>Pouch full for this: you hold ${have} (the most is 10). Use some first.</small>` : '') + `<button class="btn small primary" data-make="${r.id}" data-t="1" ${busy || room < 1 || !hasMats(char, r.mats) ? 'disabled' : ''}>Make ×${r.qty}</button>`
+    return `${orderCard()}<p class="sub">Made on the spot. You can keep up to ${G.ITEM_STORE} of each item at home. A fight takes up to ${G.ITEM_STACK} of each kind.</p><div class="sh-list">${CR.RECIPES.filter((r) => r.kind === 'item').map((r) => {
+      const it = G.ITEMS[r.out], have = (char.items || {})[r.out] || 0, lock = lockText(r), room = Math.floor((G.ITEM_STORE - have) / r.qty);
+      const act = lock ? `<small>${lock}</small>` : (room < 1 ? `<small>Store full for this: you keep ${have} (the most is ${G.ITEM_STORE}).</small>` : '') + `<button class="btn small primary" data-make="${r.id}" data-t="1" ${busy || room < 1 || !hasMats(char, r.mats) ? 'disabled' : ''}>Make ×${r.qty}</button>`
         + (room >= 2 ? `<button class="btn small ghost" data-make="${r.id}" data-t="${Math.min(room, 5)}" ${busy || !hasMats(char, r.mats, Math.min(room, 5)) ? 'disabled' : ''}>×${r.qty * Math.min(room, 5)}</button>` : '');
       return `<div class="sh-it ${lock ? 'lock' : ''}"><span class="ic">${icon(r.out, 36)}</span><span class="nm"><b>${esc(it.name)} ×${r.qty}${it.crafted ? ' <em class="tag crafted">Forge only</em>' : ''}</b>
         <small>${esc(it.desc)} · you have ${have}</small><span class="cr-ms">${matsHTML(char, r.mats)}</span></span><span class="buy">${act}</span></div>`;

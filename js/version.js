@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.51.1';
+export const VERSION = '0.51.2';
 
 export const CHANGES = [
+  { v: '0.51.2', date: '22 Dec 2026', title: 'Keep more crafted items', items: [
+    '<b>Forge:</b> you can now keep up to 99 of each item you make, even though a fight only takes 10 of each kind. The loadout screen shows how many you have stored.',
+  ] },
   { v: '0.51.1', date: '22 Dec 2026', title: "Smith's Order wording, pouch note", items: [
     "<b>Forge:</b> the Smith's Order now comes with a short story line (three different ones, changing day by day). When your pouch already holds too many of an item to make another batch, the Forge now says so instead of just greying out the button.",
   ] },
