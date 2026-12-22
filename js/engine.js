@@ -128,6 +128,15 @@ export const MOVES = {
   summon_boar: J({ name: 'Summon: War Boar', style: 'summon', scroll: true, summon: 'boar', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A huge armoured boar that soaks up hits and can stun with its tusks. Stays 4 turns.' }),
   summon_serpent: J({ name: 'Summon: Great Serpent', style: 'summon', scroll: true, summon: 'serpent', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A giant snake that coils around enemies to slow them or pin them in place. Stays 4 turns.' }),
   summon_cat: J({ name: 'Summon: Shadow Cat', style: 'summon', scroll: true, summon: 'cat', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A sleek shadow cat that hits hard, often critically, and breaks armour. Stays 4 turns.' }),
+  // v0.53.0: each animal comes in three tiers (contract 1 = level 15 quest, 2 = level 30 quest, 3 = level 50 Jonin quest). Tier 2 and 3 beasts are bigger, hit harder and stay longer.
+  summon_hound2: J({ name: 'Summon: Ember Hound', style: 'summon', scroll: true, summon: 'hound2', tier: 2, ap: 4, chakra: 36, target: 'self', cd: 7, desc: 'A fire-maned hound, faster and fiercer than the Ninja Hound. Pounces and slows its prey. Stays 5 turns.' }),
+  summon_hound3: J({ name: 'Summon: Storm Hound', style: 'summon', scroll: true, summon: 'hound3', tier: 2, ap: 4, chakra: 46, target: 'self', cd: 7, desc: 'A giant hound crackling with lightning. The strongest hunter of the pack. Stays 6 turns.' }),
+  summon_boar2: J({ name: 'Summon: Ironhide Boar', style: 'summon', scroll: true, summon: 'boar2', tier: 2, ap: 4, chakra: 36, target: 'self', cd: 7, desc: 'A boar in plates of iron-hard hide. Soaks up even more hits and can stun with its tusks. Stays 5 turns.' }),
+  summon_boar3: J({ name: 'Summon: Titan Boar', style: 'summon', scroll: true, summon: 'boar3', tier: 2, ap: 4, chakra: 46, target: 'self', cd: 7, desc: 'A mountain of a boar that shrugs off blows and crushes what it charges. Stays 6 turns.' }),
+  summon_serpent2: J({ name: 'Summon: Venom Serpent', style: 'summon', scroll: true, summon: 'serpent2', tier: 2, ap: 4, chakra: 36, target: 'self', cd: 7, desc: 'A larger, green-scaled snake that coils around enemies to slow or pin them. Stays 5 turns.' }),
+  summon_serpent3: J({ name: 'Summon: Coiled Wyrm', style: 'summon', scroll: true, summon: 'serpent3', tier: 2, ap: 4, chakra: 46, target: 'self', cd: 7, desc: 'The wyrm of the falls, huge enough to pin a whole squad. Stays 6 turns.' }),
+  summon_cat2: J({ name: 'Summon: Dusk Panther', style: 'summon', scroll: true, summon: 'cat2', tier: 2, ap: 4, chakra: 36, target: 'self', cd: 7, desc: 'A panther that melts into the dusk, hits harder than the Shadow Cat and often crits. Stays 5 turns.' }),
+  summon_cat3: J({ name: 'Summon: Moonfang Tiger', style: 'summon', scroll: true, summon: 'cat3', tier: 2, ap: 4, chakra: 46, target: 'self', cd: 7, desc: 'A great white tiger of the moonlit mist. Brutal claws that break armour. Stays 6 turns.' }),
   // Bloodlines (main/secondary set per bloodline below): one jutsu per rank, as strong as normal jutsu of that rank,
   // special in what they do rather than how hard they hit. Cooldown is one turn longer than normal (see cooldownOf).
   thornbind: J({ name: 'Thorn Bind', style: 'bloodline', bloodline: 'verdant', tier: 0, ap: 3, chakra: 10, range: [1, 4], power: 14, effects: [E('root', 1, 0.4), E('poison', 2, 0.25)], desc: 'Living roots may seize and poison.' }),
@@ -404,6 +413,13 @@ export const SUMMONS = {
   serpent: { name: 'Great Serpent', kind: 'beast_snake', tint: '#6a4a9a', hp: 0.34, atk: 0.75, def: 1, ap: 4, moves: ['constrict', 'claw'] },
   cat: { name: 'Shadow Cat', kind: 'beast_cat', tint: '#3a3a5a', hp: 0.26, atk: 0.58, def: 0.7, ap: 5, moves: ['shadowclaw', 'claw'] },
 };
+// v0.53.0: tier 2 and tier 3 versions of each animal (bigger, stronger, stay longer)
+{
+  const TIERS = { 2: { hp: 1.35, atk: 1.3, def: 1.2, ttl: 5, tint: { hound: '#d0703a', boar: '#4a4a52', serpent: '#2f9a6a', cat: '#5a4a8a' }, name: { hound: 'Ember Hound', boar: 'Ironhide Boar', serpent: 'Venom Serpent', cat: 'Dusk Panther' } },
+    3: { hp: 1.8, atk: 1.7, def: 1.5, ttl: 6, tint: { hound: '#d8c030', boar: '#2a2a32', serpent: '#2a5ad0', cat: '#d8d8ee' }, name: { hound: 'Storm Hound', boar: 'Titan Boar', serpent: 'Coiled Wyrm', cat: 'Moonfang Tiger' } } };
+  for (const base of ['hound', 'boar', 'serpent', 'cat']) for (const t of [2, 3]) { const B = SUMMONS[base], T = TIERS[t];
+    SUMMONS[base + t] = { ...B, name: T.name[base], tint: T.tint[base], hp: B.hp * T.hp, atk: B.atk * T.atk, def: B.def * T.def, ttl: T.ttl }; }
+}
 export const SUMMON_TURNS = 4;
 const avgStat = (u) => { const t = u.stats || {}; return ((t.strength || 0) + (t.agility || 0) + (t.intelligence || 0) + (t.willpower || 0)) / 4; };
 export function summonSpec(owner, which, jl = 1) {
@@ -841,7 +857,7 @@ export function act(s, side, a) {
     ev.push(e);
     if (m.summon) {
       const sid = side + '_s', su = mkUnit(sid, summonSpec(u, m.summon, u.jl[a.move] || 1), spot.c, spot.r, u.team);
-      su.summon = true; su.owner = side; su.ttl = SUMMON_TURNS; s.units[sid] = su;
+      su.summon = true; su.owner = side; su.ttl = (SUMMONS[m.summon] && SUMMONS[m.summon].ttl) || SUMMON_TURNS; s.units[sid] = su;
       ev.push({ t: 'summon', who: side, unit: JSON.parse(JSON.stringify(su)) });
       return ev;
     }

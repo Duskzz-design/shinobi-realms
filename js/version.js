@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.52.1';
+export const VERSION = '0.53.0';
 
 export const CHANGES = [
+  { v: '0.53.0', date: '22 Dec 2026', notice: true, title: 'Summoning contracts in three tiers', items: [
+    '<b>Every summoning animal now has its own 3-part quest line</b> on the World Map: Hound, Boar, Serpent and Cat. Tier 1 opens at level 15, tier 2 at level 30, and tier 3, the strongest and hardest, is for level 50+ Jonin.',
+    '<b>Library:</b> you can only sign a tier\'s contract after winning that tier\'s quest. Tier 2 and 3 bring bigger beasts (Ember Hound, Ironhide Boar, Venom Serpent, Dusk Panther, and the Storm Hound, Titan Boar, Coiled Wyrm and Moonfang Tiger) that hit harder and stay 5 or 6 turns.',
+    '<b>Much easier first step:</b> the level 15 trials are clearly weaker than the old Summoning Trials serpent that was too strong at Chunin 19. If you already finished the old trials you can still sign all four tier 1 contracts.',
+    '<b>The old Summoning Trials</b> are now "The Elder of Beasts", a lair for level 50 Jonin.',
+  ] },
   { v: '0.52.1', date: '22 Dec 2026', title: 'Fight screen fixes on phones, loadout item names', items: [
     '<b>Loadout:</b> item names are no longer cut off, so you can read how many you have stored (for example "20 stored, a fight takes 10").',
     '<b>Fight screen on phones:</b> the run-away button at the end of the button row was cut off at the screen edge. It now fits.',

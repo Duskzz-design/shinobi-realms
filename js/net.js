@@ -682,9 +682,11 @@ export async function hospitalHeal() {
 export async function buyScroll(id) {
   if (OFFLINE) {
     const G = await import('./engine.js'), c = mockChar(), m = G.MOVES[id]; c.scrolls = c.scrolls || [];
-    const price = m && m.summon ? { summon_hound: 3000, summon_boar: 4000, summon_serpent: 4000, summon_cat: 5000 }[id] : m && m.price;
-    if (!m || !(m.counter || m.summon)) throw new Error('The Library has no such scroll.'); if (G.RANKS.indexOf(c.rank) < (m.summon ? 2 : 1)) throw new Error(m.summon ? 'Contracts are for Chunin and above.' : 'Library scrolls are for Genin and above.');
-    if (m.summon && !((c.quests || {}).summon || {}).done) throw new Error('Finish the Summoning Trials quest line first.');
+    const PRICES = { summon_hound: 3000, summon_boar: 4000, summon_serpent: 4000, summon_cat: 5000, summon_hound2: 9000, summon_boar2: 12000, summon_serpent2: 12000, summon_cat2: 15000, summon_hound3: 24000, summon_boar3: 32000, summon_serpent3: 32000, summon_cat3: 40000 };
+    const price = m && m.summon ? PRICES[id] : m && m.price;
+    const tier = /3$/.test(id) ? 3 : /2$/.test(id) ? 2 : 1, line = 'sum_' + id.replace(/^summon_/, '').replace(/[23]$/, '');
+    if (!m || !(m.counter || m.summon)) throw new Error('The Library has no such scroll.'); if (G.RANKS.indexOf(c.rank) < (m.summon ? (tier === 3 ? 3 : 2) : 1)) throw new Error(m.summon ? (tier === 3 ? 'Tier 3 contracts are for Jonin.' : 'Contracts are for Chunin and above.') : 'Library scrolls are for Genin and above.');
+    { const q = (c.quests || {})[line] || {}; if (m.summon && !(q.done || (q.step || 1) > tier || (tier === 1 && ((c.quests || {}).summon || {}).done))) throw new Error(`Finish tier ${tier} of this animal's contract quest first (world map).`); }
     if (c.scrolls.includes(id)) throw new Error('You already know that scroll.'); if (c.ryo < price) throw new Error('Not enough ryo.');
     c.ryo -= price; c.scrolls.push(id); saveMock(c); return loadCharacter();
   }

@@ -312,9 +312,15 @@ export const QUEST_LINES = [
   { id: 'wolves', name: 'Wolves of the Old Forest', description: 'Wolves are coming down from the hills at night, led by something bigger.', min_rank: 1, min_level: 10, lair: 'greyfang_den', boss_name: 'Greyfang the Alpha', reward: 'riches', sort: -1 },
   // v0.22.0 (9 Dec 2026): end-game Jonin line
   { id: 'storm', name: 'The Thousand-Year Storm', description: 'A storm has circled the northern peaks for three days. Something ancient is waking inside it.', min_rank: 3, min_level: 55, lair: 'storm_spire', boss_name: 'Raiju, the Storm Dragon', reward: 'gear', sort: 7 },
-  { id: 'summon', name: 'The Summoning Trials', description: 'The beasts of the old shrine test any ninja who wants to call on them in battle.', min_rank: 2, min_level: 18, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 0 },
+  { id: 'summon', name: 'The Elder of Beasts', description: 'The old trials at the shrine. Pass them and the Elder of Beasts himself will face you. For veteran Jonin.', min_rank: 3, min_level: 50, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 0 },
+  // v0.53.0: every animal has its own 3-part contract quest line (tier 1 at level 15, tier 2 at level 30, tier 3 for level 50+ Jonin)
+  { id: 'sum_hound', name: 'Contract of the Hound', description: 'The hound packs of Beast Valley lend their trackers to ninja who prove themselves, in three trials.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 20 },
+  { id: 'sum_boar', name: 'Contract of the Boar', description: 'The great boars of Beast Valley will answer only to those who stand their ground, in three trials.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 21 },
+  { id: 'sum_serpent', name: 'Contract of the Serpent', description: 'The serpents of Coiled Falls coil around any ninja who comes to bargain. Three trials await.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 22 },
+  { id: 'sum_cat', name: 'Contract of the Cat', description: 'The shadow cats stalk the mist above Coiled Falls and judge every ninja who passes, in three trials.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 23 },
 ];
 const QS = (line, step, kind, title, story, location, mission_id, need) => ({ line, step, kind, title, story, location, mission_id, need });
+const QSG = (line, step, title, story, location, mission_id, min_level, min_rank) => ({ ...QS(line, step, 'fight', title, story, location, mission_id, 1), min_level, min_rank });
 export const QUEST_STEPS = [
   QS('iron', 1, 'fight', 'Ambush on the Road', 'Merchants on the Bandit Road keep vanishing. Ride with the next caravan and catch the ambushers in the act.', 'bandit_road', 'qa1', 1),
   QS('iron', 2, 'hunt', 'Thin Their Ranks', 'The scout talked: a raider camp guards the road. Defeat 3 Bandit Raiders.', 'bandit_road', 'qa2', 3),
@@ -360,6 +366,19 @@ export const QUEST_STEPS = [
   QS('storm', 5, 'fight', 'Guardian of the Spire', 'A giant made of storm-cloud and stone blocks the stair to the spire.', 'thunder_peaks', 'qj5', 1),
   QS('storm', 6, 'fight', 'The Storm Cult Master', 'The cult master is feeding the dragon with stolen chakra. Stop him before it fully wakes.', 'thunder_peaks', 'qj6', 1),
   QS('summon', 4, 'fight', 'Trial of the Cat', 'A shadow cat stalks the mist above the falls. Pass its test and the beasts will answer your call.', 'coiled_falls', 'qi4', 1),
+  // v0.53.0 summoning contracts: one fight per tier, the tier unlocks that tier's contract at the Library (step gates: level / rank)
+  QSG('sum_hound', 1, 'Pack Runner Trial', 'A young pack runner tests whether you can keep up with the hounds. Win and the Library will sign the Ninja Hound contract.', 'beast_valley', 'qs_h1', 15, 2),
+  QSG('sum_hound', 2, 'Trial of the Ember Alpha', 'The pack alpha has a mane of living embers. Beat it and the pack will lend you the Ember Hound.', 'beast_valley', 'qs_h2', 30, 2),
+  QSG('sum_hound', 3, 'Trial of the Storm Alpha', 'Lightning crackles across the oldest hound of the valley. Only a veteran Jonin has any hope of earning the Storm Hound.', 'beast_valley', 'qs_h3', 50, 3),
+  QSG('sum_boar', 1, 'Young Iron Tusk', 'A young boar charges anyone who enters the valley. Stand your ground to earn the War Boar contract.', 'beast_valley', 'qs_b1', 15, 2),
+  QSG('sum_boar', 2, 'Trial of the Ironhide Bull', 'A bull in plates of hardened hide blocks the valley path. Break its charge to earn the Ironhide Boar.', 'beast_valley', 'qs_b2', 30, 2),
+  QSG('sum_boar', 3, 'Trial of the Titan', 'The Titan Boar has not been challenged in a hundred years. Earn the Titan Boar if you can survive it.', 'beast_valley', 'qs_b3', 50, 3),
+  QSG('sum_serpent', 1, 'Trial of the Valley Serpent', 'A serpent coils in the shallows under Coiled Falls. Do not let it pin you down, and the Great Serpent contract is yours.', 'coiled_falls', 'qs_s1', 15, 2),
+  QSG('sum_serpent', 2, 'Trial of the Venom Matron', 'The Matron\'s coils drip with venom. Defeat her to earn the Venom Serpent.', 'coiled_falls', 'qs_s2', 30, 2),
+  QSG('sum_serpent', 3, 'Trial of the Falls Wyrm', 'Something huge moves behind the waterfall. Beat the Falls Wyrm to earn the Coiled Wyrm.', 'coiled_falls', 'qs_s3', 50, 3),
+  QSG('sum_cat', 1, 'Trial of the Mist Stalker', 'A shadow cat stalks the mist above the falls. Pass its test and the Shadow Cat will answer your call.', 'coiled_falls', 'qs_c1', 15, 2),
+  QSG('sum_cat', 2, 'Trial of the Dusk Panther', 'A panther that is only visible when it strikes. Defeat it to earn the Dusk Panther.', 'coiled_falls', 'qs_c2', 30, 2),
+  QSG('sum_cat', 3, 'Trial of Moonfang', 'A white tiger the size of a house prowls the highest ledge. Earn the Moonfang Tiger.', 'coiled_falls', 'qs_c3', 50, 3),
 ];
 // v0.19.0 quest fights: [name, kind, level, hp, atk, def, kit, element, xp, ryo, look]
 export const QM_NEW = {
@@ -381,6 +400,19 @@ export const QM_NEW = {
   qi2: ['Iron Tusk', 'beast_boar', 21, 1200, 98, 26, 'golem', null, 230, 210, { tint: '#5a5a62' }],
   qi3: ['Coil Matriarch', 'beast_snake', 23, 1150, 106, 20, 'snake', null, 240, 220, { tint: '#6a4a9a' }],
   qi4: ['Night Prowler', 'beast_cat', 25, 1250, 112, 22, 'beast', null, 250, 230, { tint: '#3a3a5a' }],
+  // v0.53.0 contract fights: [name, kind, level, hp, atk, def, kit, element, xp, ryo, look]
+  qs_h1: ['Pack Runner', 'beast_wolf', 16, 540, 64, 13, 'hound', null, 300, 250, { tint: '#a8946a' }],
+  qs_h2: ['Ember Alpha', 'beast_wolf', 31, 2100, 130, 28, 'hound', null, 1000, 800, { tint: '#d0703a' }],
+  qs_h3: ['Storm Alpha', 'beast_wolf', 54, 8200, 460, 50, 'hound', 'lightning', 2200, 1900, { tint: '#d8c030' }],
+  qs_b1: ['Young Iron Tusk', 'beast_boar', 16, 680, 58, 17, 'golem', null, 300, 250, { tint: '#7a5a3a' }],
+  qs_b2: ['Ironhide Bull', 'beast_boar', 31, 2700, 115, 36, 'golem', null, 1000, 800, { tint: '#4a4a52' }],
+  qs_b3: ['Titan of the Valley', 'beast_boar', 54, 10500, 410, 66, 'golem', 'earth', 2200, 1900, { tint: '#2a2a32' }],
+  qs_s1: ['Valley Serpent', 'beast_snake', 16, 560, 60, 13, 'snake', null, 300, 250, { tint: '#6a4a9a' }],
+  qs_s2: ['Venom Matron', 'beast_snake', 31, 2300, 125, 30, 'snake', null, 1000, 800, { tint: '#2f9a6a' }],
+  qs_s3: ['Falls Wyrm', 'beast_snake', 54, 9000, 440, 54, 'snake', 'water', 2200, 1900, { tint: '#2a5ad0' }],
+  qs_c1: ['Mist Stalker', 'beast_cat', 16, 500, 66, 12, 'beast', null, 300, 250, { tint: '#3a3a5a' }],
+  qs_c2: ['Dusk Panther', 'beast_cat', 31, 2000, 138, 26, 'beast', null, 1000, 800, { tint: '#5a4a8a' }],
+  qs_c3: ['Moonfang', 'beast_cat', 54, 7600, 480, 46, 'beast', 'wind', 2200, 1900, { tint: '#d8d8ee' }],
 };
 const QM = { ...Object.fromEntries(Object.entries(QM_NEW).map(([k, v]) => [k, v.slice(0, 8)])), qa1: ['Bandit Scout', 'ninja', 17, 673, 79, 14, 'ranged', null], qa2: ['Bandit Raider', 'ninja', 16, 331, 80, 14, 'ninja', 'earth'], qa3: ['Lieutenant Senzo', 'ninja', 21, 866, 86, 18, 'ninja', 'wind'],
   qb1: ['Marsh Viper', 'beast_snake', 16, 334, 75, 14, 'snake', null], qb2: ['Swamp Witch Mirei', 'ninja', 19, 732, 84, 16, 'ranged', 'water'], qb3: ['Cult Leader Jabami', 'ninja', 23, 955, 92, 20, 'ninja', 'fire'],
@@ -389,6 +421,7 @@ const QM = { ...Object.fromEntries(Object.entries(QM_NEW).map(([k, v]) => [k, v.
 export function mockStartQuest(c, line) {
   const x = enrich(c), L = QUEST_LINES.find((l) => l.id === line); if (x.rank_index < L.min_rank) throw new Error(`Only a ${G.RANKS[L.min_rank]} or higher may take this quest.`); if (c.level < (L.min_level || 0)) throw new Error(`Reach level ${L.min_level} to take this quest.`);
   const p = (c.quests || {})[line] || {}, cur = p.step || 1, qs = QUEST_STEPS.find((s) => s.line === line && s.step === cur), [n, kind, lv, hp, atk, def, kit, el] = QM[qs.mission_id];
+  if (c.level < (qs.min_level || 0)) throw new Error(`Reach level ${qs.min_level} to take this step.`); if (x.rank_index < (qs.min_rank || 0)) throw new Error(`Only a ${G.RANKS[qs.min_rank]} or higher may take this step.`);
   const look = kind === 'ninja' ? { hairStyle: lv % 5, hair: lv % 8, skin: lv % 6, outfit: 4, band: 2, bandSpot: 0 } : { tint: '#5a5050' };
   const m = { id: qs.mission_id, xp: 200, ryo: 150, kind: 'quest' };
   const st = { php: x.hp_max, pmax: x.hp_max, pst: x.stamina_max, pstmax: x.stamina_max, pch: x.chakra_max, pchmax: x.chakra_max,

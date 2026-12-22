@@ -124,7 +124,10 @@ function paint() {
 function lineState(char, line, steps) {
   const p = (char.quests || {})[line.id] || {}, st = steps.filter((s) => s.line === line.id).sort((a, b) => a.step - b.step);
   const cur = st.find((s) => s.step === (p.step || 1));
-  return { done: !!p.done, step: p.step || 1, count: p.count || 0, cur, steps: st, locked: RANKS.indexOf(char.rank) < line.min_rank || char.level < (line.min_level || 0) };
+  // v0.53.0: a step can have its own level / rank gate (summoning contract tiers)
+  const wait = cur && !p.done && (char.level < (cur.min_level || 0) || RANKS.indexOf(char.rank) < (cur.min_rank || 0))
+    ? `Step ${cur.step} opens at level ${cur.min_level || 0}${(cur.min_rank || 0) >= 3 ? ' for Jonin' : ''} (you are level ${char.level}).` : '';
+  return { done: !!p.done, step: p.step || 1, count: p.count || 0, cur, steps: st, wait, locked: RANKS.indexOf(char.rank) < line.min_rank || char.level < (line.min_level || 0) };
 }
 
 export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar, focus }) {
@@ -204,9 +207,9 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
   function stepLine(l) {
     const s = states[l.id];
     if (s.locked) return `<div class="wm-q locked"><b>🔒 ${esc(l.name)}</b><small>${lockMsg(l)}</small></div>`;
-    if (s.done) return `<div class="wm-q done"><b>✅ ${esc(l.name)}</b><small>Complete. ${esc(LOCATIONS[l.lair].name)} is open to you.${l.id === 'summon' ? ' You may now sign summoning contracts at the 📚 Library.' : ''}</small></div>`;
+    if (s.done) return `<div class="wm-q done"><b>✅ ${esc(l.name)}</b><small>Complete. ${esc(LOCATIONS[l.lair].name)} is open to you.${l.id.startsWith('sum_') ? ' All three contracts of this animal are yours to sign at the 📚 Library.' : ''}</small></div>`;
     const c = s.cur, at = LOCATIONS[c.location];
-    return `<div class="wm-q"><b>${esc(l.name)}</b><small>Step ${s.step}/${s.steps.length}: <b>${esc(c.title)}</b>${c.need > 1 ? ` (${s.count}/${c.need})` : ''} at ${esc(at.name)}</small>
+    return `<div class="wm-q"><b>${esc(l.name)}</b><small>Step ${s.step}/${s.steps.length}: <b>${esc(c.title)}</b>${c.need > 1 ? ` (${s.count}/${c.need})` : ''} at ${esc(at.name)}${s.wait ? `<br>⏳ ${esc(s.wait)}` : ''}</small>
       <button class="btn small ghost" data-go="${c.location}">Go there</button></div>`;
   }
   function lockMsg(l) { return RANKS.indexOf(char.rank) < l.min_rank ? `For ${RANKS[l.min_rank]}s and above.` : `Unlocks at level ${l.min_level} (you are ${char.level}).`; }
@@ -224,7 +227,7 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
     } else if (L.kind === 'lair') {
       const line = data.lines.find((l) => l.id === L.line), s = states[L.line];
       const drops = (G.BOSS_DROPS[line.id] || []).filter((id) => G.GEAR[id]).map((id) => ({ ...G.GEAR[id], id }));
-      const reward = line.id === 'summon' ? '💰 Huge XP and ryo. Finishing the trials also lets you sign summoning contracts at the Library.' : { riches: '💰 Huge XP and ryo', scroll: '📜 Chance of a rare boss-only jutsu scroll', title: '🏆 Titles and trophies', gear: '💰 Big XP and ryo, plus a title for your first kill' }[line.reward];
+      const reward = line.id === 'summon' ? '💰 Huge XP and ryo.' : { riches: '💰 Huge XP and ryo', scroll: '📜 Chance of a rare boss-only jutsu scroll', title: '🏆 Titles and trophies', gear: '💰 Big XP and ryo, plus a title for your first kill' }[line.reward];
       body = `<div class="wm-boss"><b>Boss: ${esc(line.boss_name)}</b><small>Reward: ${reward}</small>${drops.length ? `<small class="wm-drops">Rare drops: ${drops.map((g) => `<span title="${esc(g.note || '')}">${gearIconHTML(g.id, 18, g.icon)} ${esc(g.name)}</span>`).join(' ')}</small>` : ''}</div>` +
         (s.locked ? `<p class="sub">🔒 ${lockMsg(line)}</p>`
           : !s.done ? `<p class="sub">🔒 Finish the quest line <b>${esc(line.name)}</b> to find the way in.</p>`
@@ -234,7 +237,7 @@ export async function openWorldMap(root, char, { onQuest, onLair, onHome, onWar,
       body = here.length ? here.map((l) => { const s = states[l.id], c = s.cur;
         return `<div class="wm-step"><small>${esc(l.name)} · Step ${s.step}/${s.steps.length}</small><b>${c.kind === 'hunt' ? '🎯' : '⚔️'} ${esc(c.title)}</b><p>${esc(c.story)}</p>
           ${c.need > 1 ? `<div class="mini"><i style="width:${(100 * s.count) / c.need}%"></i></div><small>${s.count} / ${c.need} done</small>` : ''}
-          <button class="btn primary" data-q="${l.id}">${c.kind === 'hunt' ? 'Hunt' : 'Fight'}</button></div>`; }).join('')
+          ${s.wait ? `<p class="sub">⏳ ${esc(s.wait)}</p>` : `<button class="btn primary" data-q="${l.id}">${c.kind === 'hunt' ? 'Hunt' : 'Fight'}</button>`}</div>`; }).join('')
         : terr[id] ? '' : `<p class="sub">Nothing to do here right now.${char.rank === 'Academy Student' ? ' Quests out here are for Genin and above.' : ' Check your quest log.'}</p>`;
     }
     const t = terr[id];
