@@ -112,8 +112,17 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
     const it = G.ITEMS[o.recipe.out], done = char.order_day === CR.orderDay(), have = (char.items || {})[o.recipe.out] || 0;
     return `<div class="cr-anvil ${done ? 'done' : ''}">${icon(o.recipe.out, 32)}<span><b>📜 Smith's Order: 1 ${esc(it.name)}</b><small>${done ? 'Filled today. A new order comes tomorrow.' : `Hand one in for 💰 ${n(o.ryo)} ryo and ${o.xp} crafting XP, once a day. You have ${have}.`}</small></span>${done ? '' : `<button class="btn small primary" data-order ${busy || have < 1 ? 'disabled' : ''}>Hand in</button>`}</div>`;
   }
+  function questsCard() {
+    const qs = CR.dailyQuests(ri(char), craftInfo(char).level); if (!qs.length) return '';
+    const st = CR.questState(char);
+    return `<div class="cr-quests"><b>📋 Today's Quests</b><small>New ones every day. Pay ryo and crafting XP.</small>${qs.map((q, i) => {
+      const it = G.ITEMS[q.item], done = st.claimed.includes(i), have = q.kind === 'craft' ? (st.made[q.item] || 0) : ((char.items || {})[q.item] || 0), ok = have >= q.need;
+      const txt = q.kind === 'craft' ? `Make ${q.need} ${esc(it.name)}` : `Hand in ${q.need} ${esc(it.name)}`;
+      return `<div class="cr-anvil ${done ? 'done' : ''}">${icon(q.item, 28)}<span><b>${txt}</b><small>${done ? 'Done today ✔' : `${Math.min(have, q.need)} / ${q.need} · 💰 ${n(q.ryo)} ryo + ${q.xp} crafting XP`}</small></span>${done ? '' : `<button class="btn small primary" data-quest="${i}" ${busy || !ok ? 'disabled' : ''}>Claim</button>`}</div>`;
+    }).join('')}</div>`;
+  }
   function itemsTab() {
-    return `${orderCard()}<p class="sub">Made on the spot. Your pouch holds 10 of each item.</p><div class="sh-list">${CR.RECIPES.filter((r) => r.kind === 'item').map((r) => {
+    return `${questsCard()}${orderCard()}<p class="sub">Made on the spot. Your pouch holds 10 of each item.</p><div class="sh-list">${CR.RECIPES.filter((r) => r.kind === 'item').map((r) => {
       const it = G.ITEMS[r.out], have = (char.items || {})[r.out] || 0, lock = lockText(r), room = Math.floor((10 - have) / r.qty);
       const act = lock ? `<small>${lock}</small>` : `<button class="btn small primary" data-make="${r.id}" data-t="1" ${busy || room < 1 || !hasMats(char, r.mats) ? 'disabled' : ''}>Make ×${r.qty}</button>`
         + (room >= 2 ? `<button class="btn small ghost" data-make="${r.id}" data-t="${Math.min(room, 5)}" ${busy || !hasMats(char, r.mats, Math.min(room, 5)) ? 'disabled' : ''}>×${r.qty * Math.min(room, 5)}</button>` : '');
@@ -145,6 +154,7 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
     o.body.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
     o.body.querySelectorAll('[data-make]').forEach((b) => (b.onclick = () => run(() => net.craftItem(b.dataset.make, +b.dataset.t))));
     o.body.querySelectorAll('[data-forge]').forEach((b) => (b.onclick = () => run(() => net.forgeStart(b.dataset.forge))));
+    o.body.querySelectorAll('[data-quest]').forEach((b) => (b.onclick = () => run(() => net.craftQuestClaim(+b.dataset.quest))));
     const od = o.body.querySelector('[data-order]'); if (od) od.onclick = () => run(() => net.smithOrderClaim());
     const fc = o.body.querySelector('[data-fcollect]'); if (fc) fc.onclick = () => run(() => net.forgeCollect());
   }
@@ -157,6 +167,7 @@ export function report(r) {
   if (!r) return;
   if (r.gathered) toast(`${r.rare ? '💎 Rare find! ' : r.reduced ? '' : '🎒 '}Back from the ${r.area}: ${listMats(r.gathered)}${r.reduced ? ' (daily trips used up: 20%)' : ''}.`, 'ok');
   if (r.tool_up) toast(`${CR.TOOLS[r.tool_up.spot]?.icon || '🛠️'} Your ${CR.TOOLS[r.tool_up.spot]?.name || 'tool'} is now level ${r.tool_up.level}.`, 'ok');
+  if (r.quest_done) toast(`📋 Quest done: +${n(r.quest_done.ryo)} ryo.`, 'ok');
   if (r.order_done) toast(`📜 Order filled: +${n(r.order_done.ryo)} ryo.`, 'ok');
   if (r.made) toast(`Made ${r.made.qty} ${G.ITEMS[r.made.id]?.name || r.made.id}.`, 'ok');
   if (r.forged) toast(`🔨 Your ${G.GEAR[r.forged]?.name || r.forged} is ready. Wear it from Equipment.`, 'ok');

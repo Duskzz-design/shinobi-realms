@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.51.0';
+export const VERSION = '0.52.0';
 
 export const CHANGES = [
+  { v: '0.52.0', date: '22 Dec 2026', title: "Forge: Today's Quests", items: [
+    "<b>Forge:</b> new daily quests at the top of the Items tab. Each day you get up to three: make a batch of something, make two batches, or hand in two of an item. Claim each for ryo and crafting XP (about one and a half times a Smith's Order). They change every day.",
+  ] },
   { v: '0.51.0', date: '22 Dec 2026', title: 'Feather Darts and Resin Salve', items: [
     '<b>Forge:</b> two new things to make, from Chunin up. <b>Feather Dart</b> (4 light throwing darts from Raven Feathers and iron ore) and <b>Resin Salve</b> (heals a quarter of your health and cures burning, poison and other troubles, made from Spirit Resin and herbs). Both are Forge-only and cannot be bought in shops.',
   ] },
