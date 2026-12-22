@@ -7,7 +7,8 @@
 export const VERSION = '0.52.1';
 
 export const CHANGES = [
-  { v: '0.52.1', date: '22 Dec 2026', title: 'Fight screen: run-away button fits on phones', items: [
+  { v: '0.52.1', date: '22 Dec 2026', title: 'Fight screen fixes on phones, loadout item names', items: [
+    '<b>Loadout:</b> item names are no longer cut off, so you can read how many you have stored (for example "20 stored, a fight takes 10").',
     '<b>Fight screen on phones:</b> the run-away button at the end of the button row was cut off at the screen edge. It now fits.',
   ] },
   { v: '0.52.0', date: '22 Dec 2026', title: 'Shorter Substitution hop, fewer stun chains', items: [
