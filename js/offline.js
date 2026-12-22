@@ -609,7 +609,6 @@ export function mockCraft(c) {
       const r = CR.RECIPE[id], t = Math.min(10, Math.max(1, times)); check(r);
       const have = (c.items || {})[r.out] || 0; if (have + r.qty * t > 10) throw new Error(`Your pouch holds 10 of each item (you have ${have}).`);
       pay(r.mats, t); c.items = { ...(c.items || {}), [r.out]: have + r.qty * t };
-      { const d = CR.orderDay(), st = CR.questState(c, d); c.quest_data = { day: d, made: { ...st.made, [r.out]: (st.made[r.out] || 0) + r.qty * t }, claimed: st.claimed }; }
       return { made: { id: r.out, qty: r.qty * t }, craft_xp: r.xp * t, craft_up: addXp(r.xp * t) };
     },
     forgeStart(id) {
@@ -622,14 +621,6 @@ export function mockCraft(c) {
       const have = (c.items || {})[o.recipe.out] || 0; if (have < 1) throw new Error(`You need 1 ${o.recipe.out} in your pouch.`);
       c.items = { ...c.items, [o.recipe.out]: have - 1 }; c.ryo = (c.ryo || 0) + o.ryo; c.order_day = d;
       return { order_done: { item: o.recipe.out, ryo: o.ryo }, craft_xp: o.xp, craft_up: addXp(o.xp) };
-    },
-    questClaim(idx) {
-      const d = CR.orderDay(), qs = CR.dailyQuests(ri, lv(), d), q = qs[idx], st = CR.questState(c, d); if (!q) throw new Error('No such quest.');
-      if (st.claimed.includes(idx)) throw new Error('You already claimed that quest today.');
-      if (q.kind === 'craft') { const m = st.made[q.item] || 0; if (m < q.need) throw new Error(`Not finished yet: ${m} of ${q.need}.`); }
-      else { const have = (c.items || {})[q.item] || 0; if (have < q.need) throw new Error(`You need ${q.need} of that item in your pouch (you have ${have}).`); c.items = { ...c.items, [q.item]: have - q.need }; }
-      c.ryo = (c.ryo || 0) + q.ryo; c.quest_data = { day: d, made: st.made, claimed: [...st.claimed, idx] };
-      return { quest_done: { idx, item: q.item, ryo: q.ryo }, craft_xp: q.xp, craft_up: addXp(q.xp) };
     },
     forgeCollect() {
       if (!c.forge) throw new Error('Nothing is on the anvil.'); if (new Date(c.forge.ready_at) > new Date()) throw new Error('Not ready yet.');

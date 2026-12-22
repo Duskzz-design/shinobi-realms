@@ -112,17 +112,3 @@ export function todaysOrder(rankIndex, craftLv, day = orderDay()) {
   if (!list.length) return null;
   const r = list[day % list.length]; return { recipe: r, ryo: 120 + 30 * r.lv, xp: 15 };
 }
-
-// v0.52.0 Today's Quests (mirror of p100 daily_quests): up to 3 a day from item recipes the ninja can already make.
-// Quest 1: craft one batch. Quest 2: craft two batches (one if a batch is 3+ items). Quest 3: hand in 2 of an item. Pays ~1.5x a Smith's Order.
-export function dailyQuests(rankIndex, craftLv, day = orderDay()) {
-  const list = RECIPES.filter((r) => r.kind === 'item' && r.rank <= rankIndex && r.lv <= craftLv).sort((a, b) => a.lv - b.lv || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const n = list.length, out = [];
-  for (let k = 0; k < Math.min(3, n); k++) {
-    const r = list[(day * 7 + k) % n], base = 120 + 30 * r.lv;
-    if (k === 2) out.push({ kind: 'deliver', item: r.out, need: 2, ryo: Math.round(base * 1.5), xp: 12 });
-    else { const b = k === 1 && r.qty <= 2 ? 2 : 1; out.push({ kind: 'craft', item: r.out, need: r.qty * b, ryo: Math.round(base * 1.5 * b), xp: 12 * b }); }
-  }
-  return out;
-}
-export function questState(char, day = orderDay()) { const q = char.quest_data || {}; return q.day === day ? { made: q.made || {}, claimed: q.claimed || [] } : { made: {}, claimed: [] }; }
