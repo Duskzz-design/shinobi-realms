@@ -4,7 +4,7 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.50.1';
+export const VERSION = '0.51.0';
 
 export const CHANGES = [
   { v: '0.51.0', date: '22 Dec 2026', title: 'Feather Darts and Resin Salve', items: [
