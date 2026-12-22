@@ -180,7 +180,7 @@ export function battleView(root, char, cfg) {
     cards(); updateStrike(); syncHit(); coach();
   }
   // new-player coach (js/coach.js): one next-step tip in the first fights, plus the "?" sheet any time
-  let coachOn = coachWanted(char, cfg); const coachBox = el.querySelector('.hx-coach'); let acted = false;
+  let coachOn = false; /* tip box removed for everyone (CEO, 22 Dec 2026) */ const coachBox = el.querySelector('.hx-coach'); let acted = false;
   function coach() {
     if (!coachOn || busy || over) { coachBox.hidden = true; return; }
     const t = coachTip({ eng, me, foe, acted });
@@ -192,11 +192,10 @@ export function battleView(root, char, cfg) {
   function say(html) { info.innerHTML = html; }
   function idleInfo() {
     if (me().hp <= 0) return say('You are down. Cheer on your team!');
-    if (eng.side !== MY) return say(cfg.duel || cfg.raid ? `<b>${esc(eng.units[eng.side].name)}</b> is acting… Watch their moves.` : 'Enemy turn…');
+    if (eng.side !== MY) return say('');
     const p = me();
     if (G.hasStatus(p, 'root')) return say(`🌿 You are <b>rooted</b> and cannot move this turn. Use a technique or end your turn.`);
-    const here = G.terrainAt(eng, p.c, p.r);
-    say(`<b>Tap a yellow hex</b> to move (1 AP each, 💧 blue water costs 2), or <b>pick a technique</b> below. You have <b>${p.ap} AP</b>.${here ? `<br><small>${G.TERRAIN[here].icon} You stand in <b>${G.TERRAIN[here].label.toLowerCase()}</b>: ${esc(G.TERRAIN[here].desc)}</small>` : ''}`);
+    say(''); // no "Tap a yellow hex" tip any more (CEO, 22 Dec 2026)
   }
   let pvTarget = null;
   const aimAt = () => pvTarget && pvTarget.hp > 0 ? pvTarget : foes().sort((a, b) => G.dist([me().c, me().r], [a.c, a.r]) - G.dist([me().c, me().r], [b.c, b.r]))[0] || foe();

@@ -1190,3 +1190,13 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 /* v0.49.2 (CEO, 21 Dec 2026): after graduating to Chunin the tips box is smaller (it still scrolls if a long hint comes up) */
 @media (orientation: landscape) and (min-width: 640px) { .hexb.tips-small .hx-info { height: clamp(66px, 9vh, 100px); } }
 @media not ((orientation: landscape) and (min-width: 640px)) { .hexb.tips-small .hx-info { height: 72px; } }
+
+/* v0.50.1 (CEO, 22 Dec 2026): no tip box. The hint box only shows when it has something to say; on upright phones it is never shown,
+   and the button row wraps into rows of four so Guard, Focus, scrolls, items and End turn all stay on the screen (iPhone Safari). */
+.hexb .hx-info:empty { display: none !important; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .hexb .hx-info { display: none !important; }
+  .hx-bar { flex-wrap: wrap; }
+  .hx-bar .btn { flex: 1 1 22%; min-width: 0; }
+  .hx-bar [data-flee] { flex: 0 0 auto; }
+}

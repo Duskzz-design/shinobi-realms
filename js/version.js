@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.50.0';
+export const VERSION = '0.50.1';
 
 export const CHANGES = [
+  { v: '0.50.1', date: '22 Dec 2026', title: 'Fight screen: no tip box, fits on iPhone', items: [
+    '<b>Fight screen:</b> the tip box is gone for everyone. On upright phones the buttons (Guard, Focus, scrolls, items, End turn) now sit in neat rows instead of running off the right edge, and the jutsu list gets the space the tips used to take.',
+  ] },
   { v: '0.50.0', date: '22 Dec 2026', title: 'Three new materials', items: [
     '<b>Crafting:</b> new materials to gather: Spirit Resin (new Spirit Grove in the Herb Garden, Chunin and above), Raven Feather (sometimes found at the Forest Edge) and Deep Pearl (sometimes found in the Chakra Caverns). They show in your bag and the Handbook. Recipes that use them come next.',
   ] },
