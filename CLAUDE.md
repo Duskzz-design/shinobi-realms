@@ -40,7 +40,7 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
       deploys the battle server to LIVE. Wait for the run to finish green.
    c. Publish the website: `python3 tools/deploy.py live --approved` (it also saves `release/v<version>` for rollback).
    Never push a `ship-live/*` branch without the CEO's clear yes. Do not apply live migrations through the Supabase connector.
-7. Check live, tell the CEO it is out, and update `claude/changelog.md`.
+7. Check live and update `claude/changelog.md`. **Do NOT tell the CEO the release is out yet.** (CEO, 22 Dec 2026: this rule was skipped for v0.52.0.)
 8. **Live play-test after EVERY live ship (CEO, 17 Dec 2026).** Follow `claude/live-testing.md` and play as the live
    tester ninja Bennny only (sign in with the stored env login `LIVE_TESTER_EMAIL`/`LIVE_TESTER_PASSWORD`; never print or
    save it). On PC and phone: look at the front page, the sign-in and the village; open the Mission Hall; play one fight
@@ -60,6 +60,12 @@ The game picks the server from the address it is opened on (`js/net.js`, `IS_TES
    such as ryo or jutsu). First read his row and the column names (read-only), and check afterwards that exactly one row
    changed. Never touch another player or any other table. Put "Bennny set from <old level/rank> to <new>" and why in
    the report. Setting him back down is optional.
+
+**Hard gate (CEO, 22 Dec 2026).** After `deploy.py live --approved` the ship is NOT finished and the "it is live" message is NOT sent
+until step 8 is done. Right after publishing, write the Bennny checklist as the first lines of your progress checklist: one line per
+change in the bundle (PC + phone picture), one fight, Train, Mine, stale-cache check. A version number check or a curl is never a play-test.
+Send one "it is live" message only when every line is ticked, with the pictures attached. If something cannot be shown, say so in that message.
+A reply that says "live" without pictures breaks this rule.
 
 ### Old-browser-cache check (21 Dec 2026)
 A player whose browser holds an older copy of the game files while we ship can get a second, never-started copy of `js/net.js`
