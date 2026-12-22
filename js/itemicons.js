@@ -282,6 +282,16 @@ const CRAFT_ICONS = {
     rows({ s: '#c8a070', l: '#e8c890', d: '#8a6a3a', t: '#5a3a1a' }, 2, 1, ['...tttt.....', '....tt......', '..lsssssd...', '.lsssssssd..', 'lsssssssssd.', 'lsssssssssd.', 'lsssssssssdd', 'lsssssssssdd', '.dsssssssdd.', '..ddddddd...']);
     P('#c43c32', 5, 6, 3, 3); P('#ffffff', 6, 7); P('#24242a', 2, 12, 11, 2); P('#4a4a52', 4, 12, 2, 1); P('#24242a', 13, 13, 2, 1);
   },
+  resin_salve: (c) => { // a small clay jar of amber salve with a cloth lid
+    const { rows, P } = kit(c);
+    rows({ j: '#a8683a', l: '#d08c58', d: '#6a4020' }, 3, 5, ['..jjjjjjjj..', '.jlljjjjjjd.', '.jljjjjjjjd.', '.jjjjjjjjjd.', '.jjjjjjjjjd.', '..jjjjjjdd..', '...dddddd...']);
+    P('#e8d8a8', 3, 3, 10, 2); P('#fff6d8', 4, 3, 3, 1); P('#e8a030', 5, 7, 6, 3); P('#ffd878', 6, 7, 2, 1);
+  },
+  feather_dart: (c) => { // a slim dart with a black feather fletching
+    const { rows, line, P } = kit(c);
+    line('#8a8a96', 2, 13, 11, 4); line('#c0c4cc', 3, 13, 12, 4); P('#e8eaf0', 12, 3, 2, 2);
+    rows({ k: '#24242e', s: '#4a5a8a' }, 1, 11, ['kks.', 'kskk', '.kkk']);
+  },
   pill_heal2: (c) => { // big gold-banded red capsule
     const { rows } = kit(c);
     rows({ r: '#d8402e', R: '#ff7a5a', d: '#8a2418', g: '#f2c14a', G: '#fff1a8', w: '#f4f0e6', W: '#ffffff' }, 1, 1, [

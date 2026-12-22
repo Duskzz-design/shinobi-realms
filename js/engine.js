@@ -233,6 +233,9 @@ export const ITEMS = {
   // v0.39.0 two more crafted tonics (p79)
   tonic_swift: { name: 'Swift Tonic', icon: '🥤', ap: 1, crafted: true, rank: 2, buff: { k: 'speed_up', turns: 1 }, desc: '+2 AP on your next turn. Crafted at the Forge.' },
   tonic_regen: { name: 'Mending Brew', icon: '🍶', ap: 2, crafted: true, rank: 2, buff: { k: 'regen', turns: 3 }, desc: 'Heal 6% of your health every turn for 3 turns. Crafted at the Forge.' },
+  // v0.51.0 crafted with the new materials (p99): Forge only, no shop price
+  resin_salve: { name: 'Resin Salve', icon: '🍯', ap: 2, crafted: true, rank: 2, desc: 'Heal 25% of your health and cure burning, poison, slow, root, weaken and confusion. Crafted at the Forge.' },
+  feather_dart: { name: 'Feather Dart', icon: '🪶', ap: 1, crafted: true, rank: 2, range: [2, 4], power: 18, acc: 0.95, crit: 0.25, effects: [], desc: 'A light dart fletched with raven feathers. Range 2-4. Crafted at the Forge.' },
   // thrown weapons: aimed like a weapon technique, then used up
   kunai: { name: 'Kunai', icon: '🔪', ap: 1, price: 40, rank: 0, range: [1, 3], power: 12, acc: 0.95, crit: 0.1, effects: [], desc: 'A thrown blade. Range 1-3.' },
   shuriken: { name: 'Shuriken', icon: '✴️', ap: 1, price: 30, rank: 0, range: [2, 4], power: 10, acc: 0.95, crit: 0.25, effects: [], desc: 'A throwing star that often lands a critical hit. Range 2-4.' },
@@ -778,9 +781,9 @@ export function act(s, side, a) {
     }
     u.ap -= it.ap; u.items[a.item]--; u.usedItems = u.usedItems || {}; u.usedItems[a.item] = (u.usedItems[a.item] || 0) + 1;
     const e = { t: 'item', who: side, item: a.item, name: it.name, hits: [] };
-    if (a.item === 'pill_heal' || a.item === 'pill_heal2') { const h = Math.round(u.hpmax * (a.item === 'pill_heal2' ? 0.5 : 0.3)); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
+    if (a.item === 'pill_heal' || a.item === 'pill_heal2' || a.item === 'resin_salve') { const h = Math.round(u.hpmax * (a.item === 'pill_heal2' ? 0.5 : a.item === 'resin_salve' ? 0.25 : 0.3)); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
     if (a.item === 'pill_chakra' || a.item === 'pill_chakra2') { const f = a.item === 'pill_chakra2' ? 0.7 : 0.4, g = Math.round(u.chmax * f), g2 = Math.round(u.stmax * f); u.ch = Math.min(u.chmax, u.ch + g); u.st = Math.min(u.stmax, u.st + g2); e.focus = g; }
-    if (a.item === 'antidote') { const bad = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse']; e.cured = u.effects.filter((x) => bad.includes(x.k)).map((x) => x.k); u.effects = u.effects.filter((x) => !bad.includes(x.k)); }
+    if (a.item === 'antidote' || a.item === 'resin_salve') { const bad = ['burn', 'poison', 'slow', 'root', 'weaken', 'confuse']; e.cured = u.effects.filter((x) => bad.includes(x.k)).map((x) => x.k); u.effects = u.effects.filter((x) => !bad.includes(x.k)); }
     if (it.buff) { addStatus(u, it.buff.k, it.buff.turns + 1); e.self = [it.buff.k]; }
     if (a.item === 'smoke') for (const f of foesOf(s, u)) if (dist([u.c, u.r], [f.c, f.r]) <= 1) { if (!(f.boss && rand(s) < 0.5)) { addStatus(f, 'confuse', 2); e.hits.push({ who: f.id, effects: ['confuse'] }); } }
     ev.push(e);

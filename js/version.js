@@ -7,6 +7,9 @@
 export const VERSION = '0.50.1';
 
 export const CHANGES = [
+  { v: '0.51.0', date: '22 Dec 2026', title: 'Feather Darts and Resin Salve', items: [
+    '<b>Forge:</b> two new things to make, from Chunin up. <b>Feather Dart</b> (4 light throwing darts from Raven Feathers and iron ore) and <b>Resin Salve</b> (heals a quarter of your health and cures burning, poison and other troubles, made from Spirit Resin and herbs). Both are Forge-only and cannot be bought in shops.',
+  ] },
   { v: '0.50.1', date: '22 Dec 2026', title: 'Fight screen: no tip box, fits on iPhone', items: [
     '<b>Fight screen:</b> the tip box is gone for everyone. On upright phones the buttons (Guard, Focus, scrolls, items, End turn) now sit in neat rows instead of running off the right edge, and the jutsu list gets the space the tips used to take.',
   ] },

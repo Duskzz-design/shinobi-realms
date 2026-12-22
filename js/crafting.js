@@ -75,6 +75,9 @@ export const RECIPES = [
   // v0.39.0 (p79)
   R('r_tonic_swift', { kind: 'item', out: 'tonic_swift', qty: 2, mats: { hide: 1, blossom: 2 }, lv: 8, rank: 2, xp: 18 }),
   R('r_tonic_regen', { kind: 'item', out: 'tonic_regen', qty: 2, mats: { herb: 3, blossom: 1 }, lv: 7, rank: 2, xp: 17 }),
+  // v0.51.0 (p99): recipes that use the new materials
+  R('r_feather_dart', { kind: 'item', out: 'feather_dart', qty: 4, mats: { raven_feather: 2, iron_ore: 3 }, lv: 9, rank: 2, xp: 20 }),
+  R('r_resin_salve', { kind: 'item', out: 'resin_salve', qty: 2, mats: { spirit_resin: 2, herb: 2 }, lv: 10, rank: 2, xp: 22 }),
 ];
 // gear: three crafted sets with a weapon each
 for (const [set, rank, lv, wlv, mins, ore, skin, extra, fee, xp, wname, wmats, wfee, wxp] of [
