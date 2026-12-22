@@ -26,6 +26,8 @@ export const STATUS = {
 };
 // PvP fairness: no debuff lands more than 75% of the time, and a stunned ninja can't be stunned again straight away
 export const DEBUFF_CAP = 0.75;
+export const SUB_STEP = 1; // v0.52.0: Substitution / Phantom Double move you at most this many hexes (was 3)
+export const STEADY_TURNS = 3; // v0.52.0: after a stun you can't be stunned again for your next two real turns (was one)
 export const STUN_CAP = 0.5; // v0.20.0: no stun lands more than half the time
 export const DOT = { burn: 0.045, poison: 0.0375 }; // fallback only: share of max health a turn when no hit set the amount
 export const DOT_HIT = { burn: 0.15, poison: 0.12 }; // v0.20.0: a burn/poison deals this share of the hit that caused it, each turn
@@ -538,7 +540,7 @@ function startTurn(s, side, ev) {
     if (u.bt % 4 === 3) { s.charging = true; ev.push({ t: 'charge', who: side }); }
     else if (u.bt % 4 === 0) { s.charging = false; blastTeam(s, u, ev); if (checkWipe(s, ev)) return; }
   }
-  if (hasStatus(u, 'stun')) { u.ap = 0; addStatus(u, 'steady', 2); ev.push({ t: 'stunned', who: side }); }
+  if (hasStatus(u, 'stun')) { u.ap = 0; addStatus(u, 'steady', STEADY_TURNS); ev.push({ t: 'stunned', who: side }); }
   ev.push({ t: 'turn', who: side, ap: u.ap });
 }
 // Boss Blast (v0.37.0): high-level raid bosses wind up for a turn, then hit the whole team for 9% of each
@@ -691,7 +693,7 @@ function strike(s, u, m, moveId, targets, e) {
         foe.effects = foe.effects.filter((x) => x.k !== 'sub'); h.hit = false; h.dodge = false; h.sub = true;
         let best = null;
         for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) {
-          if (blockedHex(s, c, r, foe) || dist([c, r], [foe.c, foe.r]) > 3) continue;
+          if (blockedHex(s, c, r, foe) || dist([c, r], [foe.c, foe.r]) > SUB_STEP) continue;
           const sc = dist([c, r], [u.c, u.r]) * 2 - dist([c, r], [foe.c, foe.r]);
           if (!best || sc > best.sc) best = { sc, c, r };
         }

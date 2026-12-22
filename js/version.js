@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.51.2';
+export const VERSION = '0.52.0';
 
 export const CHANGES = [
+  { v: '0.52.0', date: '22 Dec 2026', title: 'Shorter Substitution hop, fewer stun chains', items: [
+    '<b>Substitution and Phantom Double:</b> you now reappear just one step away instead of up to three, so you stay near the fight.',
+    "<b>Stuns:</b> after you are stunned you now cannot be stunned again for your next two turns (it used to be one), so you can no longer be frozen back to back.",
+  ] },
   { v: '0.51.2', date: '22 Dec 2026', title: 'Keep more crafted items', items: [
     '<b>Forge:</b> you can now keep up to 99 of each item you make, even though a fight only takes 10 of each kind. The loadout screen shows how many you have stored.',
   ] },
