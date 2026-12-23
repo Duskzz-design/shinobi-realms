@@ -49,7 +49,7 @@ export function buildWorld(village, opts = {}) {
   // paths to doors
   for (const b of BUILDINGS) {
     const dx = b.x + (b.w >> 1), dy = b.y + b.h;
-    if (b.noPath) { G(dx - 1, dy, 1); G(dx, dy, 1); continue; } // just a doorstep (keeps trees off the spot)
+    if (b.noPath) { G(dx - 1, dy, 1); G(dx, dy, 1); if (b.mine) for (let y = dy + 1; y < 17; y++) { G(dx - 1, y, 1); G(dx, y, 1); } continue; } // v0.58.2: the mine doorstep now runs down to the main road // just a doorstep (keeps trees off the spot)
     if (b.y > 18) { // v0.54.0: buildings south of the main road: the door path runs sideways to the middle road (it used to run into the forest and stop)
       const row = b.id === 'market' ? dy + 1 : dy; // the Auction House door joins the south street (row 28) shared with the Hospital and Ramen Shop
       for (let y = dy; y <= row; y++) G(dx, y, 1);
@@ -61,8 +61,9 @@ export function buildWorld(village, opts = {}) {
     for (let y = dy; y > 1; y--) { if (isRoad(dx, y) && y !== dy) break; }
   }
   // connect side buildings horizontally
-  for (let x = 15; x <= 18; x++) { G(x, 16, 1); }
-  for (let x = 29; x <= 33; x++) { G(x, 16, 1); }
+  // v0.58.2: never paint a path tile inside the stone plaza (x 18 and 29 are plaza squares)
+  for (let x = 15; x <= 18; x++) { if (ground[16 * MW + x] !== 2) G(x, 16, 1); }
+  for (let x = 29; x <= 33; x++) { if (ground[16 * MW + x] !== 2) G(x, 16, 1); }
   // pond
   const pond = { x: 38, y: 29, w: 7, h: 4 };
   for (let y = pond.y; y < pond.y + pond.h; y++) for (let x = pond.x; x < pond.x + pond.w; x++) {
@@ -363,7 +364,10 @@ function buildingSprite(b, th, village) {
     for (let i = -10; i < 12; i += 4) R('#4a2c16', cx + i, base - 27, 1, 27);
     R(th.stone, cx - 16, base - 34, 32, 3); R(shadeHex(th.stone, 22), cx - 16, base - 34, 32, 1);
     signBoard(x, cx, base - 53, 'ARENA');
-    fine = (Q) => {
+    fine = (Q0) => {
+      // v0.58.2: the fine wall detail must not draw over the ARENA name board
+      const sw = textWidth('ARENA') + 8, sx0 = Math.round(cx - sw / 2) - 2, sx1 = sx0 + sw + 4, sy0 = base - 54, sy1 = sy0 + 13;
+      const Q = (col, a, b, w = 0.5, h = 0.5) => { if (a < sx1 && a + w > sx0 && b < sy1 && b + h > sy0) return; Q0(col, a, b, w, h); };
       for (let row = 0, yy = roofH + 6; yy < base; row++, yy += 8) for (let xx = ox - (row % 2) * 6; xx < ox + W; xx += 12) {
         const a = Math.max(ox, xx), aw = Math.min(11, ox + W - a - 1); if (aw <= 0) continue; Q(shadeHex(th.stoneD, -34), a, yy + 6.5, aw, 0.5); Q(shadeHex(th.stone, 34), a + 0.5, yy + 0.5, 4, 0.5);
         if ((xx + yy) % 5 === 0) { Q(shadeHex(th.stoneD, -30), a + 4, yy + 2, 0.5, 2); Q(shadeHex(th.stoneD, -30), a + 4.5, yy + 3.5, 1, 0.5); }
@@ -447,7 +451,10 @@ function buildingSprite(b, th, village) {
       R('#e8d8b0', cx - 9, roofH + 2, 1, 6); R('#e8d8b0', cx + 8, roofH + 2, 1, 6); R('#e8d8b0', cx - 9, roofH + 2, 4, 1); R('#e8d8b0', cx + 5, roofH + 2, 4, 1);
       R('#e8d8b0', cx - 7, roofH, 1, 3); R('#e8d8b0', cx + 6, roofH, 1, 3); R('#a8703a', ox + W - 14, roofH + 12, 10, 12); R('#7a4a22', ox + W - 14, roofH + 23, 10, 1); R('#c8945a', ox + W - 13, roofH + 13, 2, 2);
     }
-    fine = (Q, rd) => {
+    fine = (Q0, rd) => {
+      // v0.58.2: roof tile detail must not draw across the stone chimney
+      const cxa = ox + W - 24, cxb = ox + W - 10;
+      const Q = (col, px, py, w = 0.5, h = 0.5) => { if (b.chimney && px < cxb && px + w > cxa && py < roofH - 6) return; Q0(col, px, py, w, h); };
       const PL = [0xf2e2c4, 0xe6d3ae, 0xd9c39c], WD = [0x7a4a2a, 0x9a6a3a, 0x4e2c12];
       const Qp = (col, px, py, w, h, set) => { if (set.includes(rd(px, py))) Q(col, px, py, w, h); }; // paint only on the material it belongs to (never over signs or doors)
       const rC = roofCol, rD = roofD, rL = roofL, hh = (a, bq) => (((a * 73856093) ^ (bq * 19349663)) >>> 0) % 11;
