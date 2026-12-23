@@ -349,6 +349,7 @@ export const QUEST_LINES = [
   { id: 'sum_hound', name: 'Contract of the Hound', description: 'The hound packs of Beast Valley lend their trackers to ninja who prove themselves, in three trials.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 20 },
   { id: 'sum_boar', name: 'Contract of the Boar', description: 'The great boars of Beast Valley will answer only to those who stand their ground, in three trials.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 21 },
   { id: 'sum_serpent', name: 'Contract of the Serpent', description: 'The serpents of Coiled Falls coil around any ninja who comes to bargain. Three trials await.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 22 },
+  { id: 'sum_cow', name: 'Contract of the Cow', description: 'The sacred herds of Beast Valley lend their toughest to ninja who can outlast them, in three trials.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 24 },
   { id: 'sum_cat', name: 'Contract of the Cat', description: 'The shadow cats stalk the mist above Coiled Falls and judge every ninja who passes, in three trials.', min_rank: 2, min_level: 15, lair: 'beast_shrine', boss_name: 'Kurogane, Elder of Beasts', reward: 'riches', sort: 23 },
 ];
 const QS = (line, step, kind, title, story, location, mission_id, need) => ({ line, step, kind, title, story, location, mission_id, need });
@@ -408,6 +409,9 @@ export const QUEST_STEPS = [
   QSG('sum_serpent', 1, 'Trial of the Valley Serpent', 'A serpent coils in the shallows under Coiled Falls. Do not let it pin you down, and the Great Serpent contract is yours.', 'coiled_falls', 'qs_s1', 15, 2),
   QSG('sum_serpent', 2, 'Trial of the Venom Matron', 'The Matron\'s coils drip with venom. Defeat her to earn the Venom Serpent.', 'coiled_falls', 'qs_s2', 30, 2),
   QSG('sum_serpent', 3, 'Trial of the Falls Wyrm', 'Something huge moves behind the waterfall. Beat the Falls Wyrm to earn the Coiled Wyrm.', 'coiled_falls', 'qs_s3', 50, 3),
+  QSG('sum_cow', 1, 'Trial of the Stubborn Cow', 'A cow plants herself in the middle of the valley road and will not budge. Outlast her and the Taunting Cow will answer your call.', 'beast_valley', 'qs_w1', 15, 2),
+  QSG('sum_cow', 2, 'Trial of the Highland Bull', 'A shaggy bull with horns like a rack of spears. Beat it to earn the Highland Bull.', 'beast_valley', 'qs_w2', 30, 2),
+  QSG('sum_cow', 3, 'Trial of the Golden Ox', 'A golden ox older than the village walls. Only a veteran Jonin can earn the Golden Ox.', 'beast_valley', 'qs_w3', 50, 3),
   QSG('sum_cat', 1, 'Trial of the Mist Stalker', 'A shadow cat stalks the mist above the falls. Pass its test and the Shadow Cat will answer your call.', 'coiled_falls', 'qs_c1', 15, 2),
   QSG('sum_cat', 2, 'Trial of the Dusk Panther', 'A panther that is only visible when it strikes. Defeat it to earn the Dusk Panther.', 'coiled_falls', 'qs_c2', 30, 2),
   QSG('sum_cat', 3, 'Trial of Moonfang', 'A white tiger the size of a house prowls the highest ledge. Earn the Moonfang Tiger.', 'coiled_falls', 'qs_c3', 50, 3),
@@ -436,6 +440,9 @@ export const QM_NEW = {
   qs_h1: ['Pack Runner', 'beast_wolf', 16, 540, 64, 13, 'hound', null, 300, 250, { tint: '#a8946a' }],
   qs_h2: ['Ember Alpha', 'beast_wolf', 31, 2100, 130, 28, 'hound', null, 1000, 800, { tint: '#d0703a' }],
   qs_h3: ['Storm Alpha', 'beast_wolf', 54, 8200, 460, 50, 'hound', 'lightning', 2200, 1900, { tint: '#d8c030' }],
+  qs_w1: ['Stubborn Cow', 'beast_cow', 16, 680, 56, 17, 'cattle', null, 300, 250, { tint: '#f2ece0' }],
+  qs_w2: ['Highland Bull', 'beast_cow', 31, 2700, 112, 36, 'cattle', null, 1000, 800, { tint: '#a8662e' }],
+  qs_w3: ['Golden Ox', 'beast_cow', 54, 10500, 400, 66, 'cattle', 'earth', 2200, 1900, { tint: '#e8c040' }],
   qs_b1: ['Young Iron Tusk', 'beast_boar', 16, 680, 58, 17, 'golem', null, 300, 250, { tint: '#7a5a3a' }],
   qs_b2: ['Ironhide Bull', 'beast_boar', 31, 2700, 115, 36, 'golem', null, 1000, 800, { tint: '#4a4a52' }],
   qs_b3: ['Titan of the Valley', 'beast_boar', 54, 10500, 410, 66, 'golem', 'earth', 2200, 1900, { tint: '#2a2a32' }],

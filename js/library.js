@@ -9,7 +9,7 @@ function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${es
 const n = (x) => Number(x || 0).toLocaleString('en-GB');
 const ICON = { substitution: '🪵', release: '✨', dispel: '🚫' };
 // summoning contracts (v0.19.0; v0.53.0: three tiers per animal, each unlocked by its own quest on the world map; they take a loadout slot)
-const ANIMALS = [['hound', '🐺', 'Hound', 3000], ['boar', '🐗', 'Boar', 4000], ['serpent', '🐍', 'Serpent', 4000], ['cat', '🐈‍⬛', 'Cat', 5000]], TIER_MULT = { 1: 1, 2: 3, 3: 8 }, TIER_LV = { 1: 15, 2: 30, 3: 50 };
+const ANIMALS = [['hound', '🐺', 'Hound', 3000], ['boar', '🐗', 'Boar', 4000], ['serpent', '🐍', 'Serpent', 4000], ['cow', '🐄', 'Cow', 4000], ['cat', '🐈‍⬛', 'Cat', 5000]], TIER_MULT = { 1: 1, 2: 3, 3: 8 }, TIER_LV = { 1: 15, 2: 30, 3: 50 };
 export const CONTRACTS = Object.fromEntries(ANIMALS.flatMap(([a, icon, nm, price]) => [1, 2, 3].map((t) => [`summon_${a}${t > 1 ? t : ''}`, { icon, price: price * TIER_MULT[t], animal: a, tier: t, line: 'sum_' + a }])));
 
 export function openLibrary(root, char, onChange) {
@@ -31,7 +31,7 @@ export function openLibrary(root, char, onChange) {
       <div class="sh-list">${Object.entries(CONTRACTS).map(([id, k]) => { const m = G.MOVES[id], have = owns(id), ok = chunin() && (k.tier < 3 || jonin()) && tierOpen(k);
         return `<div class="sh-it ${have ? 'worn' : !ok ? 'lock' : ''}"><span class="ic">${k.icon}</span><span class="nm"><b>${esc(m.name.replace('Summon: ', ''))}</b> <small>Tier ${k.tier}</small><small>${esc(m.desc)}</small>
           <small>${m.ap} AP · 💧${m.chakra} chakra · ⏳ ${G.cooldownOf(id)}-turn cooldown${ok || have ? '' : ` · 🔒 ${esc(lockWhy(k))}`}</small></span>
-          <span class="buy">${have ? '<b>✅ Signed</b>' : `<button class="btn small primary" data-b="${id}" ${busy || !ok || char.ryo < k.price ? 'disabled' : ''}>Sign · ${n(k.price)} ryo</button>`}</span></div>`; }).join('')}</div>`;
+          <span class="buy">${have ? `<b>✅ Signed</b><span class="nm-row"><input class="sum-name" data-n="${id}" maxlength="14" placeholder="Name your ${esc(m.name.replace('Summon: ', ''))}" value="${esc(((char.loadout || {}).names || {})[id] || '')}"><button class="btn small" data-sn="${id}" ${busy ? 'disabled' : ''}>Name</button></span>` : `<button class="btn small primary" data-b="${id}" ${busy || !ok || char.ryo < k.price ? 'disabled' : ''}>Sign · ${n(k.price)} ryo</button>`}</span></div>`; }).join('')}</div>`;
   }
   function render() {
     body.innerHTML = `<div class="sh-ryo">💰 ${n(char.ryo)} ryo</div>
@@ -42,6 +42,12 @@ export function openLibrary(root, char, onChange) {
         return `<div class="sh-it ${have ? 'worn' : !genin() ? 'lock' : ''}"><span class="ic">${ICON[id]}</span><span class="nm"><b>${esc(m.name)}</b><small>${esc(m.desc)}</small>
           <small>${m.ap} AP · 💧${m.chakra} chakra · ${m.target === 'self' ? 'Self' : `Range ${m.range[0]}-${m.range[1]}`} · ⏳ ${G.cooldownOf(id)}-turn cooldown</small></span>
           <span class="buy">${have ? '<b>✅ Learned</b>' : `<button class="btn small primary" data-b="${id}" ${busy || !genin() || char.ryo < m.price ? 'disabled' : ''}>Buy · ${n(m.price)} ryo</button>`}</span></div>`; }).join('')}</div>`;
+    body.querySelectorAll('[data-sn]').forEach((b) => (b.onclick = async () => {
+      const id = b.dataset.sn, v = body.querySelector(`[data-n="${id}"]`).value;
+      busy = true; render();
+      try { const me = await net.setSummonName(id, v); Object.assign(char, me, { _loadedAt: Date.now() }); toast(v.trim() ? `Your beast is now called ${v.trim()}.` : 'Name cleared.', 'ok'); onChange && onChange(); } catch (e) { toast(e.message); }
+      busy = false; render();
+    }));
     body.querySelectorAll('[data-b]').forEach((b) => (b.onclick = async () => {
       busy = true; render();
       try { const me = await net.buyScroll(b.dataset.b); Object.assign(char, me, { _loadedAt: Date.now() }); toast(CONTRACTS[b.dataset.b] ? `Contract signed! Add ${G.MOVES[b.dataset.b].name.replace('Summon: ', 'the ')} to your loadout.` : `You learned ${G.MOVES[b.dataset.b].name}!`, 'ok'); onChange && onChange(); } catch (e) { toast(e.message); }

@@ -537,6 +537,19 @@ export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
     P(tint, 2, 6, 9, 8); P(L, 3, 6, 5, 2); P(cream, 2, 10, 4, 3); P(tint, 2, 3, 3, 3); P(tint, 8, 3, 3, 3); P('#ff9fbf', 3, 4, 1, 2); P('#ff9fbf', 9, 4, 1, 2);
     P('#7ce08a', 4, 8, 1, 2); P('#7ce08a', 7, 8, 1, 2); P('#1b1424', 4, 9, 1, 1); P('#1b1424', 7, 9, 1, 1); P('#ff8fb1', 5, 11, 2, 1); P(D, 4, 7, 1, 1); P(D, 7, 7, 1, 1);
     P('#fff4dc', 0, 10, 2, 1); P('#fff4dc', 0, 12, 2, 1);
+  } else if (kind === 'beast_cow') {
+    // a sturdy cow: broad body, short horns, pink muzzle, patches that follow the tint, and a little bell
+    const patch = shade(tint, -95);
+    P(DD, 22, 18, 3, 4); P(DD, 10, 18, 3, 4);
+    P(tint, 8, 8 + b, 19, 11); P(L, 9, 9 + b, 14, 2); P(LL, 10, 9 + b, 6, 1); P(D, 22, 10 + b, 5, 8); P(D, 8, 18 + b, 19, 1);
+    P(patch, 12, 10 + b, 4, 4); P(patch, 14, 13 + b, 3, 3); P(patch, 21, 9 + b, 4, 3); P(patch, 20, 14 + b, 3, 3);
+    P(tint, 12, 18, 3, 4); P(tint, 24, 18, 3, 4); P(DD, 12, 22, 3, 1); P(DD, 24, 22, 3, 1); P(patch, 24, 20, 3, 2);
+    P(D, 27, 10 + b, 1, 7); P(patch, 28, 15 + b, 1, 3); P(D, 28, 17 + b, 1, 1);
+    P(tint, 2, 7, 8, 9); P(L, 3, 7, 4, 2); P(patch, 3, 8, 3, 3);
+    P(mix(tint, '#ff9fbf', 0.55), 0, 12, 4, 4); P('#ff6a8a', 1, 14, 1, 1); P('#ff6a8a', 3, 14, 1, 1);
+    P('#fff4dc', 1, 4, 1, 3); P('#fff4dc', 9, 4, 1, 3); P('#c8bfae', 1, 4, 1, 1); P('#c8bfae', 9, 4, 1, 1);
+    P(tint, 4, 5, 2, 3); P(D, 5, 6, 1, 1);
+    P('#1b1424', 5, 9, 1, 1); P('#ffffff', 6, 9, 1, 1); P('#e8c040', 6, 16, 2, 2); P('#a8841a', 6, 17, 2, 1);
   } else if (kind === 'beast_boar') {
     P(DD, 22, 18, 3, 4); P(DD, 11, 18, 3, 4);
     P(tint, 8, 8 + b, 19, 11); P(L, 9, 9 + b, 14, 2); P(LL, 10, 9 + b, 6, 1); P(D, 22, 10 + b, 5, 8); P(D, 8, 18 + b, 19, 1);
@@ -582,6 +595,8 @@ function beastDetail(c, kind, v, t) {
     Q('#fff4dc', -0.5, 10.5, 1.5, 0.5); Q('#fff4dc', -0.5, 12.5, 1.5, 0.5); Q('#fff4dc', 0, 11.5, 1.5, 0.5);
     Q(D, 2.5, 7, 0.5, 1.5); Q(D, 9.5, 7, 0.5, 1.5); Q('#ffd0e0', 3.5, 4, 0.5, 1.5); Q('#ffd0e0', 9.5, 4, 0.5, 1.5);
     Q(LL, 23.5, 3, 0.5, 3); Q(D, 22.5, 7 - b, 0.5, 6); Q(cream, 10.5, 21.5, 2, 0.5); Q(cream, 17.5, 21.5, 2, 0.5);
+  } else if (kind === 'beast_cow') {
+    fur(9, 9 + b, 14, 4, L, 2); fur(9, 14 + b, 13, 3, D, 2); Q('#ffffff', 5.5, 8.5, 0.5, 0.5); Q('#ffd0e0', 0.5, 12.5, 2, 0.5); Q('#fff4dc', 0.5, 4.5, 0.5, 2); Q('#fff4dc', 9.5, 4.5, 0.5, 2); Q(LL, 12.5, 18.5, 2, 0.5); Q(LL, 24.5, 18.5, 2, 0.5);
   } else if (kind === 'beast_boar') {
     fur(9, 9 + b, 14, 4, L, 1); fur(9, 14 + b, 13, 3, D, 2); for (let i = 9; i < 25; i += 2) Q(LL, i + 0.5, 7 + b, 0.5, 1);
     Q('#ffffff', 4.5, 12, 0.5, 0.5); Q('#ff6a5a', 4, 12.5, 1, 0.5); Q('#fff4dc', 2, 15, 0.5, 3); Q('#ffffff', 2.5, 15.5, 0.5, 1.5); Q('#a89c88', 1.5, 18, 1, 0.5);

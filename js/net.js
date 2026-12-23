@@ -626,6 +626,13 @@ export async function setLoadoutPresets(presets) {
   if (OFFLINE) { const c = mockChar(); c.loadout = { ...(c.loadout || {}), presets }; saveMock(c); return loadCharacter(); }
   const { data, error } = await sb.rpc('set_loadout_presets', { p_presets: presets }); if (error) throw rpcErr(error); return data;
 }
+// v0.60.0: give a beast you have signed a name of your own (kept in characters.loadout.names); an empty name goes back to the default
+export async function setSummonName(move, name) {
+  const G = await import('./engine.js'); name = String(name || '').trim().replace(/\s+/g, ' ');
+  if (name && !G.SUMMON_NAME_RE.test(name)) throw new Error('Names use 2 to 14 letters, numbers, spaces, - or \'.');
+  if (OFFLINE) { const c = mockChar(); if (!(c.scrolls || []).includes(move)) throw new Error('Sign that contract first.'); const names = { ...((c.loadout || {}).names || {}) }; if (name) names[move] = name; else delete names[move]; c.loadout = { ...(c.loadout || {}), names }; saveMock(c); return loadCharacter(); }
+  const { data, error } = await sb.rpc('set_summon_name', { p_move: move, p_name: name }); if (error) throw rpcErr(error); return data;
+}
 export async function buyItem(item, qty = 1) {
   if (OFFLINE) {
     const G = await import('./engine.js'), c = mockChar(), it = G.ITEMS[item], have = (c.items || {})[item] || 0, n = Math.min(qty, G.ITEM_STACK - have);
@@ -692,7 +699,7 @@ export async function hospitalHeal() {
 export async function buyScroll(id) {
   if (OFFLINE) {
     const G = await import('./engine.js'), c = mockChar(), m = G.MOVES[id]; c.scrolls = c.scrolls || [];
-    const PRICES = { summon_hound: 3000, summon_boar: 4000, summon_serpent: 4000, summon_cat: 5000, summon_hound2: 9000, summon_boar2: 12000, summon_serpent2: 12000, summon_cat2: 15000, summon_hound3: 24000, summon_boar3: 32000, summon_serpent3: 32000, summon_cat3: 40000 };
+    const PRICES = { summon_hound: 3000, summon_boar: 4000, summon_serpent: 4000, summon_cat: 5000, summon_cow: 4000, summon_cow2: 12000, summon_cow3: 32000, summon_hound2: 9000, summon_boar2: 12000, summon_serpent2: 12000, summon_cat2: 15000, summon_hound3: 24000, summon_boar3: 32000, summon_serpent3: 32000, summon_cat3: 40000 };
     const price = m && m.summon ? PRICES[id] : m && m.price;
     const tier = /3$/.test(id) ? 3 : /2$/.test(id) ? 2 : 1, line = 'sum_' + id.replace(/^summon_/, '').replace(/[23]$/, '');
     if (!m || !(m.counter || m.summon)) throw new Error('The Library has no such scroll.'); if (G.RANKS.indexOf(c.rank) < (m.summon ? (tier === 3 ? 3 : 2) : 1)) throw new Error(m.summon ? (tier === 3 ? 'Tier 3 contracts are for Jonin.' : 'Contracts are for Chunin and above.') : 'Library scrolls are for Genin and above.');

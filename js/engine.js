@@ -129,8 +129,11 @@ export const MOVES = {
   summon_hound: J({ name: 'Summon: Ninja Hound', style: 'summon', scroll: true, summon: 'hound', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A swift tracker hound. Pounces from 2 hexes and slows its prey. Stays 4 turns.' }),
   summon_boar: J({ name: 'Summon: War Boar', style: 'summon', scroll: true, summon: 'boar', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A huge armoured boar that soaks up hits and can stun with its tusks. Stays 4 turns.' }),
   summon_serpent: J({ name: 'Summon: Great Serpent', style: 'summon', scroll: true, summon: 'serpent', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A giant snake that coils around enemies to slow them or pin them in place. Stays 4 turns.' }),
+  summon_cow: J({ name: 'Summon: Taunting Cow', style: 'summon', scroll: true, summon: 'cow', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A sturdy cow that bellows to taunt enemies into attacking it, then soaks up the hits. Stays 4 turns.' }),
   summon_cat: J({ name: 'Summon: Shadow Cat', style: 'summon', scroll: true, summon: 'cat', tier: 2, ap: 4, chakra: 28, target: 'self', cd: 7, desc: 'A sleek shadow cat that hits hard, often critically, and breaks armour. Stays 4 turns.' }),
   // v0.53.0: each animal comes in three tiers (contract 1 = level 15 quest, 2 = level 30 quest, 3 = level 50 Jonin quest). Tier 2 and 3 beasts are bigger, hit harder and stay longer.
+  summon_cow2: J({ name: 'Summon: Highland Bull', style: 'summon', scroll: true, summon: 'cow2', tier: 2, ap: 4, chakra: 36, target: 'self', cd: 7, desc: 'A shaggy highland bull with a bigger bellow and a much thicker hide. Taunts enemies and tanks. Stays 5 turns.' }),
+  summon_cow3: J({ name: 'Summon: Golden Ox', style: 'summon', scroll: true, summon: 'cow3', tier: 2, ap: 4, chakra: 46, target: 'self', cd: 7, desc: 'A golden ox of legend. No enemy can ignore its bellow and almost nothing hurts it. Stays 6 turns.' }),
   summon_hound2: J({ name: 'Summon: Ember Hound', style: 'summon', scroll: true, summon: 'hound2', tier: 2, ap: 4, chakra: 36, target: 'self', cd: 7, desc: 'A fire-maned hound, faster and fiercer than the Ninja Hound. Pounces and slows its prey. Stays 5 turns.' }),
   summon_hound3: J({ name: 'Summon: Storm Hound', style: 'summon', scroll: true, summon: 'hound3', tier: 2, ap: 4, chakra: 46, target: 'self', cd: 7, desc: 'A giant hound crackling with lightning. The strongest hunter of the pack. Stays 6 turns.' }),
   summon_boar2: J({ name: 'Summon: Ironhide Boar', style: 'summon', scroll: true, summon: 'boar2', tier: 2, ap: 4, chakra: 36, target: 'self', cd: 7, desc: 'A boar in plates of iron-hard hide. Soaks up even more hits and can stun with its tusks. Stays 5 turns.' }),
@@ -392,6 +395,8 @@ export const ENEMY_MOVES = {
   constrict: EM({ name: 'Constrict', ap: 3, f: 1, effects: [E('root', 1, 0.3), E('slow', 1, 0.4)] }),
   shadowclaw: EM({ name: 'Shadow Claw', ap: 3, f: 1.2, crit: 0.2, effects: [E('armor_break', 2, 0.35)] }),
   hamstring: EM({ name: 'Hamstring', ap: 2, f: 0.9, effects: [E('slow', 2, 0.5)] }),
+  bellow: EM({ name: 'Taunting Bellow', ap: 2, target: 'self', effects: [E('taunt', 2), E('def_up', 1)] }),
+  headbutt: EM({ name: 'Headbutt', ap: 2, f: 0.95, effects: [E('slow', 1, 0.25)] }),
   smokebomb: EM({ name: 'Smoke Bomb', ap: 3, range: [1, 3], aoe: 1, target: 'hex', f: 0.6, effects: [E('confuse', 1, 0.5)] }),
   // v0.22.0 storm enemies
   skybolt: EM({ name: 'Sky Bolt', ap: 3, range: [1, 5], f: 1.2, effects: [E('slow', 1, 0.3)] }),
@@ -413,20 +418,21 @@ export const SUMMONS = {
   hound: { name: 'Ninja Hound', kind: 'beast_wolf', tint: '#a8946a', hp: 0.3, atk: 0.62, def: 0.9, ap: 5, moves: ['claw', 'pounce', 'hamstring'] },
   boar: { name: 'War Boar', kind: 'beast_boar', tint: '#7a5a3a', hp: 0.5, atk: 0.72, def: 1.5, ap: 4, moves: ['gore', 'claw'] },
   serpent: { name: 'Great Serpent', kind: 'beast_snake', tint: '#6a4a9a', hp: 0.34, atk: 0.75, def: 1, ap: 4, moves: ['constrict', 'claw'] },
+  cow: { name: 'Taunting Cow', kind: 'beast_cow', tint: '#f2ece0', hp: 0.7, atk: 0.35, def: 2.2, ap: 4, moves: ['bellow', 'headbutt'] },
   cat: { name: 'Shadow Cat', kind: 'beast_cat', tint: '#3a3a5a', hp: 0.26, atk: 0.58, def: 0.7, ap: 5, moves: ['shadowclaw', 'claw'] },
 };
 // v0.53.0: tier 2 and tier 3 versions of each animal (bigger, stronger, stay longer)
 {
-  const TIERS = { 2: { hp: 1.35, atk: 1.3, def: 1.2, ttl: 5, tint: { hound: '#d0703a', boar: '#4a4a52', serpent: '#2f9a6a', cat: '#5a4a8a' }, name: { hound: 'Ember Hound', boar: 'Ironhide Boar', serpent: 'Venom Serpent', cat: 'Dusk Panther' } },
-    3: { hp: 1.8, atk: 1.7, def: 1.5, ttl: 6, tint: { hound: '#d8c030', boar: '#2a2a32', serpent: '#2a5ad0', cat: '#d8d8ee' }, name: { hound: 'Storm Hound', boar: 'Titan Boar', serpent: 'Coiled Wyrm', cat: 'Moonfang Tiger' } } };
-  for (const base of ['hound', 'boar', 'serpent', 'cat']) for (const t of [2, 3]) { const B = SUMMONS[base], T = TIERS[t];
+  const TIERS = { 2: { hp: 1.35, atk: 1.3, def: 1.2, ttl: 5, tint: { hound: '#d0703a', boar: '#4a4a52', serpent: '#2f9a6a', cat: '#5a4a8a', cow: '#a8662e' }, name: { hound: 'Ember Hound', boar: 'Ironhide Boar', serpent: 'Venom Serpent', cat: 'Dusk Panther', cow: 'Highland Bull' } },
+    3: { hp: 1.8, atk: 1.7, def: 1.5, ttl: 6, tint: { hound: '#d8c030', boar: '#2a2a32', serpent: '#2a5ad0', cat: '#d8d8ee', cow: '#e8c040' }, name: { hound: 'Storm Hound', boar: 'Titan Boar', serpent: 'Coiled Wyrm', cat: 'Moonfang Tiger', cow: 'Golden Ox' } } };
+  for (const base of ['hound', 'boar', 'serpent', 'cat', 'cow']) for (const t of [2, 3]) { const B = SUMMONS[base], T = TIERS[t];
     SUMMONS[base + t] = { ...B, name: T.name[base], tint: T.tint[base], hp: B.hp * T.hp, atk: B.atk * T.atk, def: B.def * T.def, ttl: T.ttl }; }
 }
 export const SUMMON_TURNS = 4;
 const avgStat = (u) => { const t = u.stats || {}; return ((t.strength || 0) + (t.agility || 0) + (t.intelligence || 0) + (t.willpower || 0)) / 4; };
-export function summonSpec(owner, which, jl = 1) {
+export function summonSpec(owner, which, jl = 1, nick = '') {
   const S = SUMMONS[which], L = owner.level || 1;
-  return { name: S.name, kind: S.kind, look: { tint: S.tint }, level: L, npc: true, summon: true, apBase: S.ap, moves: S.moves, ai: 'melee',
+  return { name: nick || S.name, kind: S.kind, look: { tint: S.tint }, level: L, npc: true, summon: true, apBase: S.ap, moves: S.moves, ai: 'melee',
     // hits like a summoner's basic jutsu (same formula as player damage), so it is fair against monsters and ninja alike
     hpmax: Math.max(20, Math.round(owner.hpmax * S.hp)), atk: Math.round(20 * S.atk * (1 + jl * 0.08) * (1 + (avgStat(owner) * 1.5) / 40) * (1 + L * 0.02)), def: Math.round((3 + L * 1.2) * S.def) };
 }
@@ -525,7 +531,7 @@ function mkUnit(id, spec, c, r, team) {
   const u = { id, c, r, team, boss: !!spec.boss, apBase: spec.apBase || 0, uid: spec.uid || null, name: spec.name, look: spec.look || {}, kind: spec.kind || 'ninja', level: spec.level || 1, npc: !!spec.npc,
     stats: spec.stats || {}, elements: spec.elements || (spec.element ? [spec.element] : []), bloodline: spec.bloodline || null,
     moves: spec.moves || [], jl: spec.jl || {}, atk: spec.atk || 0, def: spec.def || 0, ai: spec.ai || 'melee',
-    hpmax: spec.hpmax, stmax: spec.stmax || 0, chmax: spec.chmax || 0, effects: [], cd: {}, ap: 0, items: { ...(spec.items || {}) }, usedItems: {}, gear: spec.gear || null };
+    hpmax: spec.hpmax, stmax: spec.stmax || 0, chmax: spec.chmax || 0, effects: [], cd: {}, ap: 0, items: { ...(spec.items || {}) }, usedItems: {}, gear: spec.gear || null, summonNames: spec.summonNames || null };
   u.hp = Math.min(u.hpmax, spec.hp ?? u.hpmax); u.st = Math.min(u.stmax, spec.st ?? u.stmax); u.ch = Math.min(u.chmax, spec.ch ?? u.chmax);
   return u;
 }
@@ -858,7 +864,7 @@ export function act(s, side, a) {
     if (dashPath && dashPath.length) { const [lc, lr] = dashPath[dashPath.length - 1]; u.c = lc; u.r = lr; ev.push({ t: 'move', who: side, path: dashPath, dash: true }); }
     ev.push(e);
     if (m.summon) {
-      const sid = side + '_s', su = mkUnit(sid, summonSpec(u, m.summon, u.jl[a.move] || 1), spot.c, spot.r, u.team);
+      const sid = side + '_s', su = mkUnit(sid, summonSpec(u, m.summon, u.jl[a.move] || 1, (u.summonNames || {})[a.move] || ''), spot.c, spot.r, u.team);
       su.summon = true; su.owner = side; su.ttl = (SUMMONS[m.summon] && SUMMONS[m.summon].ttl) || SUMMON_TURNS; s.units[sid] = su;
       ev.push({ t: 'summon', who: side, unit: JSON.parse(JSON.stringify(su)) });
       return ev;
@@ -926,6 +932,7 @@ export function aiChoose(s, side) {
       if (id === 'focus') { if (!u.npc && (u.ch < u.chmax * 0.25 || u.st < u.stmax * 0.2)) best = pick(best, { score: 30, a: { t: 'use', move: id } }); continue; }
       const useful = m.heal ? (u.hp < u.hpmax * 0.5 ? 40 : 0) : m.effects.every((x) => hasStatus(u, x.k)) ? 0 : (s.turn <= 3 || u.hp > u.hpmax * 0.4 ? 18 : 6);
       if (id === 'guard') continue;
+      if (u.summon && m.effects.some((x) => x.k === 'taunt')) { const tn = u.effects.find((x) => x.k === 'taunt'); if (!tn || tn.turns <= 1) best = pick(best, { score: 60, a: { t: 'use', move: id } }); continue; } // a taunting beast keeps its bellow going every turn
       if (useful) best = pick(best, { score: useful, a: { t: 'use', move: id } });
       continue;
     }
@@ -993,6 +1000,7 @@ export const KITS = { beast: ['claw', 'bite', 'roar'], ninja: ['strike', 'throw'
   scorpion: ['claw', 'sting', 'quake'], puppeteer: ['puppet', 'throw', 'hex', 'guard'], puppet: ['strike', 'puppet', 'heavy'], golem: ['heavy', 'quake', 'guard'],
   cultist: ['hex', 'illusion', 'elem', 'strike'], shade: ['illusion', 'drain', 'strike'], oracle: ['illusion', 'ice', 'mend', 'elem'], hound: ['bite', 'claw', 'howl'],
   stormcaller: ['skybolt', 'elem', 'strike', 'guard'], thunderbeast: ['claw', 'thunderclap', 'bite'],
+  cattle: ['gore', 'headbutt', 'roar'],
   // v0.25.0 Christmas
   elf: ['snowball', 'tinsel', 'guard', 'strike'], santaclaws: ['clawflurry', 'frostclaw', 'giftbomb', 'cocoa', 'roar'] };
 export const RANGED_KITS = ['ranged', 'mistnin', 'alchemist', 'puppeteer', 'oracle', 'cultist', 'stormcaller', 'elf'];
@@ -1015,11 +1023,14 @@ export function loadoutItems(c) {
   for (const id of saved.slice(0, ITEM_SLOTS)) if (ITEMS[id] && owned[id] > 0) out[id] = Math.min(owned[id], ITEM_STACK);
   return out;
 }
+// v0.60.0: players can name the beasts they have signed; names are plain letters, numbers and spaces, 2 to 14 long
+export const SUMMON_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 '\-]{1,13}$/;
+export function cleanSummonNames(n) { const o = {}; if (n && typeof n === 'object') for (const [k, v] of Object.entries(n)) if (MOVES[k] && MOVES[k].summon && typeof v === 'string' && SUMMON_NAME_RE.test(v)) o[k] = v; return o; }
 export function playerSpec(c, jl, pools) {
   const elements = [c.element, c.element2].filter(Boolean);
   const g = gearStats(c), bl = BLOODLINES[c.bloodline] || {}, hpx = 1 + g.hp + (bl.hp || 0), chx = 1 + (bl.ch || 0);
   return { uid: c.user_id || null, name: c.name, look: c.appearance, kind: 'ninja', level: c.level, stats: { strength: c.strength, agility: c.agility, intelligence: c.intelligence, willpower: c.willpower },
-    elements, bloodline: c.bloodline || null, moves: [...loadoutMoves(c).pick, ...(g.weapon ? ['slash'] : []), ...ALWAYS, ...COUNTERS.filter((id) => (c.scrolls || []).includes(id))], items: loadoutItems(c), jl: jl || {}, gear: g,
+    elements, bloodline: c.bloodline || null, moves: [...loadoutMoves(c).pick, ...(g.weapon ? ['slash'] : []), ...ALWAYS, ...COUNTERS.filter((id) => (c.scrolls || []).includes(id))], items: loadoutItems(c), jl: jl || {}, gear: g, summonNames: cleanSummonNames((c.loadout || {}).names),
     hpmax: Math.round(pools.pmax * hpx), stmax: pools.pstmax, chmax: Math.round(pools.pchmax * chx), hp: Math.round(pools.php * hpx), st: pools.pst, ch: Math.round(pools.pch * chx) };
 }
 // st: battle state with foe {hp,atk,def,kit,element,level} and enemy {name,kind,look}

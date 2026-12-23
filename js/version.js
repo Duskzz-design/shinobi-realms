@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.59.0';
+export const VERSION = '0.60.0';
 
 export const CHANGES = [
+  { v: '0.60.0', date: '23 Dec 2026', notice: true, title: 'The Cow summon, and name your beasts', items: [
+    '<b>New summon: the Cow.</b> A tank that bellows to taunt enemies into attacking it, then soaks up the hits so you can strike in peace. Like the other animals it has three tiers: Taunting Cow (level 15), Highland Bull (level 30) and Golden Ox (Jonin, level 50+). Win each Beast Valley trial on the World Map, then sign the contract at the Library.',
+    '<b>Name your beasts.</b> Open the Library, find a contract you have signed and type a name for it. Your beast appears in fights with that name.',
+  ] },
   { v: '0.59.0', date: '23 Dec 2026', notice: true, title: 'Stealth missions (practice run)', items: [
     '<b>New: Stealth.</b> Open the Mission Board and tap <b>Stealth: The Archive Scroll</b>. Sneak past two guards, take the scroll and slip out. Red squares show what guards see now, pink shows where they will look next.',
     'Hide in bushes, wait, or throw a decoy to lure a guard away. The first sighting is only a warning. A second one is a fight (fights from stealth come in the next step).',
