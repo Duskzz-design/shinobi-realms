@@ -23,7 +23,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const GRADE_COL = { D: '#3a8a4a', C: '#2f7fc4', B: '#9a5ad0', A: '#e8742c', S: '#c43c32', X: '#b8860b', L: '#2a9d8f', Q: '#7a4a2a' };
+const GRADE_COL = { D: '#3a8a4a', C: '#2f7fc4', B: '#9a5ad0', A: '#e8742c', S: '#c43c32', X: '#b8860b', T: '#6a4fb0', L: '#2a9d8f', Q: '#7a4a2a' };
 const RANKS = G.RANKS;
 const CTR_ICON = { substitution: '🪵', release: '✨', dispel: '🚫' };
 export const STYLE_INFO = {
@@ -658,7 +658,11 @@ function missionResult(root, char, res, S0, battle, onEnd, finish) {
     const nJ = BL ? Object.values(G.MOVES).filter((m) => m.bloodline === r.bloodline).length : 0;
     const blood = r.bloodline_test ? (BL ? `<div class="blood tier-${BL.tier}" style="--bt:${BT.color}"><div class="bico">${BL.icon}</div><span class="btier">${BT.label}</span><h4>Bloodline awakened: ${esc(BL.label)}!</h4><p>${esc(BL.desc)} ${esc(BT.desc)} You gain its passive (${esc(BL.passive)}) and ${nJ} secret techniques that unlock as you rank up.</p></div>`
       : `<div class="blood none"><h4>🧬 Bloodline test</h4><p>The ${r.promoted === 'Chunin' ? 'Chunin examiners tested your blood again' : 'Academy tested your blood'}: no bloodline awakened. About 1 ninja in 5 carries one.${r.promoted === 'Genin' ? ' You get one more chance at the Chunin exam.' : ''} Most legends were made by training and clever tactics.</p></div>`) : '';
-    if (r.lesson) body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Lesson complete!' : 'Sparring lost'}</h3>
+    if (r.tower) body = `<h3 class="${won ? 'win' : 'lose'}">${won ? (r.boss ? `Guardian defeated! Floor ${r.floor} cleared` : `Floor ${r.floor} cleared!`) : 'The climb ends here…'}</h3>
+      ${won ? (r.xp ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? dtag(r) : ''}${dropsHTML(r.drops)}${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}${r.capped ? `<p class="cap">You've reached the highest level for your rank.</p>` : ''}<p>🗼 Your best floor: <b>${r.best}</b>. The next floor is harder.</p>` : `<p>You have already cleared this floor.</p>`)
+        : `<p>You keep your best floor (<b>${r.best}</b>). Nothing is lost: heal up, change your jutsu and try floor ${r.floor} again.</p>`}${ups}
+      <div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;
+    else if (r.lesson) body = `<h3 class="${won ? 'win' : 'lose'}">${won ? 'Lesson complete!' : 'Sparring lost'}</h3>
       ${won ? (r.first ? `<p class="big">+${r.xp} XP &nbsp; +${r.ryo} ryo</p>${r.double ? dtag(r) : ''}<p>First time clear! Replay any lesson as often as you like for practice.</p>${r.leveled ? `<p class="lvl">⬆ Level up! You are now level ${r.level}.</p>` : ''}` : '<p>Well sparred! Rewards are only given the first time, but every spar trains your jutsu.</p>')
         : '<p>No penalty in the Academy. Read the lesson tip, change your plan and try again.</p>'}${ups}
       <div class="row"><button class="btn ghost" data-t>Train</button><button class="btn primary" data-back>Back to village</button></div>`;

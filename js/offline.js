@@ -151,6 +151,27 @@ export function mockStart(c, mid) {
     enemy: { name: m.enemy_name, kind: m.enemy_kind, level: m.enemy_level, look: m.enemy_look, element: m.enemy_element }, mission: { id: m.id, name: m.name, grade: m.grade, xp: m.xp, ryo: m.ryo } };
   return hexInit(c, { id: 'b' + Date.now(), status: 'active', state: st, m });
 }
+// Endless Tower (mirror of p110): floor n has a foe of level 3+n
+export function towerFoe(fl) {
+  const lv = 3 + fl, boss = fl % 10 === 0, K = ['ninja', 'ranged', 'swordsman', 'ninja', 'ranged', 'swordsman', 'mistnin', 'cultist', 'stormcaller', 'alchemist', 'puppeteer', 'oracle'], k = fl <= 9 ? 1 + (fl % 3) : 1 + (fl % 12);
+  let hp = 2 * lv * lv + 25 * lv, atk = 0.85 * (20 + 0.1 * lv * lv + 2.2 * lv);
+  if (boss) { hp *= 1.6; atk *= 1.15; }
+  return { floor: fl, level: lv, boss, name: boss ? 'Guardian of Floor ' + fl : ['Tower Scout', 'Tower Archer', 'Tower Blade', 'Tower Sentry', 'Tower Hunter', 'Tower Duelist', 'Mist Warden', 'Tower Cultist', 'Storm Warden', 'Tower Alchemist', 'Tower Puppeteer', 'Tower Oracle'][k - 1], kit: K[k - 1],
+    element: G.ELEMENTS ? ['fire', 'wind', 'lightning', 'earth', 'water'][fl % 5] : null, hp: Math.round(hp), atk: Math.round(atk), def: lv, look: { band: fl % 4, hair: fl % 5, skin: fl % 3, outfit: fl % 7, bandSpot: fl % 4, hairStyle: fl % 4 } };
+}
+export function mockStartTower(c) {
+  const x = enrich(c); if (x.rank_index < 1) throw new Error('The Endless Tower is open to Genin and above.');
+  const fl = (c.tower_best || 0) + 1, t = towerFoe(fl);
+  const st = { php: x.hp_max, pmax: x.hp_max, pst: x.stamina_max, pstmax: x.stamina_max, pch: x.chakra_max, pchmax: x.chakra_max,
+    foe: { hp: t.hp, atk: t.atk, def: t.def, kit: t.kit, element: t.element, level: t.level }, enemy: { name: t.name, kind: 'ninja', level: t.level, look: t.look, element: t.element },
+    mission: { id: 'tower', name: 'Endless Tower: floor ' + fl, grade: 'T', xp: 0, ryo: 0, description: t.boss ? 'A Guardian blocks the stairs. Beat it to pass floor ' + fl + '.' : 'Floor ' + fl + '. Win to climb higher.' }, tower: { floor: fl, boss: t.boss } };
+  return hexInit(c, { id: 'b' + Date.now(), status: 'active', state: st, m: { id: 'tower', kind: 'tower', xp: 0, ryo: 0 } });
+}
+export function mockTowerBoard(c) {
+  const rows = Array.from({ length: 8 }, (_, i) => ({ place: i + 1, floor: 30 - i * 3, name: NAMES[i], village: ['pine', 'dune', 'tide'][i % 3], level: 10 + i * 3, rank: 'Chunin', look: fakeLook(i), me: false }));
+  const best = c.tower_best || 0, nx = towerFoe(best + 1);
+  return { rows, me: best ? { place: rows.filter((r) => r.floor > best).length + 1, floor: best } : null, best, next: { floor: nx.floor, level: nx.level, boss: nx.boss, name: nx.name, element: nx.element } };
+}
 // same flow as the battle server
 export function mockAct(c, b, action) {
   if (b.status !== 'active') throw new Error('This fight is over.');
@@ -201,6 +222,17 @@ function finish(c, b, win) {
     if (st.quest) r.quest = questAdvance(c, st.quest);
     if (xm) r.xmas = xmasAfterWin(c, xm); else if ((m.kind === 'mission' || m.kind === 'quest') && xmasActive() && Math.random() < 0.1) { const k = Math.random() < 0.5 ? 'red' : 'green'; xmasAddCanes(c, k === 'red' ? 1 : 0, k === 'green' ? 1 : 0); r.cane = k; }
     r.cane_xp = cx > 1;
+  } else if (st.tower) {
+    const f = st.tower.floor, best = c.tower_best || 0;
+    if (!win || f !== best + 1) r = { tower: true, won: win, floor: f, best };
+    else {
+      const before = c.level, cap = LCAP[RANKS.indexOf(c.rank)], boss = st.tower.boss; let xg = 40 + 14 * f, rg = 25 + 6 * f; if (boss) { xg *= 3; rg *= 4; }
+      xg = Math.round(xg * mockXpMult(c)); rg = Math.round(rg * (mockEventsSync().double_ryo ? 2 : 1)); c.xp += xg; c.ryo += rg;
+      while (c.level < cap && c.xp >= G.xpNeed(c.level)) { c.xp -= G.xpNeed(c.level); c.level++; }
+      if (c.level >= cap) c.xp = Math.min(c.xp, G.xpNeed(c.level));
+      c.tower_best = f;
+      r = { tower: true, won: true, floor: f, best: f, boss, xp: xg, ryo: rg, level: c.level, leveled: c.level - before, capped: c.level >= cap, double: mockXpMult(c) > 1, double_ryo: mockEventsSync().double_ryo, drops: {} };
+    }
   } else if (st.exam) { lastExamFail = Date.now(); r = { ryo_lost: 0 }; }
   else { const lost = Math.min(c.ryo, Math.round(m.ryo * 0.2)); c.ryo -= lost; if (m.kind === 'mission' || m.kind === 'quest' || !m.kind) c.injured_until = Date.now() + 15 * 60e3; r = { ryo_lost: lost }; }
   return { ...r, jutsu_up: ups };

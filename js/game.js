@@ -534,6 +534,7 @@ export async function enterWorld(app, char, hooks) {
     try { Object.assign(char, await net.loadCharacter(), { _loadedAt: Date.now() }); refreshPlate(); } catch {}
     showModal(`<div class="dp-ico">🏆</div><h3>Arena reward!</h3><p>You finished <b>#${r.place}</b> on yesterday's ${esc(r.rank)} board.</p><p class="big">+${r.ryo} ryo</p><p>Your energy refills <b>${r.mult}× faster</b> all day today.</p>`);
   });
+  function arenaOpen(tower = false) { openArena(root, char, { tower, onClimb: () => startBattle(null, () => net.startTower(), () => arenaOpen(true)) }); }
   function startBattle(mid, starter = null, after = null) {
     path = []; dest = null;
     if (char.asleep_since) { showModal('<h3>💤 You are asleep</h3><p>Wake up (☀️ in the menu) to fight.</p>'); return; }
@@ -592,7 +593,7 @@ export async function enterWorld(app, char, hooks) {
     path = []; dest = null; pendingSpot = null;
     if (s.id === 'missions') { openMissionBoard(root, char, startBattle); return; }
     if (s.id === 'academy') { openExamHall(root, char, startExam, startLesson); return; }
-    if (s.id === 'arena') { openArena(root, char); return; }
+    if (s.id === 'arena') { arenaOpen(); return; }
     if (s.id === 'gate') { worldMap(); return; }
     if (s.id === 'kage') { kageTower(); return; }
     if (s.id === 'shop') { shop(); return; }

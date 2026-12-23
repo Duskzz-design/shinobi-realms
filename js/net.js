@@ -538,6 +538,16 @@ export async function arenaChampions() {
   if (OFFLINE) { const o = await import('./offline.js'); return o.mockChampions(); }
   const { data, error } = await sb.rpc('arena_champions'); if (error) throw rpcErr(error); return data || {};
 }
+// ---------- endless tower ----------
+export async function towerBoard() {
+  if (OFFLINE) { const o = await import('./offline.js'); return o.mockTowerBoard(mockChar()); }
+  const { data, error } = await sb.rpc('tower_board'); if (error) throw rpcErr(error); return data;
+}
+export async function startTower() {
+  if (OFFLINE) { const o = await import('./offline.js'); const c = mockChar(); mockBattle = o.mockStartTower(c); return clone(mockBattle); }
+  const { data, error } = await sb.rpc('start_tower'); if (error) throw rpcErr(error);
+  return battleCall({ op: 'get', battle: data.id });
+}
 // ---------- academy sparring lessons ----------
 export async function getLessons() {
   if (OFFLINE) { const o = await import('./offline.js'); return o.LESSONS; }

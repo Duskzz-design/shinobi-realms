@@ -10,13 +10,13 @@ export const bonusFor = (place) => (place == null ? null : (BONUS.find(([a, b]) 
 const medal = (p) => (p === 1 ? '🥇' : p === 2 ? '🥈' : p === 3 ? '🥉' : p);
 const left = (iso) => { const s = Math.max(0, (new Date(iso) - Date.now()) / 1000); const d = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return d ? `${d}d ${hh}h` : hh ? `${hh}h ${m}m` : `${m}m`; };
 
-export function openArena(root, char) {
+export function openArena(root, char, opts = {}) {
   const el = h(`<div class="ov board-wrap"><div class="scroll board arena"><h3>🏟️ Arena</h3><div class="ar-body"></div><button class="btn ghost" data-x>Close</button></div></div>`);
   root.appendChild(el);
   const close = () => el.remove();
   el.querySelector('[data-x]').onclick = close;
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
-  let period = 'day', rank = RANKS.includes(char.rank) ? char.rank : 'Genin', data = null, loading = false;
+  let mode = opts.tower ? 'tower' : 'duels', tdata = null, period = 'day', rank = RANKS.includes(char.rank) ? char.rank : 'Genin', data = null, loading = false;
   const body = el.querySelector('.ar-body');
 
   function bonusBox() {
@@ -30,6 +30,7 @@ export function openArena(root, char) {
   }
   async function load() {
     loading = true; render();
+    if (mode === 'tower') { try { tdata = await net.towerBoard(); } catch (e) { tdata = { error: e.message }; } loading = false; render(); return; }
     try { data = await net.arenaBoard(period, rank); } catch (e) { data = { error: e.message }; }
     loading = false; render();
   }
@@ -39,7 +40,30 @@ export function openArena(root, char) {
       <span class="nm"><b>${esc(r.name)}</b><small style="color:${v.dark || '#555'}">${esc(v.name || '')} · Lv ${r.level}</small></span>
       <span class="arp">${r.points}</span>${bz ? `<span class="bt">${period === 'yesterday' ? '⚡' : ''}${bonusFor(r.place)}</span>` : ''}</div>`;
   }
+  const ELI = { fire: '🔥', wind: '🌪️', lightning: '⚡', earth: '🪨', water: '💧' };
+  function towerHtml() {
+    if (loading || !tdata) return '<div class="spinner"></div>';
+    if (tdata.error) return `<p class="sub">${esc(tdata.error)}</p>`;
+    const n = tdata.next || {}, can = char.rank !== 'Academy Student';
+    const rows = tdata.rows.length ? tdata.rows.map((r) => { const v = VILLAGES[r.village] || {};
+      return `<div class="ar-row ${r.me ? 'me' : ''} ${r.place <= 3 ? 'top' : ''}"><span class="pl">${medal(r.place)}</span><canvas width="24" height="30" data-look='${esc(JSON.stringify(r.look || {}))}'></canvas>
+      <span class="nm"><b>${esc(r.name)}</b><small style="color:${v.dark || '#555'}">${esc(v.name || '')} · ${esc(r.rank)} · Lv ${r.level}</small></span><span class="arp">🗼 ${r.floor}</span></div>`; }).join('')
+      : '<p class="sub ar-empty">Nobody has climbed the Tower yet. Be the first!</p>';
+    return `<div class="ar-bonus"><b>🗼 The Endless Tower</b> has no top. Every floor holds one tougher foe, and every <b>10th floor</b> a Guardian waits with big rewards. Win to climb. Lose and you keep your best floor: nothing is lost, but your health carries over, so heal up between climbs.</div>
+      <p class="ar-me">${tdata.best ? `Your best floor: <b>${tdata.best}</b>${tdata.me ? ` (#${tdata.me.place} on the board)` : ''}` : 'You have not climbed yet.'}</p>
+      <div class="ar-mybonus tw-next">${n.boss ? '👹' : '🗼'} <b>Floor ${n.floor}</b>: ${esc(n.name || '')}, level ${n.level} ${ELI[n.element] || ''}${n.boss ? ' · <b>Guardian!</b>' : ''}</div>
+      ${can ? `<button class="btn primary" data-climb>🗼 Climb to floor ${n.floor}</button>` : '<p class="sub">Academy students can\'t enter. Pass the Genin exam first.</p>'}
+      <h4 class="ar-h">Top climbers</h4><div class="ar-list">${rows}</div>`;
+  }
   function render() {
+    const modeTabs = `<div class="ttabs"><button data-m="duels" class="${mode === 'duels' ? 'on' : ''}">⚔️ Duels</button><button data-m="tower" class="${mode === 'tower' ? 'on' : ''}">🗼 Endless Tower</button></div>`;
+    if (mode === 'tower') {
+      body.innerHTML = modeTabs + towerHtml();
+      body.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { mode = b.dataset.m; load(); }));
+      const cl = body.querySelector('[data-climb]'); if (cl) cl.onclick = () => { close(); opts.onClimb && opts.onClimb(); };
+      body.querySelectorAll('canvas[data-look]').forEach((cv) => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; try { drawNinjaFit(cv, JSON.parse(cv.dataset.look)); } catch {} });
+      return;
+    }
     const tabs = [['day', 'Today'], ['month', 'This month'], ['yesterday', "Yesterday's top 10"]];
     let list;
     if (loading || !data) list = '<div class="spinner"></div>';
@@ -48,11 +72,12 @@ export function openArena(root, char) {
     else list = data.rows.map((r, i) => (period === 'day' && i === 10 ? '<div class="ar-cut">Bonus line: top 10 get faster energy tomorrow</div>' : '') + rowHtml(r)).join('');
     const me = data && data.me ? `<p class="ar-me">You: <b>#${data.me.place}</b> with <b>${data.me.points}</b> points${period === 'day' && bonusFor(data.me.place) ? ` · on track for ${bonusFor(data.me.place)} energy tomorrow!` : ''}</p>` : '';
     const ends = data && data.ends_at && period !== 'yesterday' ? `<p class="sub">${period === 'day' ? 'Day' : 'Month'} ends in <b>${left(data.ends_at)}</b></p>` : period === 'yesterday' ? '<p class="sub">These ninja have faster energy today.</p>' : '';
-    body.innerHTML = `${bonusBox()}
+    body.innerHTML = `${modeTabs}${bonusBox()}
       <div class="ttabs">${tabs.map(([k, l]) => `<button data-p="${k}" class="${k === period ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="ar-ranks">${RANKS.map((r) => `<button data-r="${r}" class="${r === rank ? 'on' : ''}">${r}</button>`).join('')}</div>
       ${ends}${me}<div class="ar-list">${list}</div>
       <p class="sub ar-how">⚔️ To duel, tap another Genin or higher in the village and choose <b>Challenge</b>.</p>`;
+    body.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { mode = b.dataset.m; load(); }));
     body.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { period = b.dataset.p; load(); }));
     body.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { rank = b.dataset.r; load(); }));
     body.querySelectorAll('canvas[data-look]').forEach((cv) => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; try { drawNinjaFit(cv, JSON.parse(cv.dataset.look)); } catch {} });
