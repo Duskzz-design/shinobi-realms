@@ -1207,3 +1207,4 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 /* v0.52.1: item names in the loadout wrap, so "×10 (20 stored, a fight takes 10)" is readable instead of cut off with "…" */
 .lo-j.it b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
 .ar-h { margin: 10px 4px 4px; color: var(--ink); } .tw-next { text-align: center; margin: 8px 4px; } [data-climb] { display: block; margin: 8px auto 12px; width: calc(100% - 8px); min-height: 44px; }
+.npc-say { font-style: italic; margin: 6px 0 10px; line-height: 1.35; }

@@ -29,6 +29,7 @@ import { openHome } from './homeui.js';
 import { openXmas } from './xmas.js';
 import { setupEvents, festivePopup, askHeard } from './events.js';
 import * as presence from './presence.js';
+import { makeVillagers, sayLine, stepVillager } from './villagers.js';
 import { openBook, LESSON_PAGES } from './book.js';
 import { ART } from './art.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
@@ -58,6 +59,8 @@ export async function enterWorld(app, char, hooks) {
     const x = world.spawn.x + (Math.random() - 0.5) * 64, y = world.spawn.y + (Math.random() - 0.5) * 32;
     if (!blocked(world, x, y)) { me.x = x; me.y = y; break; }
   }
+  const villagers = makeVillagers(world, !!(events && events.snow)); // v0.56.0: townsfolk who wander the village
+  if (net.isOffline()) window.__villagers = () => villagers.map((n) => ({ id: n.id, name: n.name, cx: (n.x - camX) * scale * (vw / view.width), cy: (n.y - 14 - camY) * scale * (vw / view.width) })); // test-mode only: lets the browser checks find them
   const others = new Map(); // id -> {meta, x,y, tx,ty, dir, moving, anim, last}
   const bubbles = new Map(); // id -> {text, until}
   const v = VILLAGES[char.village];
@@ -240,6 +243,7 @@ export async function enterWorld(app, char, hooks) {
       if (Math.abs(wx - o.x) < 10 && wy < o.y + 2 && wy > o.y - 31) { playerCard(o.meta); return; }
     }
     if (root.querySelector('.ov') || !modal.hidden) return;
+    for (const n of villagers) { if (Math.abs(wx - n.x) < 11 && wy < n.y + 3 && wy > n.y - 32) { villagerCard(n); return; } }
     for (const st of STATUES) { const bx = st.x * T + 8, by = (st.y + 1) * T; if (Math.abs(wx - bx) < 12 && wy < by + 2 && wy > by - 42) { statueCard(st); return; } }
     const sp = spotAt(wx, wy);
     if (sp) { if (Math.hypot(sp.x - me.x, sp.y - me.y) < 22) { interact(sp); return; } goTo(sp.x, sp.y, sp); }
@@ -575,6 +579,16 @@ export async function enterWorld(app, char, hooks) {
       const c = el.querySelector('canvas'); if (!c) return; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const img = statueSprite(ch.look); x.drawImage(img, 0, 0, img.width * 3, img.height * 3);
     });
   }
+  // v0.56.0 villagers: tap one to hear them out; they can walk you to the right building
+  function villagerCard(n) {
+    const line = sayLine(n, char), sp = n.tip && world.spots.find((s) => s.id === n.tip);
+    n.talking = performance.now() + 20000; n.path = null; n.moving = false;
+    showModal(`<div class="pcard"><canvas width="64" height="80"></canvas><div><h3>${esc(n.name)}</h3><p class="soon">${esc(n.role)} · ${esc(v.name)}</p></div></div><p class="npc-say">“${esc(line)}”</p>${sp ? `<button class="btn primary" data-take>📍 Take me to the ${esc(sp.name)}</button>` : ''}`, (el) => {
+      drawNinjaFit(el.querySelector('canvas'), n.look || {});
+      const tk = el.querySelector('[data-take]'); if (tk) tk.onclick = () => { closeModal(); n.talking = 0; goTo(sp.x, sp.y, sp); };
+    });
+    setTimeout(() => { if (n.talking) n.talking = 0; }, 20000);
+  }
   function playerCard(m) {
     const vv = VILLAGES[m.village] || v;
     showModal(`<div class="pcard"><canvas width="64" height="80"></canvas><div><h3>${esc(m.name)}</h3>${m.title ? `<p class="ttl">🏆 ${esc(m.title)}</p>` : ''}<p style="color:${vv.dark}"><b>${vv.name}</b></p><p>${esc(m.rank || 'Academy Student')} · Level ${esc(m.level || 1)}</p>${m.asleep ? '<p>💤 <b>Asleep</b></p>' : ''}</div></div>${m.asleep ? '<p class="soon">This ninja is asleep and can\'t be challenged.</p>' : char.asleep_since ? '<p class="soon">You are asleep. Wake up to duel.</p>' : char.rank === 'Academy Student' ? '<p class="soon">Academy students can\'t duel. Practise in the sparring lessons at the Academy, then graduate.</p>' : (m.rank || 'Academy Student') === 'Academy Student' ? '<p class="soon">Academy students can\'t be challenged.</p>' : '<button class="btn primary" data-duel>⚔️ Challenge to a duel</button>'}<button class="btn ghost" data-prof>🥷 View profile</button>`, (el) => {
@@ -610,6 +624,7 @@ export async function enterWorld(app, char, hooks) {
   const promptEl = root.querySelector('#prompt');
 
   // ---------- network ----------
+  let lastAmbient = performance.now();
   let room = null, chatRooms = [], lastTrack = 0, lastSave = performance.now(), savedAt = { x: 0, y: 0 };
   const BUILD = VERSION;
   let newerSeen = false;
@@ -700,6 +715,15 @@ export async function enterWorld(app, char, hooks) {
     } else me.anim = 0;
     // save where we are (only after moving) so we reappear here next time
     if (now - lastSave > 15000 && (Math.abs(me.x - savedAt.x) > 4 || Math.abs(me.y - savedAt.y) > 4)) { lastSave = now; savedAt = { x: me.x, y: me.y }; net.savePosition(me.x, me.y).catch(() => {}); }
+    // villagers wander (not while a window is open, so they never walk off mid-chat)
+    if (!frozen) {
+      for (const n of villagers) stepVillager(world, n, dt, SPEED, planPath);
+      if (now - lastAmbient > 9000) { // now and then a villager close by says something
+        lastAmbient = now;
+        const near = villagers.filter((n) => Math.hypot(n.x - me.x, n.y - me.y) < 90 && !(bubbles.get(n.id)?.until > performance.now()));
+        if (near.length) { const n = near[Math.floor(Math.random() * near.length)]; bubbles.set(n.id, { text: sayLine(n, char), until: performance.now() + 5500 }); }
+      }
+    }
     // others interpolate
     for (const o of others.values()) {
       if (o.path && o.path.length) {
@@ -767,7 +791,7 @@ export async function enterWorld(app, char, hooks) {
       list.push({ y: by, draw: () => ctx.drawImage(img, Math.round((bx - img.width / 2 - camX) * sc), Math.round((by - img.height - camY) * sc), img.width * sc, img.height * sc),
         label: { x: bx, y: by - img.height - 2, name: st.rank, statue: true } });
     }
-    const drawNinja = (n, look, isMe) => {
+    const drawNinja = (n, look, isMe, npc) => {
       const frame = n.moving || (n.anim > 0) ? [1, 0, 2, 0][Math.floor(n.anim * 8) % 4] : 0;
       const spr = ninjaSprite(look || {}, n.dir || 0, frame);
       const x = n.x - spr.width / 2, y = n.y - spr.height + 1;
@@ -776,8 +800,9 @@ export async function enterWorld(app, char, hooks) {
         const mv = n.moving || n.anim > 0, br = mv ? 0 : 0.035 * Math.sin(t * 2.4 + (n.x || 0)), bob = mv ? -Math.abs(Math.sin(n.anim * 8 * 1.57)) * 0.7 : 0; // idle breathing, walking bounce
         const hh = spr.height * (1 + br);
         ctx.drawImage(spr, Math.round((x - camX) * sc), Math.round((y + spr.height - hh + bob - camY) * sc), spr.width * sc, hh * sc);
-      }, label: { x: n.x, y: n.y - 32, name: ((isMe ? !!char.asleep_since : n.meta?.asleep) ? '💤 ' : '') + ((isMe ? char.clan?.tag : n.meta?.clan) ? `[${isMe ? char.clan.tag : String(n.meta.clan).slice(0, 4)}] ` : '') + (n.name || n.meta?.name), lv: isMe ? char.level : +n.meta?.level || 0, me: isMe, id: n.id || n.meta?.id } });
+      }, label: { x: n.x, y: n.y - 32, name: ((isMe ? !!char.asleep_since : n.meta?.asleep) ? '💤 ' : '') + ((isMe ? char.clan?.tag : n.meta?.clan) ? `[${isMe ? char.clan.tag : String(n.meta.clan).slice(0, 4)}] ` : '') + (n.name || n.meta?.name), lv: isMe ? char.level : +n.meta?.level || 0, me: isMe, npc: !!npc, id: n.id || n.meta?.id } });
     };
+    for (const n of villagers) drawNinja(n, n.look, false, true);
     for (const o of others.values()) drawNinja(o, o.meta.look, false);
     drawNinja(me, me.look, true);
     if (dest) {
@@ -802,7 +827,7 @@ export async function enterWorld(app, char, hooks) {
     for (const d of list) {
       if (!d.label) continue;
       const L = d.label, sx = Math.round((L.x - camX) * sc), sy = Math.round((L.y - camY) * sc);
-      drawNameTag(ctx, sx, sy, L.name, L.statue ? 0 : L.lv, fsz, { color: L.me || L.statue ? '#ffe07a' : '#fff4dc' });
+      drawNameTag(ctx, sx, sy, L.name, L.statue ? 0 : L.lv, fsz, { color: L.me || L.statue ? '#ffe07a' : L.npc ? '#bff0b0' : '#fff4dc' });
       ctx.font = `${fsz}px ${BODY_FAMILY}`; ctx.textAlign = 'center';
       const b = bubbles.get(L.id);
       if (b && b.until > now) drawBubble(sx, sy - fsz - 6, b.text, fsz);
