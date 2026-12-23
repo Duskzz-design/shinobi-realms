@@ -956,8 +956,10 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 /* v0.23.0 daily bounties */
 .bty-head { background: #fff1b8; box-shadow: 0 0 0 2px #e8b030; padding: 6px 8px; margin: 2px 2px 8px; text-align: left; }
 .bty-head small { display: block; font-size: 13px; color: var(--ink2); }
-.mcard.bounty { box-shadow: 0 0 0 3px #e8b030; background: #fff8dc; }
-.mcard.bounty.bdone { box-shadow: 0 0 0 2px #8ab87a; background: inherit; }
+.mcard.poster { box-shadow: 0 0 0 3px #8a5a2a, inset 0 0 0 2px #e8d09a; background: #f3e1b3; position: relative; }
+.mcard.poster.bdone { box-shadow: 0 0 0 2px #8ab87a; background: #e9e4cf; opacity: .85; }
+.wanted-stamp { display: inline-block; font-style: normal; font-size: 12px; letter-spacing: 2px; background: #8a2a20; color: #fff; padding: 1px 6px; margin-bottom: 2px; }
+.wanted-stamp.done { background: #2a8a3a; }
 .bty-tag { font-style: normal; font-size: 12px; background: #c43c32; color: #fff; padding: 1px 5px; margin-right: 4px; vertical-align: 1px; white-space: nowrap; }
 .bty-tag.done { background: #2a8a3a; }
 .rm-h { margin: 14px 0 2px; text-align: left; }

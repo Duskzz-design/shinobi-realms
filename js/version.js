@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.55.0';
+export const VERSION = '0.56.0';
 
 export const CHANGES = [
+  { v: '0.56.0', date: '23 Dec 2026', notice: true, title: 'Daily bounties are now Wanted Posters', items: [
+    '<b>Wanted Posters:</b> the three daily bounty missions at the top of the Mission Board are now posters for named rogue ninjas. Beat a rogue to collect <b>triple ryo</b>, once per poster. The posters change every midnight (London time) and the rogue is stamped CAUGHT when you win.',
+  ] },
   { v: '0.55.0', date: '23 Dec 2026', notice: true, title: 'Two jutsu for every Genin, whatever your element', items: [
     '<b>Chakra Palm</b> (close range) and <b>Chakra Shot</b> (long range): plain chakra attacks with no element, so every Genin, Chunin and Jonin can learn them. Find them in your jutsu list.',
   ] },

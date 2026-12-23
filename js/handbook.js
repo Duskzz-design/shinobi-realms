@@ -17,7 +17,7 @@ export const PAGES = [
   { id: 'missions', icon: '📜', title: 'Missions', body: `
     <p>The <b>Mission Hall</b> has missions for every rank: <b>D</b> for Academy students, <b>C</b> for Genin, <b>B</b> for Chunin and <b>A</b> for Jonin. <b>S-rank</b> is the toughest Jonin challenge, from level 45. You can always take easier missions too.</p>
     <p>Missions pay <b>ryo</b> (money) and XP. Your first <b>10 missions each day</b> give full rewards. After that they pay 20% XP and ryo, so missions are best as a short daily session.</p>
-    <p><b>🎯 Daily bounties:</b> every day, 3 missions on the board are marked as bounties. Win one within your 10 full-reward missions and it pays <b>triple ryo</b>. New bounties every midnight (London time).</p>
+    <p><b>📜 Wanted Posters:</b> every day, 3 rogue ninjas are pinned at the top of the Mission Board. Beat one within your 10 full-reward missions and you collect a <b>triple ryo bounty</b>, once per poster. New posters every midnight (London time).</p>
     <p>A Genin with a <b>sensei</b> earns +10% XP on missions.</p>
     <p>The board shows how many full-reward missions you have left today.</p>` },
   { id: 'crafting', icon: '🔨', title: 'Gathering & crafting', body: `

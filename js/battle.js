@@ -44,6 +44,8 @@ function healthLine(char) {
   const f = hpFrac(char);
   return `<div class="mb-hp">${hpBarHTML(char)}${f < 0.999 ? `<small>${f < 0.4 ? '⚠️ Low health: rest, or eat at the 🍜 Ramen Shop before your next fight.' : 'Health refills on its own, fully in 15 minutes.'}</small>` : ''}</div>`;
 }
+const ROGUE_TITLE = ['Ash-Hand', 'Red-Mask', 'Night-Fang', 'Iron-Jaw', 'Silent', 'Crow-Eye', 'Stone-Heart', 'Mist-Blade', 'Hollow', 'One-Ear', 'Black-Lotus', 'Scar-Palm'];
+const ROGUE_NAME = ['Goro', 'Kazan', 'Raiden', 'Mizuki', 'Haruto', 'Tsubaki', 'Daigo', 'Kuro', 'Juzo', 'Sanshiro', 'Oboro', 'Ryuji'];
 export async function openMissionBoard(root, char, onPick) {
   const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Mission Board</h3><p class="sub">Pick a job. Win to earn XP and ryo.</p>${dailyLine(char)}${healthLine(char)}<div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
   el.querySelector('[data-x]').onclick = () => el.remove();
@@ -51,19 +53,33 @@ export async function openMissionBoard(root, char, onPick) {
   let cat, bty = null;
   try { [cat, bty] = await Promise.all([net.getCatalog(), net.bountiesToday().catch(() => null)]); } catch (e) { el.querySelector('.mlist').innerHTML = `<p>${esc(e.message)}</p>`; return; }
   const ri = RANKS.indexOf(char.rank);
-  // v0.23.0 daily bounties: today's 3 bounty missions go first and pay 3x ryo once each
+  // v0.56.0 Wanted Posters (was daily bounties): today's 3 posters go first, each a named rogue, 3x ryo once each
   const bIds = (bty && bty.ids) || [], bDone = (bty && bty.done) || [], mult = (bty && bty.mult) || 3;
-  const order = [...cat.missions.filter((m) => bIds.includes(m.id)), ...cat.missions.filter((m) => !bIds.includes(m.id))];
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  const rogue = (m) => { let h = 0; for (const ch of day + m.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `${ROGUE_TITLE[h % ROGUE_TITLE.length]} ${ROGUE_NAME[(h >> 5) % ROGUE_NAME.length]}`; };
+  const posterOrder = bIds.map((id) => cat.missions.find((m) => m.id === id)).filter(Boolean);
+  const order = [...posterOrder, ...cat.missions.filter((m) => !bIds.includes(m.id))];
   const full = (char.missions_today || 0) < (char.mission_limit || G.MISSION_DAILY_LIMIT);
-  el.querySelector('.mlist').innerHTML = (bIds.length ? `<div class="bty-head"><b>🎯 Today's bounties</b> <small>${bDone.filter((x) => bIds.includes(x)).length}/${bIds.length} done · ${mult}× ryo, once each${full ? '' : ' · only within your full-reward missions'}. New bounties at midnight.</small></div>` : '') + order.map((m) => {
+  let posterShown = false;
+  el.querySelector('.mlist').innerHTML = order.map((m) => {
     const isB = bIds.includes(m.id), bOk = isB && !bDone.includes(m.id);
     const lockRank = ri < m.min_rank, lockLvl = char.level < m.min_level, locked = lockRank || lockLvl;
     const why = lockRank ? `Needs ${RANKS[m.min_rank]} rank` : lockLvl ? `Needs level ${m.min_level}` : '';
-    const ryo = Math.round(m.ryo * (char.mission_ryo_mult || G.missionRyoMult(char.level))) * (bOk && full ? mult : 1);
-    return `<button class="mcard ${locked ? 'locked' : ''} ${isB ? 'bounty' : ''} ${isB && !bOk ? 'bdone' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
+    const base = Math.round(m.ryo * (char.mission_ryo_mult || G.missionRyoMult(char.level)));
+    const ryo = base * (bOk && full ? mult : 1);
+    const xp = Math.round(m.xp * (char.mission_xp_mult || G.missionXpMult(char.level)) * G.missionLevelFactor(char.level, m.enemy_level));
+    let head = '';
+    if (isB && !posterShown) { posterShown = true; head = `<div class="bty-head"><b>📜 Wanted Posters</b> <small>${bDone.filter((x) => bIds.includes(x)).length}/${bIds.length} caught today · ${mult}× ryo for each rogue, once${full ? '' : ' (only within your full-reward missions)'}. New posters at midnight.</small></div>`; }
+    if (isB) {
+      return head + `<button class="mcard poster ${locked ? 'locked' : ''} ${!bOk ? 'bdone' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
       <span class="grade" style="background:${GRADE_COL[m.grade]}">${m.grade}</span>
-      <span class="mtxt"><b>${isB ? (bOk ? '<i class="bty-tag">🎯 Bounty ×' + mult + ' ryo</i> ' : '<i class="bty-tag done">✅ Bounty done</i> ') : ''}${esc(m.name)}</b><small>${esc(m.description)}</small>
-      <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${Math.round(m.xp * (char.mission_xp_mult || G.missionXpMult(char.level)) * G.missionLevelFactor(char.level, m.enemy_level)).toLocaleString('en-GB')} XP${G.missionLevelFactor(char.level, m.enemy_level) < 1 ? ' (weak foe, less XP)' : ''} · +${ryo.toLocaleString('en-GB')} ryo`}</em></span></button>`;
+      <span class="mtxt"><i class="wanted-stamp ${bOk ? '' : 'done'}">${bOk ? 'WANTED' : 'CAUGHT'}</i><b>${esc(rogue(m))}</b><small>${esc(m.name)}: ${esc(m.description)}</small>
+      <em>${locked ? '🔒 ' + why : `Rogue: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · ${bOk ? `Bounty <b>${ryo.toLocaleString('en-GB')} ryo</b>` : `+${ryo.toLocaleString('en-GB')} ryo`} · +${xp.toLocaleString('en-GB')} XP`}</em></span></button>`;
+    }
+    return `<button class="mcard ${locked ? 'locked' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
+      <span class="grade" style="background:${GRADE_COL[m.grade]}">${m.grade}</span>
+      <span class="mtxt"><b>${esc(m.name)}</b><small>${esc(m.description)}</small>
+      <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${xp.toLocaleString('en-GB')} XP${G.missionLevelFactor(char.level, m.enemy_level) < 1 ? ' (weak foe, less XP)' : ''} · +${ryo.toLocaleString('en-GB')} ryo`}</em></span></button>`;
   }).join('');
   el.querySelectorAll('.mcard:not(.locked)').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.id); }));
 }
