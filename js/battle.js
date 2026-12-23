@@ -74,7 +74,7 @@ export async function openMissionBoard(root, char, onPick) {
       return head + `<button class="mcard poster ${locked ? 'locked' : ''} ${!bOk ? 'bdone' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
       <span class="grade" style="background:${GRADE_COL[m.grade]}">${m.grade}</span>
       <span class="mtxt"><i class="wanted-stamp ${bOk ? '' : 'done'}">${bOk ? 'WANTED' : 'CAUGHT'}</i><b>${esc(rogue(m))}</b><small>${esc(m.name)}: ${esc(m.description)}</small>
-      <em>${locked ? '🔒 ' + why : `Rogue: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · ${bOk ? `Bounty <b>${ryo.toLocaleString('en-GB')} ryo</b>` : `+${ryo.toLocaleString('en-GB')} ryo`} · +${xp.toLocaleString('en-GB')} XP`}</em></span></button>`;
+      <em>${locked ? '🔒 ' + why : `Rogue: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · ${bOk ? `Bounty +${ryo.toLocaleString('en-GB')} ryo` : `+${ryo.toLocaleString('en-GB')} ryo`} · +${xp.toLocaleString('en-GB')} XP`}</em></span></button>`;
     }
     return `<button class="mcard ${locked ? 'locked' : ''}" data-id="${m.id}" ${locked ? 'disabled' : ''}>
       <span class="grade" style="background:${GRADE_COL[m.grade]}">${m.grade}</span>
