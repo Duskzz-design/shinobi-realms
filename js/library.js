@@ -31,7 +31,7 @@ export function openLibrary(root, char, onChange) {
       <div class="sh-list">${Object.entries(CONTRACTS).map(([id, k]) => { const m = G.MOVES[id], have = owns(id), ok = chunin() && (k.tier < 3 || jonin()) && tierOpen(k);
         return `<div class="sh-it ${have ? 'worn' : !ok ? 'lock' : ''}"><span class="ic">${k.icon}</span><span class="nm"><b>${esc(m.name.replace('Summon: ', ''))}</b> <small>Tier ${k.tier}</small><small>${esc(m.desc)}</small>
           <small>${m.ap} AP · 💧${m.chakra} chakra · ⏳ ${G.cooldownOf(id)}-turn cooldown${ok || have ? '' : ` · 🔒 ${esc(lockWhy(k))}`}</small></span>
-          <span class="buy">${have ? `<b>✅ Signed</b><span class="nm-row"><input class="sum-name" data-n="${id}" maxlength="14" placeholder="Name your ${esc(m.name.replace('Summon: ', ''))}" value="${esc(((char.loadout || {}).names || {})[id] || '')}"><button class="btn small" data-sn="${id}" ${busy ? 'disabled' : ''}>Name</button></span>` : `<button class="btn small primary" data-b="${id}" ${busy || !ok || char.ryo < k.price ? 'disabled' : ''}>Sign · ${n(k.price)} ryo</button>`}</span></div>`; }).join('')}</div>`;
+          <span class="buy">${have ? `<b>✅ Signed</b><span class="nm-row"><input class="sum-name" data-n="${id}" maxlength="14" placeholder="Name it" value="${esc(((char.loadout || {}).names || {})[id] || '')}"><button class="btn small" data-sn="${id}" ${busy ? 'disabled' : ''}>Name</button></span>` : `<button class="btn small primary" data-b="${id}" ${busy || !ok || char.ryo < k.price ? 'disabled' : ''}>Sign · ${n(k.price)} ryo</button>`}</span></div>`; }).join('')}</div>`;
   }
   function render() {
     body.innerHTML = `<div class="sh-ryo">💰 ${n(char.ryo)} ryo</div>
