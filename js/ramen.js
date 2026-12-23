@@ -14,13 +14,13 @@ export const FULL_SECS = 900;
 export function hpFrac(char) {
   if (!char) return 1;
   const f = char.hp_frac == null ? 1 : Number(char.hp_frac);
-  return Math.min(1, f + (Date.now() - (char._loadedAt || Date.now())) / 1000 / FULL_SECS);
+  return Math.min(1, f + (Date.now() - (char._loadedAt || Date.now())) / 1000 / FULL_SECS * (Number(char.hp_rate) || 1));
 }
 // maximum health in battle (gear bonus included), and health now
 export function hpMax(char) { try { return Math.round(poolsOf(char).pmax * (1 + gearStats(char).hp)); } catch { return 100; } }
 export function hpNow(char) { return Math.max(0, Math.round(hpMax(char) * hpFrac(char))); }
 // seconds until full
-export function hpFullIn(char) { return Math.ceil((1 - hpFrac(char)) * FULL_SECS); }
+export function hpFullIn(char) { return Math.ceil((1 - hpFrac(char)) * FULL_SECS / (Number(char.hp_rate) || 1)); }
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 // the same menu as the server (used if an older server reply has no menu)

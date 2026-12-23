@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.53.0';
+export const VERSION = '0.54.0';
 
 export const CHANGES = [
+  { v: '0.54.0', date: '23 Dec 2026', title: 'Sleep heals you faster, village paths tidied', items: [
+    '<b>Sleeping in a home now refills your health faster too</b>, by the same amount as your energy (a bigger home means faster). Before, only energy sped up.',
+    '<b>Village paths:</b> the Arena, Hospital, Ramen Shop and Auction House doors now have a path that joins the main road. Before, their paths ran into the forest and stopped.',
+    '<b>The ARENA sign</b> now hangs clear above the gate instead of touching it.',
+  ] },
   { v: '0.53.0', date: '22 Dec 2026', notice: true, title: 'Summoning contracts in three tiers', items: [
     '<b>Every summoning animal now has its own 3-part quest line</b> on the World Map: Hound, Boar, Serpent and Cat. Tier 1 opens at level 15, tier 2 at level 30, and tier 3, the strongest and hardest, is for level 50+ Jonin.',
     '<b>Library:</b> you can only sign a tier\'s contract after winning that tier\'s quest. Tier 2 and 3 bring bigger beasts (Ember Hound, Ironhide Boar, Venom Serpent, Dusk Panther, and the Storm Hound, Titan Boar, Coiled Wyrm and Moonfang Tiger) that hit harder and stay 5 or 6 turns.',

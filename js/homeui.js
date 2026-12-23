@@ -85,7 +85,7 @@ export function openHome(root, char, { onChange } = {}) {
       <div class="hm-pic"><canvas aria-label="${cur ? esc(cur.name) : 'An empty plot'}"></canvas></div>
       ${cur ? `<p class="hm-now"><b>${cur.icon} Your ${cur.name}</b><br><small>${esc(cur.desc)}</small></p>
         <p class="hm-perk">⚡ Your energy bar holds <b>${cur.energy}</b> instead of 100.</p>
-        <p class="hm-perk">💤 Go to sleep (☰ Menu → 💤 Go to sleep): energy refills <b>×${homeSleep(tier)}</b> as fast while you sleep. Wake up to train or do missions.</p>`
+        <p class="hm-perk">💤 Go to sleep (☰ Menu → 💤 Go to sleep): energy and health refill <b>×${homeSleep(tier)}</b> as fast while you sleep. Wake up to train or do missions.</p>`
       : `<p>Buy a home in your village. A home makes your <b>energy bar bigger</b>, and energy refills <b>faster while you sleep</b> in it. Any rank can buy one.</p>`}
       ${nxt ? `<div class="hm-next">
           <b>${nxt.icon} ${tier ? 'Upgrade to a ' : 'Buy a '}${nxt.name}</b>

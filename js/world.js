@@ -50,6 +50,13 @@ export function buildWorld(village, opts = {}) {
   for (const b of BUILDINGS) {
     const dx = b.x + (b.w >> 1), dy = b.y + b.h;
     if (b.noPath) { G(dx - 1, dy, 1); G(dx, dy, 1); continue; } // just a doorstep (keeps trees off the spot)
+    if (b.y > 18) { // v0.54.0: buildings south of the main road: the door path runs sideways to the middle road (it used to run into the forest and stop)
+      const row = b.id === 'market' ? dy + 1 : dy; // the Auction House door joins the south street (row 28) shared with the Hospital and Ramen Shop
+      for (let y = dy; y <= row; y++) G(dx, y, 1);
+      const stepX = dx < 23 ? 1 : -1;
+      for (let x = dx; x > 0 && x < MW - 1; x += stepX) { G(x, row, 1); if (isRoad(x + stepX, row)) break; }
+      continue;
+    }
     for (let y = dy; y < MH - 2; y++) { if (isRoad(dx, y)) break; G(dx, y, 1); if (b.big) G(dx - 1, y, 1); }
     for (let y = dy; y > 1; y--) { if (isRoad(dx, y) && y !== dy) break; }
   }
@@ -355,7 +362,7 @@ function buildingSprite(b, th, village) {
     R('#2b1a0e', cx - 14, base - 32, 28, 32); R('#5a3a22', cx - 12, base - 30, 24, 30); R('#3e2410', cx - 12, base - 30, 24, 3);
     for (let i = -10; i < 12; i += 4) R('#4a2c16', cx + i, base - 27, 1, 27);
     R(th.stone, cx - 16, base - 34, 32, 3); R(shadeHex(th.stone, 22), cx - 16, base - 34, 32, 1);
-    signBoard(x, cx, base - 48, 'ARENA');
+    signBoard(x, cx, base - 53, 'ARENA');
     fine = (Q) => {
       for (let row = 0, yy = roofH + 6; yy < base; row++, yy += 8) for (let xx = ox - (row % 2) * 6; xx < ox + W; xx += 12) {
         const a = Math.max(ox, xx), aw = Math.min(11, ox + W - a - 1); if (aw <= 0) continue; Q(shadeHex(th.stoneD, -34), a, yy + 6.5, aw, 0.5); Q(shadeHex(th.stone, 34), a + 0.5, yy + 0.5, 4, 0.5);
