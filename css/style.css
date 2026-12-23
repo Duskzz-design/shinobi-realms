@@ -1208,3 +1208,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 .lo-j.it b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
 .ar-h { margin: 10px 4px 4px; color: var(--ink); } .tw-next { text-align: center; margin: 8px 4px; } [data-climb] { display: block; margin: 8px auto 12px; width: calc(100% - 8px); min-height: 44px; }
 .npc-say { font-style: italic; margin: 6px 0 10px; line-height: 1.35; }
+
+/* v0.58.1: tall pop-ups (What's new) scroll inside the screen so their OK button is always reachable (also with the --ui zoom) */
+.modal { max-height: calc((100vh - 40px) / var(--ui, 1)); max-height: calc((100dvh - 40px) / var(--ui, 1)); overflow-y: auto; overscroll-behavior: contain; }
+.modal > .btn[data-close]:last-child { position: sticky; bottom: 0; box-shadow: 0 -10px 8px -4px var(--paper, #f6e7c1); }

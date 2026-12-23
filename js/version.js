@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.58.0';
+export const VERSION = '0.58.1';
 
 export const CHANGES = [
+  { v: '0.58.1', date: '23 Dec 2026', title: 'Pop-up OK button always on screen', items: [
+    'Tall pop-ups such as the "What\'s new" note now scroll inside the screen and keep their <b>OK</b> button in view, on PC and phone.',
+  ] },
   { v: '0.58.0', date: '23 Dec 2026', notice: true, title: 'Villagers walk the streets', items: [
     '<b>Nine villagers now live in your village:</b> Granny Umi, Daigo the Cook, Smith Tetsu, Herbalist Sora, Nurse Kaede, Merchant Mei, Hunter Ryo, Little Kenta and Guard Goro. They wander near their own buildings and chat as you pass.',
     '<b>Tap a villager</b> to hear what they say, and press <b>Take me there</b> to be walked to the building they talk about.',
