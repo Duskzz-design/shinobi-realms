@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.54.0';
+export const VERSION = '0.55.0';
 
 export const CHANGES = [
+  { v: '0.55.0', date: '23 Dec 2026', notice: true, title: 'Two jutsu for every Genin, whatever your element', items: [
+    '<b>Chakra Palm</b> (close range) and <b>Chakra Shot</b> (long range): plain chakra attacks with no element, so every Genin, Chunin and Jonin can learn them. Find them in your jutsu list.',
+  ] },
   { v: '0.54.0', date: '23 Dec 2026', title: 'Sleep heals you faster, village paths tidied', items: [
     '<b>Sleeping in a home now refills your health faster too</b>, by the same amount as your energy (a bigger home means faster). Before, only energy sped up.',
     '<b>Village paths:</b> the Arena, Hospital, Ramen Shop and Auction House doors now have a path that joins the main road. Before, their paths ran into the forest and stopped.',
