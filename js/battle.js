@@ -6,6 +6,7 @@ import { injuredLeft, mmss } from './hospital.js';
 import { VILLAGES } from './sprites.js';
 import * as G from './engine.js';
 import { openBook } from './book.js';
+import { openStealth } from './stealth.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -47,8 +48,9 @@ function healthLine(char) {
 const ROGUE_TITLE = ['Ash-Hand', 'Red-Mask', 'Night-Fang', 'Iron-Jaw', 'Silent', 'Crow-Eye', 'Stone-Heart', 'Mist-Blade', 'Hollow', 'One-Ear', 'Black-Lotus', 'Scar-Palm'];
 const ROGUE_NAME = ['Goro', 'Kazan', 'Raiden', 'Mizuki', 'Haruto', 'Tsubaki', 'Daigo', 'Kuro', 'Juzo', 'Sanshiro', 'Oboro', 'Ryuji'];
 export async function openMissionBoard(root, char, onPick) {
-  const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Mission Board</h3><p class="sub">Pick a job. Win to earn XP and ryo.</p>${dailyLine(char)}${healthLine(char)}<div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
+  const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Mission Board</h3><p class="sub">Pick a job. Win to earn XP and ryo.</p>${dailyLine(char)}${healthLine(char)}<button class="mcard sn-card" data-sneak style="width:calc(100% - 6px)"><span class="grade" style="background:#3b3b4f">🥷</span><span class="mtxt"><b>Stealth: The Archive Scroll</b><small>Sneak past two guards, steal the scroll, slip out. Practice run: no rewards yet.</small><em>New · all ranks</em></span></button><div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
   el.querySelector('[data-x]').onclick = () => el.remove();
+  el.querySelector('[data-sneak]').onclick = () => { el.remove(); openStealth(root, char, { onClose: () => openMissionBoard(root, char, onPick) }); };
   el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
   let cat, bty = null;
   try { [cat, bty] = await Promise.all([net.getCatalog(), net.bountiesToday().catch(() => null)]); } catch (e) { el.querySelector('.mlist').innerHTML = `<p>${esc(e.message)}</p>`; return; }
@@ -81,7 +83,7 @@ export async function openMissionBoard(root, char, onPick) {
       <span class="mtxt"><b>${esc(m.name)}</b><small>${esc(m.description)}</small>
       <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${xp.toLocaleString('en-GB')} XP${G.missionLevelFactor(char.level, m.enemy_level) < 1 ? ' (weak foe, less XP)' : ''} · +${ryo.toLocaleString('en-GB')} ryo`}</em></span></button>`;
   }).join('');
-  el.querySelectorAll('.mcard:not(.locked)').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.id); }));
+  el.querySelectorAll('.mlist .mcard:not(.locked)').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.id); }));
 }
 
 // ---------- academy: rank exams ----------

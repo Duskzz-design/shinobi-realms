@@ -4,9 +4,14 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.58.2';
+export const VERSION = '0.59.0';
 
 export const CHANGES = [
+  { v: '0.59.0', date: '23 Dec 2026', notice: true, title: 'Stealth missions (practice run)', items: [
+    '<b>New: Stealth.</b> Open the Mission Board and tap <b>Stealth: The Archive Scroll</b>. Sneak past two guards, take the scroll and slip out. Red squares show what guards see now, pink shows where they will look next.',
+    'Hide in bushes, wait, or throw a decoy to lure a guard away. The first sighting is only a warning. A second one is a fight (fights from stealth come in the next step).',
+    'This is a practice run with no rewards yet.',
+  ] },
   { v: '0.58.2', date: '23 Dec 2026', title: 'Arena sign clear of lines', items: [
     'The <b>ARENA</b> name board on the arena wall no longer has the stone lines drawn across it, and the Forge chimney no longer has roof tile lines across it.',
     'The path from the <b>Mine</b> door now joins the main road (it stopped one step short).',

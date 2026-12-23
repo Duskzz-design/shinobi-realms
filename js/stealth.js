@@ -1,0 +1,65 @@
+// Stealth missions screen (stage 1, 23 Dec 2026): a sneak board made of real buttons, so taps are safe on iPhone.
+import { MAPS, newGame, act, moves, decoyTargets, nowSight, previewSight, nextOf, stars } from './stealth_core.js';
+const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const ARROW = { '1,0': '▶', '-1,0': '◀', '0,1': '▼', '0,-1': '▲' };
+export function openStealth(root, char, { mapId = 'archive', onClose = null } = {}) {
+  const map = MAPS[mapId];
+  const el = h(`<div class="ov board-wrap sn-wrap"><div class="scroll board sn"></div></div>`);
+  root.appendChild(el);
+  const box = el.querySelector('.sn');
+  const close = () => { el.remove(); onClose && onClose(); };
+  el.addEventListener('click', (e) => { if (e.target === el) close(); });
+  let s = null, pick = null, aim = false;
+  const brief = () => {
+    box.innerHTML = `<h3>🥷 Stealth: ${map.name}</h3><p class="sub">${map.brief}</p>
+      <div class="sn-how"><p>🟥 <b>Red squares</b> are what a guard sees now. <span class="sn-pink">Pink</span> is what they will see after their next step.</p>
+      <p>🌿 In a bush a guard only spots you from right beside you.</p>
+      <p>❓ The first time you are seen it is only a warning. Be seen a second time and it turns into a fight.</p>
+      <p>⭐ Finish · ⭐ never spotted · ⭐ in ${map.turnLimit} turns or fewer.</p>
+      <p><i>Practice run: no rewards yet.</i></p></div>
+      <button class="btn primary big" data-go>Begin</button> <button class="btn ghost" data-x>Close</button>`;
+    box.querySelector('[data-go]').onclick = () => { s = newGame(map); pick = null; aim = false; draw(); };
+    box.querySelector('[data-x]').onclick = close;
+  };
+  function draw() {
+    const g = s.g, now = nowSight(s), pre = previewSight(s), mv = moves(s), dt = aim ? decoyTargets(s) : [];
+    const isMv = (x, y) => mv.some((m) => m[0] === x && m[1] === y), isDt = (x, y) => dt.some((m) => m[0] === x && m[1] === y);
+    let cells = '';
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+      const k = x + ',' + y, cls = ['sn-c'], inner = [];
+      if (g.wall.has(k)) cls.push('wall'); else cls.push('floor');
+      if (g.bush.has(k)) { cls.push('bush'); inner.push('<span class="sn-bg">🌿</span>'); }
+      if (g.exit && g.exit[0] === x && g.exit[1] === y) { cls.push('exit'); inner.push('<span class="sn-bg">🚪</span>'); }
+      if (g.start && g.start[0] === x && g.start[1] === y) cls.push('startc');
+      if (g.scroll && g.scroll[0] === x && g.scroll[1] === y && !s.scroll) inner.push('<span class="sn-bg">📜</span>');
+      if (s.decoy && s.decoy.x === x && s.decoy.y === y) inner.push('<span class="sn-bg">🎭</span>');
+      if (now.has(k)) cls.push('seen'); else if (pre.has(k)) cls.push('soon');
+      const gd = s.guards.find((q) => q.x === x && q.y === y);
+      if (gd) { const nx = nextOf(s, gd); const dir = nx.hold ? '' : ARROW[(nx.x - gd.x || nx.dx) + ',' + ((nx.x - gd.x) ? 0 : (nx.y - gd.y) || nx.dy)] || ''; inner.push(`<span class="sn-g">💂<i>${dir}</i></span>${s.warn ? '<b class="sn-q">❓</b>' : ''}`); }
+      if (s.px === x && s.py === y) inner.push('<span class="sn-p">🥷</span>');
+      const can = s.status === 'play' && (aim ? isDt(x, y) : isMv(x, y));
+      if (can) cls.push('can'); if (pick && pick[0] === x && pick[1] === y) cls.push('pick');
+      cells += `<button class="${cls.join(' ')}" data-x="${x}" data-y="${y}" ${can ? '' : 'tabindex="-1"'} aria-label="${can ? (aim ? 'throw decoy here' : 'move here') : 'square'}">${inner.join('')}</button>`;
+    }
+    const st = stars(s);
+    const end = s.status === 'won' ? `<div class="sn-end win"><b>Escaped with the scroll!</b><div class="sn-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div><small>${st > 1 ? '' : 'You were spotted once, so no "unseen" star. '}${s.turn} turns (limit for the star: ${map.turnLimit}).<br>No reward yet, this is a practice run.</small><div><button class="btn primary" data-again>Play again</button> <button class="btn ghost" data-x>Close</button></div></div>`
+      : s.status === 'caught' ? `<div class="sn-end lose"><b>Caught!</b><small>A guard saw you a second time. In the full game a fight with that guard starts here. For this practice run you can simply try again.</small><div><button class="btn primary" data-again>Try again</button> <button class="btn ghost" data-x>Close</button></div></div>` : '';
+    box.innerHTML = `<h3>🥷 ${map.name}</h3>
+      <div class="sn-bar"><span>Turn <b>${s.turn}</b></span><span>${s.scroll ? '📜 Scroll taken: get to the 🚪!' : '📜 Find the scroll'}</span><span>${s.warn ? '❓ Warning' : '👁 Unseen'}</span></div>
+      <div class="sn-grid" style="--cols:${g.w}">${cells}</div>
+      <p class="sn-msg">${aim ? 'Tap a square within 3 steps to throw the decoy.' : pick ? 'Tap the same square again to move there.' : (s.msg || 'Tap a glowing square to move.')}</p>
+      ${s.status === 'play' ? `<div class="sn-btns"><button class="btn small" data-wait>⏳ Wait</button><button class="btn small ${aim ? 'primary' : ''}" data-decoy ${s.decoyLeft ? '' : 'disabled'}>🎭 Decoy (${s.decoyLeft})</button><button class="btn ghost small" data-x>Give up</button></div>` : ''}${end}`;
+    box.querySelectorAll('[data-x]').forEach((b) => (b.onclick = close));
+    const again = box.querySelector('[data-again]'); if (again) again.onclick = () => { s = newGame(map); pick = null; aim = false; draw(); };
+    const w = box.querySelector('[data-wait]'); if (w) w.onclick = () => { act(s, { t: 'wait' }); pick = null; aim = false; draw(); };
+    const d = box.querySelector('[data-decoy]'); if (d) d.onclick = () => { aim = !aim; pick = null; draw(); };
+    box.querySelectorAll('.sn-c.can').forEach((b) => (b.onclick = () => {
+      const x = +b.dataset.x, y = +b.dataset.y;
+      if (!pick || pick[0] !== x || pick[1] !== y) { pick = [x, y]; draw(); return; }
+      act(s, aim ? { t: 'decoy', x, y } : { t: 'move', x, y }); pick = null; aim = false; draw();
+    }));
+  }
+  brief();
+  if (window.__game) window.__game.sneak = () => s;
+  return el;
+}

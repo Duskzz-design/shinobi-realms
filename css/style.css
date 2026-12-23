@@ -1212,3 +1212,20 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 /* v0.58.1: tall pop-ups (What's new) scroll inside the screen so their OK button is always reachable (also with the --ui zoom) */
 .modal { max-height: calc((100vh - 40px) / var(--ui, 1)); max-height: calc((100dvh - 40px) / var(--ui, 1)); overflow-y: auto; overscroll-behavior: contain; }
 .modal > .btn[data-close]:last-child { position: sticky; bottom: 0; box-shadow: 0 -10px 8px -4px var(--paper, #f6e7c1); }
+
+/* ---------- stealth missions (v0.59.0) ---------- */
+.sn-how { text-align: left; font-size: 15px; margin: 0 0 10px; } .sn-how p { margin: 4px 0; } .sn-pink { background: #f7c6d0; padding: 0 4px; }
+.sn-bar { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; margin-bottom: 6px; }
+.sn-grid { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); gap: 2px; width: min(100%, 340px); margin: 0 auto 8px; background: #2a1c10; padding: 3px; }
+.sn-c { position: relative; aspect-ratio: 1; border: 0; padding: 0; font-size: 20px; line-height: 1; display: grid; place-items: center; cursor: default; font-family: inherit; }
+.sn-c.wall { background: repeating-linear-gradient(0deg, #5b4a3a 0 6px, #46382b 6px 7px); }
+.sn-c.floor { background: #c9b48a; } .sn-c.bush { background: #8aa468; } .sn-c.exit { background: #b7d1a0; }
+.sn-c.soon { background: #e9bcc4; } .sn-c.seen { background: #d9533f; }
+.sn-c.can { cursor: pointer; box-shadow: inset 0 0 0 3px #ffe27a; } .sn-c.pick { box-shadow: inset 0 0 0 4px #fff; background-image: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)); }
+.sn-bg { position: absolute; inset: 0; display: grid; place-items: center; opacity: .9; font-size: 18px; }
+.sn-g { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; } .sn-g i { position: absolute; right: 1px; bottom: 0; font-style: normal; font-size: 11px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.sn-q { position: absolute; top: -4px; left: 1px; z-index: 3; font-size: 14px; } .sn-p { position: relative; z-index: 3; }
+.sn-msg { min-height: 40px; margin: 4px 0 6px; font-size: 15px; } .sn-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.sn-btns .btn { min-height: 44px; }
+.sn-end { margin-top: 8px; padding: 8px; background: #fffaf0; box-shadow: 0 0 0 3px var(--ink2); } .sn-end.lose { box-shadow: 0 0 0 3px var(--red); }
+.sn-end small { display: block; margin: 4px 0 8px; font-size: 14px; } .sn-stars { font-size: 24px; }
