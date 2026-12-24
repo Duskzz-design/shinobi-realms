@@ -45,8 +45,8 @@ function healthLine(char) {
   const f = hpFrac(char);
   return `<div class="mb-hp">${hpBarHTML(char)}${f < 0.999 ? `<small>${f < 0.4 ? '⚠️ Low health: rest, or eat at the 🍜 Ramen Shop before your next fight.' : 'Health refills on its own, fully in 15 minutes.'}</small>` : ''}</div>`;
 }
-const ROGUE_TITLE = ['Ash-Hand', 'Red-Mask', 'Night-Fang', 'Iron-Jaw', 'Silent', 'Crow-Eye', 'Stone-Heart', 'Mist-Blade', 'Hollow', 'One-Ear', 'Black-Lotus', 'Scar-Palm'];
-const ROGUE_NAME = ['Goro', 'Kazan', 'Raiden', 'Mizuki', 'Haruto', 'Tsubaki', 'Daigo', 'Kuro', 'Juzo', 'Sanshiro', 'Oboro', 'Ryuji'];
+const ROGUE_TITLE = ['Ash-Hand', 'Red-Mask', 'Night-Fang', 'Iron-Jaw', 'Silent', 'Crow-Eye', 'Stone-Heart', 'Mist-Blade', 'Hollow', 'One-Ear', 'Black-Lotus', 'Scar-Palm', 'Thorn-Tongue', 'Pale-Moon', 'Rust-Claw', 'Bone-Whistle', 'Smoke-Veil', 'Cinder-Fist', 'Dusk-Walker', 'Gale-Step', 'Frost-Eye', 'Grave-Bell', 'Viper-Hand', 'Ember-Tail'];
+const ROGUE_NAME = ['Goro', 'Kazan', 'Raiden', 'Mizuki', 'Haruto', 'Tsubaki', 'Daigo', 'Kuro', 'Juzo', 'Sanshiro', 'Oboro', 'Ryuji', 'Hanzo', 'Isamu', 'Sorano', 'Benkei', 'Yoshiro', 'Katsu', 'Murasame', 'Tetsu', 'Akane', 'Shigure', 'Nagi', 'Rento'];
 export async function openMissionBoard(root, char, onPick) {
   const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Mission Board</h3><p class="sub">Pick a job. Win to earn XP and ryo.</p>${dailyLine(char)}${healthLine(char)}<button class="mcard sn-card" data-sneak style="width:calc(100% - 6px)"><span class="grade" style="background:#3b3b4f">🥷</span><span class="mtxt"><b>Stealth: The Archive Scroll</b><small>Sneak past two guards, steal the scroll, slip out. Practice run: no rewards yet.</small><em>New · all ranks</em></span></button><div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
   el.querySelector('[data-x]').onclick = () => el.remove();
@@ -58,7 +58,12 @@ export async function openMissionBoard(root, char, onPick) {
   // v0.56.0 Wanted Posters (was daily bounties): today's 3 posters go first, each a named rogue, 3x ryo once each
   const bIds = (bty && bty.ids) || [], bDone = (bty && bty.done) || [], mult = (bty && bty.mult) || 3;
   const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-  const rogue = (m) => { let h = 0; for (const ch of day + m.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `${ROGUE_TITLE[h % ROGUE_TITLE.length]} ${ROGUE_NAME[(h >> 5) % ROGUE_NAME.length]}`; };
+  const rogueNames = {}, usedT = new Set(), usedN = new Set();
+  bIds.forEach((id) => { let h = 0; for (const ch of day + id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    let t = h % ROGUE_TITLE.length, n = (h >> 5) % ROGUE_NAME.length;
+    while (usedT.has(t)) t = (t + 1) % ROGUE_TITLE.length; while (usedN.has(n)) n = (n + 1) % ROGUE_NAME.length;
+    usedT.add(t); usedN.add(n); rogueNames[id] = `${ROGUE_TITLE[t]} ${ROGUE_NAME[n]}`; });
+  const rogue = (m) => rogueNames[m.id] || m.enemy_name;
   const posterOrder = bIds.map((id) => cat.missions.find((m) => m.id === id)).filter(Boolean);
   const order = [...posterOrder, ...cat.missions.filter((m) => !bIds.includes(m.id))];
   const full = (char.missions_today || 0) < (char.mission_limit || G.MISSION_DAILY_LIMIT);
