@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.60.0';
+export const VERSION = '0.61.0';
 
 export const CHANGES = [
+  { v: '0.61.0', date: '24 Dec 2026', notice: true, title: 'Heal your friends', items: [
+    '<b>Heal a friend.</b> Open the Hospital and you will see a <b>Heal a friend</b> list: hurt clanmates, your sensei and your students. Tap Heal to pay half the usual price and they are back to full health, injury gone. You cannot heal others while you are injured yourself.',
+  ] },
   { v: '0.60.0', date: '23 Dec 2026', notice: true, title: 'The Cow summon, and name your beasts', items: [
     '<b>New summon: the Cow.</b> A tank that bellows to taunt enemies into attacking it, then soaks up the hits so you can strike in peace. Like the other animals it has three tiers: Taunting Cow (level 15), Highland Bull (level 30) and Golden Ox (Jonin, level 50+). Win each Beast Valley trial on the World Map, then sign the contract at the Library.',
     '<b>Name your beasts.</b> Open the Library, find a contract you have signed and type a name for it. Your beast appears in fights with that name.',

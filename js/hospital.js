@@ -31,16 +31,25 @@ export function openHospital(root, char, onChange) {
   el.querySelector('[data-x]').onclick = close;
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
   const body = el.querySelector('.sh-body');
+  let friends = [];
+  const loadFriends = async () => { try { friends = await net.healableFriends(); } catch { friends = []; } render(); };
+  const friendsHTML = () => friends.length ? `<div class="hp-friends"><h4>Heal a friend</h4><p class="sub">Clanmates, your sensei and your students. You pay half the usual price and they are healed straight away.</p>${friends.map((f) => `<div class="row"><span>${esc(f.name)} · Lv ${f.level} · ${f.tie === 'clan' ? 'clanmate' : f.tie}${f.injured ? ' · injured' : ''} · ${Math.round(f.hp * 100)}% health</span> <button class="btn" data-friend="${esc(f.name)}" ${busy || char.ryo < f.cost || injuredLeft(char) ? 'disabled' : ''}>Heal · ${n(f.cost)} ryo</button></div>`).join('')}</div>` : '';
   function render() {
     const left = injuredLeft(char), cost = healCost(char), hurt = hpFrac(char) < 0.99;
-    setHTML(body, left || hurt
+    setHTML(body, (left || hurt
       ? `<div class="hp-card hurt"><div class="hp-ic">🤕</div><b>${left ? 'You are injured' : 'You are hurt'}</b>${hpBarHTML(char, 'big')}
           ${left ? `<p>You're resting in the Hospital. You can't train, take missions, quests, exams, boss fights or duels until you heal. Chat and the shops still work.</p>
           <div class="hp-timer">Healed naturally in <b>${mmss(left)}</b></div>` : `<p>Your health is low after a fight. It refills by itself, or the Hospital can heal you to full right now.</p>`}</div>
           <div class="sh-ryo">💰 ${n(char.ryo)} ryo</div>
           <button class="btn primary hp-heal" data-heal ${busy || char.ryo < cost ? 'disabled' : ''}>Heal to full · ${n(cost)} ryo</button>
           <p class="sub">${char.ryo < cost ? 'Not enough ryo: rest instead, your health keeps refilling.' : 'The price drops as you recover.'}</p>`
-      : `<div class="hp-card"><div class="hp-ic">💚</div><b>You are in good health</b><p>Losing a mission, quest, duel, war fight or boss fight leaves you injured for 15 minutes. Rest it off for free, or come here to be healed straight away for a fee. For everyday knocks between fights, visit the 🍜 Ramen Shop.</p></div>`);
+      : `<div class="hp-card"><div class="hp-ic">💚</div><b>You are in good health</b><p>Losing a mission, quest, duel, war fight or boss fight leaves you injured for 15 minutes. Rest it off for free, or come here to be healed straight away for a fee. For everyday knocks between fights, visit the 🍜 Ramen Shop.</p></div>`) + friendsHTML());
+    body.querySelectorAll('[data-friend]').forEach((fb) => { fb.onclick = async () => {
+      busy = true; render();
+      try { const me = await net.healFriend(fb.dataset.friend); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`Healed ${me.healed_name} for ${n(me.healed)} ryo.`, 'ok'); onChange && onChange(); await loadFriends(); }
+      catch (e) { toast(e.message); }
+      busy = false; render();
+    }; });
     const b = body.querySelector('[data-heal]');
     if (b) b.onclick = async () => {
       busy = true; render();
@@ -49,7 +58,7 @@ export function openHospital(root, char, onChange) {
       busy = false; render();
     };
   }
-  render();
-  timer = setInterval(() => { if (!busy) render(); }, 1000);
+  render(); loadFriends();
+  let tick = 0; timer = setInterval(() => { if (!busy) { if (++tick % 20 === 0) loadFriends(); else render(); } }, 1000);
   return { close };
 }
