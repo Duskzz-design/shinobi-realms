@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.61.1';
+export const VERSION = '0.61.2';
 
 export const CHANGES = [
+  { v: '0.61.2', date: '25 Dec 2026', title: 'Result screen fix on phones', items: [
+    '<b>Fixed:</b> on a phone, a long "Mission complete" screen (for example finishing a Santa Claws helper elf step) could not be scrolled, so the Back to village button was out of reach. It now scrolls.',
+  ] },
   { v: '0.61.1', date: '25 Dec 2026', notice: false, title: 'Faster start', items: [
     'The game finds all its files at once when it opens, and asks the server its start-of-game questions together, so it starts sooner, most of all on a phone.',
   ] },

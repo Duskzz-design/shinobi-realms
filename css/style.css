@@ -1230,3 +1230,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 .sn-end { margin-top: 8px; padding: 8px; background: #fffaf0; box-shadow: 0 0 0 3px var(--ink2); } .sn-end.lose { box-shadow: 0 0 0 3px var(--red); }
 .sn-end small { display: block; margin: 4px 0 8px; font-size: 14px; } .sn-stars { font-size: 24px; }
 .sh-it .nm-row { display: flex; gap: 4px; } .sh-it .sum-name { flex: 1; min-width: 0; font-size: 16px; padding: 4px 6px; border: 2px solid #d8c49a; background: #fff; font-family: inherit; }
+
+/* v0.61.1: a long result pop-up (festival + candy cane + elf + level-up lines) was taller than a phone screen and could not be scrolled, so the buttons were out of reach. The pop-up now scrolls and the card is centred only when it fits. */
+.b-result { display: flex; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
+.b-result .scroll { margin: auto; flex: none; }
