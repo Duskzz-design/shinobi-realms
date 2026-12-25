@@ -451,6 +451,8 @@ const mockChar = () => JSON.parse(sessionStorage.getItem('mockChar'));
 const saveMock = (c) => sessionStorage.setItem('mockChar', JSON.stringify(c));
 const rpcErr = (error) => new Error((error.message || 'Something went wrong.').replace(/^.*?ERROR:\s*/, ''));
 // all fights run on the battle server
+// v0.61.4: a throw-away call right after login wakes the battle server, so the first fight move isn't a 3 second wait
+export const warmBattle = () => { if (OFFLINE) return; battleCall({ op: 'warm' }).catch(() => {}); };
 async function battleCall(body) {
   const { data, error } = await sb.functions.invoke('battle', { body });
   if (error) {
