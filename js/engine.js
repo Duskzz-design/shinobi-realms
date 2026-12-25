@@ -1000,7 +1000,7 @@ export const KITS = { beast: ['claw', 'bite', 'roar'], ninja: ['strike', 'throw'
   scorpion: ['claw', 'sting', 'quake'], puppeteer: ['puppet', 'throw', 'hex', 'guard'], puppet: ['strike', 'puppet', 'heavy'], golem: ['heavy', 'quake', 'guard'],
   cultist: ['hex', 'illusion', 'elem', 'strike'], shade: ['illusion', 'drain', 'strike'], oracle: ['illusion', 'ice', 'mend', 'elem'], hound: ['bite', 'claw', 'howl'],
   stormcaller: ['skybolt', 'elem', 'strike', 'guard'], thunderbeast: ['claw', 'thunderclap', 'bite'],
-  cattle: ['gore', 'headbutt', 'roar'],
+  cattle: ['headbutt', 'claw', 'roar'],
   // v0.25.0 Christmas
   elf: ['snowball', 'tinsel', 'guard', 'strike'], santaclaws: ['clawflurry', 'frostclaw', 'giftbomb', 'cocoa', 'roar'] };
 export const RANGED_KITS = ['ranged', 'mistnin', 'alchemist', 'puppeteer', 'oracle', 'cultist', 'stormcaller', 'elf'];
