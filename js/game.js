@@ -465,7 +465,7 @@ export async function enterWorld(app, char, hooks) {
   };
   let invitesRun = false;
   setTimeout(() => recordSource(net.recordSource), 2500); // v0.23.1: save which marketing link brought this player
-  if (!firstVisit) setTimeout(welcomePopups, 1600);
+  if (!firstVisit) { net.prefetchLogin(); setTimeout(welcomePopups, 1600); }
   else setTimeout(() => { invitesRun = true; runInvites(char, { queueModal, onRyo: (r) => { char.ryo = r; refreshPlate(); } }); }, 1600);
   const guide = setupGuide(root, char, { openHandbook: () => handbook(), goToSpot: (id) => { const sp = world.spots.find((s) => s.id === id); if (!sp) return; if (Math.hypot(sp.x - me.x, sp.y - me.y) < 22) interact(sp); else goTo(sp.x, sp.y, sp); } });
   evts = setupEvents(root, char, events, { showModal });

@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.61.0';
+export const VERSION = '0.61.1';
 
 export const CHANGES = [
+  { v: '0.61.1', date: '25 Dec 2026', notice: false, title: 'Faster start', items: [
+    'The game finds all its files at once when it opens, and asks the server its start-of-game questions together, so it starts sooner, most of all on a phone.',
+  ] },
   { v: '0.61.0', date: '24 Dec 2026', notice: true, title: 'Heal your friends', items: [
     '<b>Heal a friend.</b> Open the Hospital and you will see a <b>Heal a friend</b> list: hurt clanmates, your sensei and your students. Tap Heal to pay half the usual price and they are back to full health, injury gone. You cannot heal others while you are injured yourself.',
   ] },

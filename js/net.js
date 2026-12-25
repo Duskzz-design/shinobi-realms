@@ -202,7 +202,16 @@ export async function reportPlayer(userId, reason, note) {
 }
 // once a minute while playing: minutes played and active hours, for the weekly fair-play report
 // v0.20.0: daily login reward (once per London day) and achievements
+// v0.61.1: the four independent start-of-game checks are asked together (prefetchLogin) instead of one after another
+const early = {};
+export function prefetchLogin() {
+  for (const [k, fn] of [['daily', dailyClaim], ['festive', festiveClaim], ['sensei', senseiCheck], ['season', arenaSeasonClaim]]) {
+    const p = fn(); p.catch(() => {}); early[k] = p;
+  }
+}
+const takeEarly = (k) => { const p = early[k]; early[k] = null; return p; };
 export async function dailyClaim() {
+  if (early.daily) return takeEarly('daily');
   if (OFFLINE) return (await import('./offline.js')).mockDaily();
   const { data, error } = await sb.rpc('daily_claim'); if (error) throw new Error(error.message); return data;
 }
@@ -212,6 +221,7 @@ export async function checkAchievements() {
 }
 // v0.34.1: Arena season prize for last month's top 10
 export async function arenaSeasonClaim() {
+  if (early.season) return takeEarly('season');
   if (OFFLINE) return { claimed: false };
   const { data, error } = await sb.rpc('arena_season_claim'); if (error) throw new Error(error.message); return data;
 }
@@ -238,7 +248,7 @@ export const senseiRequest = (name) => senseiRpc('sensei_request', { p_name: nam
 export const senseiLeave = () => senseiRpc('sensei_leave');
 export const senseiAnswer = (name, accept) => senseiRpc('sensei_answer', { p_name: name, p_accept: accept });
 export const senseiLesson = () => senseiRpc('sensei_lesson');
-export const senseiCheck = () => senseiRpc('sensei_check');
+export const senseiCheck = () => (early.sensei ? takeEarly('sensei') : senseiRpc('sensei_check'));
 // v0.23.1: which marketing link brought this player (server: supabase/p48_player_sources.sql)
 export async function recordSource(src, ref, firstSeen) {
   if (OFFLINE) return { ok: true };
@@ -250,6 +260,7 @@ export async function eventsNow() {
   const { data, error } = await sb.rpc('events_now'); if (error) throw new Error(error.message); return data;
 }
 export async function festiveClaim() {
+  if (early.festive) return takeEarly('festive');
   if (OFFLINE) return (await import('./offline.js')).mockFestive();
   const { data, error } = await sb.rpc('festive_claim'); if (error) throw new Error(error.message); return data;
 }
