@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.60.0';
+export const VERSION = '0.60.1';
 
 export const CHANGES = [
+  { v: '0.60.1', date: '25 Dec 2026', title: 'Result screen fix on phones', items: [
+    '<b>Fixed:</b> on a phone, a long "Mission complete" screen (for example finishing a Santa Claws helper elf step) could not be scrolled, so the Back to village button was out of reach. It now scrolls.',
+  ] },
   { v: '0.60.0', date: '23 Dec 2026', notice: true, title: 'The Cow summon, and name your beasts', items: [
     '<b>New summon: the Cow.</b> A tank that bellows to taunt enemies into attacking it, then soaks up the hits so you can strike in peace. Like the other animals it has three tiers: Taunting Cow (level 15), Highland Bull (level 30) and Golden Ox (Jonin, level 50+). Win each Beast Valley trial on the World Map, then sign the contract at the Library.',
     '<b>Name your beasts.</b> Open the Library, find a contract you have signed and type a name for it. Your beast appears in fights with that name.',
