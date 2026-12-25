@@ -2,7 +2,7 @@
 // 1) A small tip card above the info box in a new player's first fights. It reads the fight and says the one next thing to do.
 // 2) A "?" button in the fight's top bar that opens a short, picture-based "How fighting works" sheet any time.
 // Nothing here changes a fight; it only reads the battle state. Tips switch off for good with "Got it" (kept on this device).
-import * as G from './engine.js';
+import * as G from './engine.js?v=7c09280';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY_OFF = 'sr_coach_off', KEY_N = 'sr_coach_fights';

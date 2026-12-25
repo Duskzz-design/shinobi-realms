@@ -1,7 +1,7 @@
 // Sensei and students (v0.39.0). Matches supabase/p80_sensei.sql.
 // A Genin asks a Jonin to be their sensei; the Jonin (up to 3 students) accepts. Each day the student takes a lesson (XP) and the
 // sensei earns ryo; when the student becomes a Chunin they graduate and both are paid.
-import * as net from './net.js';
+import * as net from './net.js?v=7c09280';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

@@ -1,7 +1,7 @@
 // Village maps: tile grid, collision, props, and pixel-art rendering per village theme.
-import { outline, outline2 } from './sprites.js';
-import { ART, hd, grain, up2, tagLogical } from './art.js';
-import { drawText, textWidth } from './pixfont.js';
+import { outline, outline2 } from './sprites.js?v=7c09280';
+import { ART, hd, grain, up2, tagLogical } from './art.js?v=7c09280';
+import { drawText, textWidth } from './pixfont.js?v=7c09280';
 
 export const T = 16;
 export const MW = 48, MH = 36;

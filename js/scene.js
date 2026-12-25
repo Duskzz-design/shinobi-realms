@@ -1,5 +1,5 @@
 // Animated pixel-art title backdrop: sunset village with falling leaves.
-import { ART, up2 } from './art.js';
+import { ART, up2 } from './art.js?v=7c09280';
 const VW = 320, VH = 180;
 
 export function startTitleScene(canvas) {

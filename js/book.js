@@ -1,7 +1,7 @@
 // The Fighting Book (v0.47.1, CEO 20 Dec 2026): "have this how to fight summary as a book to flip through at the academy, and then
 // before each lesson recap the relevant pages". Pages flip with ◀ ▶ (or swipe). Opened from the Academy, from the ? button in a fight,
 // and, with only the pages that lesson needs, just before each sparring lesson.
-import * as G from './engine.js';
+import * as G from './engine.js?v=7c09280';
 
 const chip = (e) => `<span class="elc" style="--c:${G.ELEMENT_INFO[e].color}">${G.ELEMENT_INFO[e].icon} ${G.ELEMENT_INFO[e].label}</span>`;
 const sw = (cls, label) => `<span class="bk-sw"><i class="bk-hex ${cls}"></i><small>${label}</small></span>`;

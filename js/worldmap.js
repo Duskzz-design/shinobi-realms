@@ -1,9 +1,9 @@
 // World map (through the Village Gate): travel to quest locations and boss lairs.
-import * as net from './net.js';
-import { gearIconHTML } from './itemicons.js';
-import * as G from './engine.js';
-import { VILLAGES } from './sprites.js';
-import { ART, up2 } from './art.js';
+import * as net from './net.js?v=7c09280';
+import { gearIconHTML } from './itemicons.js?v=7c09280';
+import * as G from './engine.js?v=7c09280';
+import { VILLAGES } from './sprites.js?v=7c09280';
+import { ART, up2 } from './art.js?v=7c09280';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };

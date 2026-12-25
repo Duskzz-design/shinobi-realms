@@ -1,6 +1,6 @@
 // Procedural pixel-art ninja sprites. 22x28 grid (body 18 wide + room for a drawn weapon), auto-outlined.
 // look = appearance from the creator, plus optional look.eq = equipped gear ids {weapon, head, chest, arms, legs}.
-import { ART, hd, up2, tagLogical } from './art.js';
+import { ART, hd, up2, tagLogical } from './art.js?v=7c09280';
 export const W = 22, H = 28;
 
 export const PALETTES = {

@@ -1,21 +1,21 @@
-import { sfx, sfxStyle } from './sound.js';
-import { xmasResultHTML } from './xmas.js';
-import { TITLE_FAMILY, BODY_FAMILY, isTitleFamily } from './fonts.js';
+import { sfx, sfxStyle } from './sound.js?v=7c09280';
+import { xmasResultHTML } from './xmas.js?v=7c09280';
+import { TITLE_FAMILY, BODY_FAMILY, isTitleFamily } from './fonts.js?v=7c09280';
 // Hex tactical battle screen (missions and exams). The battle server decides every roll; this file draws and animates.
-import * as net from './net.js';
-import { ART } from './art.js';
-import { paintTerrain, obstacleSprite, LINE_BIOME, VILLAGE_BIOME } from './terrain.js';
-import { fillTextPx, EMOJI_RE, crispBody, crispTitle } from './pixemoji.js';
-import { gearIconHTML } from './itemicons.js';
-import { numbersInHeadingFont } from './numfont.js';
-import * as G from './engine.js';
-import { coachWanted, coachTip, setCoachOff } from './coach.js';
-import { openBook } from './book.js';
-import { ninjaSprite, beastSprite, lookOf } from './sprites.js';
-import { enemyLook, beastVariant } from './enemylooks.js';
-import { MATERIALS } from './crafting.js';
-import { openShare, shareBtnHTML } from './share.js';
-import { gearIconHTML as matIcon } from './itemicons.js';
+import * as net from './net.js?v=7c09280';
+import { ART } from './art.js?v=7c09280';
+import { paintTerrain, obstacleSprite, LINE_BIOME, VILLAGE_BIOME } from './terrain.js?v=7c09280';
+import { fillTextPx, EMOJI_RE, crispBody, crispTitle } from './pixemoji.js?v=7c09280';
+import { gearIconHTML } from './itemicons.js?v=7c09280';
+import { numbersInHeadingFont } from './numfont.js?v=7c09280';
+import * as G from './engine.js?v=7c09280';
+import { coachWanted, coachTip, setCoachOff } from './coach.js?v=7c09280';
+import { openBook } from './book.js?v=7c09280';
+import { ninjaSprite, beastSprite, lookOf } from './sprites.js?v=7c09280';
+import { enemyLook, beastVariant } from './enemylooks.js?v=7c09280';
+import { MATERIALS } from './crafting.js?v=7c09280';
+import { openShare, shareBtnHTML } from './share.js?v=7c09280';
+import { gearIconHTML as matIcon } from './itemicons.js?v=7c09280';
 // materials found in a won fight (v0.18.0)
 const dropsHTML = (d) => { const e = Object.entries(d || {}).filter(([, q]) => q > 0); return e.length ? `<p class="drops">🎒 Found: ${e.map(([id, q]) => `${matIcon(id, 18, '')} ${q} ${MATERIALS[id]?.name || id}`).join(', ')}</p>` : ''; };
 

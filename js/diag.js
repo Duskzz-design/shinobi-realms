@@ -1,7 +1,7 @@
 // Hidden "screen check" panel (v0.42.7). Open the game with ?diag=1 on the address (e.g. shinobirealms.com/play/?diag=1).
 // It shows the numbers a tester needs to send with a screenshot: screen size, zoom, whether anything is wider than the
 // screen, scroll position, text-box sizes. Nobody sees it unless they open the game this way. ?diag=0 switches it off again.
-import { VERSION } from './version.js';
+import { VERSION } from './version.js?v=7c09280';
 
 const KEY = 'sr_diag';
 function wanted() {

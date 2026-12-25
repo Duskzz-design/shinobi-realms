@@ -1,6 +1,6 @@
 // Villagers (v0.56.0): ordinary townsfolk who wander the village. They are not players: no level, no duels, nothing saved.
 // Tap one to hear what they have to say; most can also point you to the right building ("Take me there").
-import { blocked, T } from './world.js';
+import { blocked, T } from './world.js?v=7c09280';
 
 // look: same shape as a player's look. bandSpot 3 = no headband, so villagers are easy to tell from ninja.
 // at: building the villager hangs around (or a fixed point); roam: how far they wander (pixels); tip: building they point to.
