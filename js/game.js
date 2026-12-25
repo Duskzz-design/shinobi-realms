@@ -47,7 +47,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in win
 
 export async function enterWorld(app, char, hooks) {
   // v0.24.0: what's on (double XP, winter festival). Don't hold up the village for more than 1.5 seconds.
-  const events = await Promise.race([net.eventsNow().catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 1500))]);
+  const events = await Promise.race([net.eventsEarly(), new Promise((ok) => setTimeout(() => ok(null), 1500))]);
   const world = buildWorld(char.village, { snow: !!(events && events.snow) });
   let evts = null;
   const me = {
@@ -688,14 +688,19 @@ export async function enterWorld(app, char, hooks) {
     wasLive = live;
     if (live) { room && room.track(meta()); lastTrack = performance.now(); sayHello(); }
   };
-  try {
-    room = await net.joinRoom('village:' + char.village, { me: meta(), onEvent, onPresence, onStatus, events: ['mv'], pauseWhenHidden: 60000 });
-    if (!room.ready()) addMsg({ sys: true, text: 'Still connecting to your village… other players will appear when connected.' });
-    chatRooms = await Promise.all([
-      net.joinRoom('chat:village:' + char.village, { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 }),
-      net.joinRoom('chat:world', { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 })]);
-    refreshClan();
-  } catch (e) { addMsg({ sys: true, text: 'Could not connect to other players. You can still explore.' }); console.error(e); }
+  // v0.61.3: connect to other players in the background (all three rooms together) so the village appears at once
+  (async () => {
+    try {
+      const [vr, ...rest] = await Promise.all([
+        net.joinRoom('village:' + char.village, { me: meta(), onEvent, onPresence, onStatus, events: ['mv'], pauseWhenHidden: 60000 }),
+        net.joinRoom('chat:village:' + char.village, { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 }),
+        net.joinRoom('chat:world', { onEvent: onChat, events: ['msg'], pauseWhenHidden: 60000 })]);
+      room = vr; chatRooms = rest;
+      if (!alive) { room.leave(); chatRooms.forEach((r) => r.leave()); return; }
+      if (!room.ready()) addMsg({ sys: true, text: 'Still connecting to your village… other players will appear when connected.' });
+      refreshClan();
+    } catch (e) { addMsg({ sys: true, text: 'Could not connect to other players. You can still explore.' }); console.error(e); }
+  })();
 
   // ---------- loop ----------
   let camX = 0, camY = 0, last = performance.now(), alive = true, t = 0;

@@ -65,7 +65,10 @@ tmp = tempfile.mkdtemp()
 run('git', 'worktree', 'add', '-f', os.path.join(tmp, 'site'), 'HEAD', '--detach', cwd=root)
 site = os.path.join(tmp, 'site')
 try:
-    js_import = re.compile(r"""((?:import|export)\s[^'"]*?from\s*|import\s*\(\s*|import\s+)(['"])(\.{1,2}/[^'"?]+\.js)\2""")
+    # make the published files smaller (tools/minify.mjs; skipped with a note if esbuild isn't installed)
+    try: print(run('node', os.path.join(root, 'tools', 'minify.mjs'), site, cwd=root))
+    except Exception as e: print('minify skipped:', str(e)[:200])
+    js_import = re.compile(r"""((?:import|export)[\s{*][^'"]*?from\s*|import\s*\(\s*|import\s*)(['"])(\.{1,2}/[^'"?]+\.js)\2""")
     html_ref = re.compile(r"""((?:src|href)=")((?:\.\./|\./)?(?:js/[^"?]+\.js|css/[^"?]+\.css|assets/fonts/[^"?]+\.ttf))(")""")
     css_ref = re.compile(r"""(url\()(\.\./assets/fonts/[^)?]+)(\))""")
     for d, _, files in os.walk(site):

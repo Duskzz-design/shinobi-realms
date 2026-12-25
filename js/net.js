@@ -255,6 +255,10 @@ export async function recordSource(src, ref, firstSeen) {
   const { data, error } = await sb.rpc('record_source', { p_src: src, p_ref: ref, p_first_seen: firstSeen }); if (error) throw new Error(error.message); return data;
 }
 // v0.24.0: double XP weekends, the winter festival, "where did you hear about us?" (server: supabase/p49_winter_events.sql)
+// v0.61.3: asked for while the profile screen is showing, so entering the village doesn't wait for it
+let evEarly = null, evEarlyAt = 0;
+export function prefetchEvents() { evEarlyAt = Date.now(); evEarly = eventsNow().catch(() => null); }
+export function eventsEarly() { const p = evEarly && Date.now() - evEarlyAt < 60000 ? evEarly : eventsNow().catch(() => null); evEarly = null; return p; }
 export async function eventsNow() {
   if (OFFLINE) return (await import('./offline.js')).mockEvents();
   const { data, error } = await sb.rpc('events_now'); if (error) throw new Error(error.message); return data;
