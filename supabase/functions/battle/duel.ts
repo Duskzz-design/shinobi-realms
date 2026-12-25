@@ -22,8 +22,9 @@ export async function duelOp(admin: any, uid: string, body: any, seed: () => num
   // close duels nobody is playing any more
   const tidy = async (u: string) => {
     const old = iso(new Date(Date.now() - 5 * 60000)), inv = iso(new Date(Date.now() - INVITE_MS));
-    await admin.from('duels').update({ status: 'expired' }).eq('status', 'pending').lt('created_at', inv).or(`a.eq.${u},b.eq.${u}`);
-    await admin.from('duels').update({ status: 'expired' }).in('status', ['active', 'prep']).lt('deadline', old).or(`a.eq.${u},b.eq.${u}`);
+    await Promise.all([ // v0.61.6: asked together, not one after the other
+      admin.from('duels').update({ status: 'expired' }).eq('status', 'pending').lt('created_at', inv).or(`a.eq.${u},b.eq.${u}`),
+      admin.from('duels').update({ status: 'expired' }).in('status', ['active', 'prep']).lt('deadline', old).or(`a.eq.${u},b.eq.${u}`)]);
   };
   const busy = async (u: string) => {
     const { data } = await admin.from('duels').select('id').in('status', ['pending', 'prep', 'active']).or(`a.eq.${u},b.eq.${u}`).limit(1);
@@ -56,9 +57,8 @@ export async function duelOp(admin: any, uid: string, body: any, seed: () => num
       if ((fights || []).length) throw new Error('The Kage is in the middle of a fight. Try again in a few minutes.');
     }
     if (kind === 'war') {
-      const { data: w } = await admin.from('wars').select('*').eq('id', String(body.war || '')).single();
+      const [{ data: w }, { data: full }] = await Promise.all([admin.from('wars').select('*').eq('id', String(body.war || '')).single(), admin.from('characters').select('user_id,village').in('user_id', [uid, target])]);
       if (!w || w.status !== 'active' || new Date(w.ends_at).getTime() <= Date.now()) throw new Error('This war is over.');
-      const { data: full } = await admin.from('characters').select('user_id,village').in('user_id', [uid, target]);
       const mv = full.find((c: any) => c.user_id === uid)?.village, tv = full.find((c: any) => c.user_id === target)?.village;
       const sides = [w.attacker, w.defender];
       if (!sides.includes(mv) || !sides.includes(tv) || mv === tv) throw new Error('War duels are between the attacking and defending villages.');
@@ -66,9 +66,10 @@ export async function duelOp(admin: any, uid: string, body: any, seed: () => num
       if ((here || []).length < 2) throw new Error(`${them.name} has left the battlefield.`);
       war = w.id;
     }
-    await tidy(uid); await tidy(target);
-    if (await busy(uid)) throw new Error('You are already in a duel.');
-    if (await busy(target)) throw new Error(`${them.name} is busy in another duel.`);
+    await Promise.all([tidy(uid), tidy(target)]);
+    const [busyMe, busyThem] = await Promise.all([busy(uid), busy(target)]);
+    if (busyMe) throw new Error('You are already in a duel.');
+    if (busyThem) throw new Error(`${them.name} is busy in another duel.`);
     if (kind === 'kage') {
       const { data: me2 } = await admin.from('characters').select('village').eq('user_id', uid).single();
       await admin.from('villages').update({ last_challenge: iso(now()) }).eq('id', me2.village);
