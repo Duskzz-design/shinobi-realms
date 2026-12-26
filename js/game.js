@@ -584,12 +584,12 @@ export async function enterWorld(app, char, hooks) {
   // v0.56.0 villagers: tap one to hear them out; they can walk you to the right building
   function villagerCard(n) {
     const line = sayLine(n, char), sp = n.tip && world.spots.find((s) => s.id === n.tip);
-    n.talking = performance.now() + 20000; n.path = null; n.moving = false;
+    n.talking = performance.now() + 20000; n.moving = false; // they pause, then finish whatever walk they were on
     showModal(`<div class="pcard"><canvas width="64" height="80"></canvas><div><h3>${esc(n.name)}</h3><p class="soon">${esc(n.role)} · ${esc(v.name)}</p><p class="soon">${esc(doingOf(n))}</p></div></div><p class="npc-say">“${esc(line)}”</p>${sp ? `<button class="btn primary" data-take>📍 Take me to the ${esc(sp.name)}</button>` : ''}`, (el) => {
       drawNinjaFit(el.querySelector('canvas'), n.look || {});
       const tk = el.querySelector('[data-take]'); if (tk) tk.onclick = () => { closeModal(); n.talking = 0; goTo(sp.x, sp.y, sp); };
     });
-    setTimeout(() => { if (n.talking) n.talking = 0; }, 20000);
+    setTimeout(() => { if (n.talking && performance.now() >= n.talking) n.talking = 0; }, 20100);
   }
   function playerCard(m) {
     const vv = VILLAGES[m.village] || v;

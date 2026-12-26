@@ -46,10 +46,13 @@ export function phaseOf(n, h = hourNow()) {
   return cur;
 }
 const DOING = { plaza: 'Out for a stroll', pond: 'Enjoying the evening by the pond', ramen: 'Stopped for a bowl of ramen', gate: 'Keeping an eye on the gate', arena: 'Watching the Arena', academy: 'Visiting the Academy' };
+const WORK = { npc_daigo: 'ramen', npc_tetsu: 'forge', npc_sora: 'garden', npc_kaede: 'hospital', npc_mei: 'market', npc_ryo: 'hunt', npc_goro: 'gate' };
 export function doingOf(n) {
   const e = n.cur; if (!e) return '';
-  if (e[1] === n.home) return 'At work';
+  if (e[1].startsWith('in:')) return 'Heading home';
   if (n.id === 'npc_kenta' && e[1] === 'academy') return 'At school';
+  if (e[1] === WORK[n.id]) return 'At work';
+  if (n.id === 'npc_daigo' && e[1] === 'market') return 'Out shopping for ingredients';
   return DOING[e[1]] || 'Wandering about';
 }
 // the spot a place key stands for, in world pixels
@@ -82,7 +85,7 @@ export function makeVillagers(world, snow, plan) {
   FOLK.forEach((f, idx) => {
     const n = { ...f, idx, home: f.sched[0][1].replace('in:', ''), x: 0, y: 0, hx: 0, hy: 0, dir: 0, moving: false, anim: 0, path: null, wait: 1 + Math.random() * 5, nextLine: Math.floor(Math.random() * f.lines.length), useSnow: !!snow, inside: false };
     // workplace = the first place that is not an 'in:' entry
-    n.home = (f.sched.find((e) => !e[1].startsWith('in:')) || f.sched[0])[1];
+    n.home = WORK[f.id] || (f.sched.find((e) => !e[1].startsWith('in:')) || f.sched[0])[1];
     goToPlace(world, n, phaseOf(n), true, plan);
     if (n.hx || n.hy) out.push(n);
   });
@@ -113,6 +116,7 @@ export function sayLine(npc, char) {
 // one step of wandering. plan(fx, fy, tx, ty) returns {path:[{x,y}]} or null (the game's path finder).
 export function stepVillager(world, n, dt, speed, plan) {
   if (n.inside) return;
+  if (n.talking && n.talking > performance.now()) return; // someone is talking to them: stand still, then carry on
   if (n.path && n.path.length) {
     const wp = n.path[0], dx = wp.x - n.x, dy = wp.y - n.y, d = Math.hypot(dx, dy), sl = speed * (n.commute ? 0.9 : n.fast || 0.55) * dt;
     if (d <= sl) { n.x = wp.x; n.y = wp.y; n.path.shift(); } else { n.x += (dx / d) * sl; n.y += (dy / d) * sl; }
