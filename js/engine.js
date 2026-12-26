@@ -75,7 +75,7 @@ export const MOVES = {
   wave: J({ name: 'Great Wave', style: 'ninjutsu', element: 'water', tier: 3, ap: 4, chakra: 26, range: [1, 4], aoe: 1, target: 'hex', power: 50, effects: [E('weaken', 2, 0.7)], desc: 'A crashing wave that weakens all it hits.' }),
   // ---- v0.23.0 (12 Dec 2026): team roles for boss raids (tank and healer) ----
   provoke: J({ name: 'Provoke', style: 'taijutsu', tier: 1, ap: 2, stamina: 10, target: 'self', effects: [E('taunt', 2), E('def_up', 1)], desc: 'Shout a challenge: enemies must attack you for 2 turns, and you brace to take less damage. For tanking bosses so your team can strike.' }),
-  mendlight: J({ name: 'Mending Light', style: 'ninjutsu', tier: 1, ap: 3, chakra: 16, range: [0, 3], target: 'ally', heal: 0.16, effects: [E('regen', 2)], desc: 'Medical ninjutsu any ninja can learn: heal yourself or a teammate up to 3 hexes away by 16%, then a little each turn.' }),
+  mendlight: J({ name: 'Mending Light', style: 'ninjutsu', tier: 1, ap: 3, chakra: 16, range: [0, 3], target: 'ally', heal: 0.16, effects: [E('regen', 2)], desc: 'Medical ninjutsu any ninja can learn: heal yourself or a teammate up to 3 hexes away by 16%, then a little each turn. Heals more as you master it (+8% per level).' }),
   warcry: J({ name: 'Battle Cry', style: 'taijutsu', tier: 2, ap: 2, stamina: 12, range: [0, 3], target: 'ally', effects: [E('atk_up', 2)], desc: 'A rallying shout: you or a teammate up to 3 hexes away deal 30% more damage for 2 turns. The damage role\'s partner for tanks and healers in boss raids.' }),
   // ---- v0.23.0 (12 Dec 2026): more depth for duels: area, control and burst (no stuns) ----
   shadowplay: J({ name: 'Shadow Theatre', style: 'genjutsu', tier: 3, ap: 4, chakra: 24, range: [1, 4], aoe: 1, target: 'hex', power: 34, acc: 0.95, effects: [E('weaken', 2, 0.6), E('confuse', 1, 0.35)], desc: 'Puppets of shadow dance through an area: everyone caught is weakened and may be confused.' }),
@@ -672,6 +672,8 @@ export function pvpScale(level) {
   for (let i = 1; i < PVP_TABLE.length; i++) { const [l1, v1] = PVP_TABLE[i - 1], [l2, v2] = PVP_TABLE[i]; if (level <= l2) return v1 + ((level - l1) / (l2 - l1)) * (v2 - v1); }
   return PVP_TABLE[PVP_TABLE.length - 1][1];
 }
+// v0.62.3: healing jutsu heal more as their mastery level rises (+8% per level above 1, so +72% at the top level 10)
+function healMastery(u, m) { const jl = (u.jl && u.jl[m.id || m.key]) || 1; return u.npc ? 1 : 1 + (jl - 1) * 0.08; }
 // expected / rolled damage of move m from u to t
 const FATIGUE_FROM = 25; // duels: round after which hits grow 6% stronger each round
 export function damage(s, u, t, m, roll = true) {
@@ -870,7 +872,7 @@ export function act(s, side, a) {
       return ev;
     }
     if (ally) {
-      const hl = Math.round(ally.hpmax * m.heal * (s.pvp && !ally.npc ? pvpScale(ally.level) : 1)), before = ally.hp;
+      const hl = Math.round(ally.hpmax * m.heal * healMastery(u, m) * (s.pvp && !ally.npc ? pvpScale(ally.level) : 1)), before = ally.hp;
       ally.hp = Math.min(ally.hpmax, ally.hp + hl);
       for (const x of m.effects) addStatus(ally, x.k, x.turns + (ally === u ? 1 : 0));
       if (ally === u) { e.heal = ally.hp - before; e.self = m.effects.map((x) => x.k); }
@@ -879,7 +881,7 @@ export function act(s, side, a) {
     }
     if (wallKeys) { s.rocks.push(...wallKeys); s.walls = s.walls || []; s.walls.push({ owner: side, ttl: m.wall + 1, keys: wallKeys }); ev.push({ t: 'wall', who: side, keys: wallKeys }); return ev; }
     if (a.move === 'focus') { const g = 12 + u.level; u.st = Math.min(u.stmax, u.st + g); u.ch = Math.min(u.chmax, u.ch + g); e.focus = g; }
-    if (m.heal) { const h = Math.round(u.hpmax * m.heal * (s.pvp && !u.npc ? pvpScale(u.level) : 1)); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
+    if (m.heal) { const h = Math.round(u.hpmax * m.heal * healMastery(u, m) * (s.pvp && !u.npc ? pvpScale(u.level) : 1)); u.hp = Math.min(u.hpmax, u.hp + h); e.heal = h; }
     if (m.cleanse) { e.cured = u.effects.filter((x) => DEBUFFS.includes(x.k)).map((x) => x.k); u.effects = u.effects.filter((x) => !DEBUFFS.includes(x.k)); }
     if (m.dispel) { const gone = tgt.effects.filter((x) => BUFFS.includes(x.k)).map((x) => x.k); tgt.effects = tgt.effects.filter((x) => !BUFFS.includes(x.k)); e.hits.push({ who: tgt.id, hit: true, dmg: 0, dispelled: gone, effects: [] }); return ev; }
     if (m.target === 'self') { for (const x of m.effects) addStatus(u, x.k, x.turns + 1); e.self = m.effects.map((x) => x.k); if (m.shield) { u.shieldHp = Math.round(u.hpmax * m.shield); e.shield = u.shieldHp; } }

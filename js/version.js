@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.62.2';
+export const VERSION = '0.62.3';
 
 export const CHANGES = [
+  { v: '0.62.3', date: '26 Dec 2026', notice: false, title: 'Mending Light grows with mastery', items: [
+    'Mending Light now heals more as you level it up: 8% more per jutsu level, so at level 10 it heals about 27% of max health instead of 16%.',
+  ] },
   { v: '0.62.2', date: '26 Dec 2026', title: 'Villagers keep a daily routine', items: [
     'Villagers now follow the time of day on your own clock: they stroll the plaza in the morning, work at their buildings, stop for ramen at lunchtime, relax by the pond in the evening, and go indoors for the night. The Guard stays at the gate. Tap a villager to see what they are doing.',
   ] },
