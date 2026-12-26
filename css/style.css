@@ -552,7 +552,7 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 @media (max-width: 480px) { .injured { padding: 2px 5px; font-size: 13px; } }
 
 /* ---------- first-session guide ---------- */
-.guide { position: absolute; left: 14px; top: max(84px, calc(env(safe-area-inset-top) + 74px)); width: min(320px, calc(100vw - 28px)); background: var(--paper); box-shadow: 0 0 0 4px var(--ink), inset 0 -4px 0 var(--paper2); padding: 8px 12px 10px; z-index: 6; animation: pop .2s steps(2); }
+.guide { position: absolute; left: 14px; top: max(96px, calc(env(safe-area-inset-top) + 86px)); width: min(320px, calc(100vw - 28px)); background: var(--paper); box-shadow: 0 0 0 4px var(--ink), inset 0 -4px 0 var(--paper2); padding: 8px 12px 10px; z-index: 6; animation: pop .2s steps(2); }
 .guide[hidden] { display: none; }
 .guide.min { width: auto; padding: 0; background: transparent; box-shadow: none; }
 .guide .g-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
@@ -565,7 +565,7 @@ body.in-world { overflow: hidden; background: #2a3a1e; touch-action: none; }
 @keyframes guideGlow { 0%, 100% { box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px #ffd23a; } 50% { box-shadow: 0 0 0 3px var(--ink), 0 0 0 3px #ffd23a; } }
 .hb-btn { font-size: 18px; padding-left: 10px; padding-right: 10px; }
 @media (pointer: coarse), (max-width: 760px) {
-  .guide { left: 10px; right: 10px; width: auto; top: max(100px, calc(env(safe-area-inset-top) + 92px)); }
+  .guide { left: 10px; right: 10px; width: auto; top: max(112px, calc(env(safe-area-inset-top) + 104px)); }
   .guide.min { right: auto; }
   .guide p { font-size: 14px; }
 }
@@ -850,6 +850,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .hpbar.low > i { background: #c43c32; box-shadow: inset 0 -3px 0 #8a2a22; }
 .hpbar > span { position: relative; display: block; text-align: center; font-size: 13px; line-height: 18px; color: #fff4dc; text-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
 .hpbar.sta > i { background: #d98a2a; box-shadow: inset 0 -3px 0 #a8651a; } .hpbar.chk > i { background: #3a7ad0; box-shadow: inset 0 -3px 0 #285a9c; }
+.poolrow { display: flex; gap: 4px; } .poolrow .hpbar.mini { flex: 1; min-width: 0; height: 6px; margin: 3px 0 0; }
 .hpbar.mini { height: 10px; margin: 3px 0 0; box-shadow: 0 0 0 1px var(--ink); min-width: 90px; }
 .hpbar.mini > span { display: none; }
 .hpbar.big { height: 24px; } .hpbar.big > span { font-size: 16px; line-height: 24px; }
@@ -863,9 +864,9 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .or-sign { text-align: center; font-size: 14px; color: var(--ink2); margin: 10px 0 6px; padding-top: 10px; border-top: 2px dashed var(--paper2); }
 .trial-try span { font-size: 14px; color: var(--ink2); } .trial-try small { font-size: 13px; color: var(--ink2); text-align: center; }
 .btn.trial { --b: #f2c14e; --bd: #b8862a; color: var(--ink); text-shadow: none; font-size: 13px; padding: 14px 22px; min-width: 260px; }
-.trial-bar { position: absolute; top: max(96px, calc(env(safe-area-inset-top) + 86px)); left: 50%; transform: translateX(-50%); z-index: 7; display: flex; justify-content: center; max-width: calc(100vw - 20px); }
-.world.is-trial .guide { top: max(136px, calc(env(safe-area-inset-top) + 126px)); }
-@media (max-width: 760px) { .world.is-trial .guide { top: max(150px, calc(env(safe-area-inset-top) + 142px)); } .trial-banner { font-size: 13px; gap: 6px; } }
+.trial-bar { position: absolute; top: max(108px, calc(env(safe-area-inset-top) + 98px)); left: 50%; transform: translateX(-50%); z-index: 7; display: flex; justify-content: center; max-width: calc(100vw - 20px); }
+.world.is-trial .guide { top: max(148px, calc(env(safe-area-inset-top) + 138px)); }
+@media (max-width: 760px) { .world.is-trial .guide { top: max(162px, calc(env(safe-area-inset-top) + 154px)); } .trial-banner { font-size: 13px; gap: 6px; } }
 .trial-banner { display: flex; gap: 10px; align-items: center; font: inherit; font-size: 14px; background: #fff4dc; color: var(--ink); border: 0; padding: 4px 10px; box-shadow: 0 0 0 3px var(--ink); cursor: pointer; }
 .trial-banner b { background: #f2c14e; padding: 2px 8px; box-shadow: 0 0 0 2px var(--ink); }
 .trial-banner.urgent { background: #ffe1d6; }
@@ -1115,7 +1116,7 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   .trial-banner span { white-space: nowrap; }
   .hud-top { left: 10px; right: 10px; } /* a little more room from the screen edge, so the top bar never touches it */
 }
-@media (max-width: 760px) { .world.is-trial .guide { top: max(164px, calc(env(safe-area-inset-top) + 156px)); } }
+@media (max-width: 760px) { .world.is-trial .guide { top: max(176px, calc(env(safe-area-inset-top) + 168px)); } }
 
 /* v0.44.2 (CEO, 19 Dec 2026: battles unplayable on his phone, couldn't select the enemy): big Strike button on the board,
    and on upright phones a tighter layout so the jutsu and End turn are reachable without hunting for them. */

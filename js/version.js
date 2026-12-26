@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.62.0';
+export const VERSION = '0.62.1';
 
 export const CHANGES = [
+  { v: '0.62.1', date: '26 Dec 2026', notice: false, title: 'Bars fit under your name', items: [
+    'The new stamina and chakra bars are a thin double bar under your health bar, and the first-steps card sits a little lower so nothing is covered.',
+  ] },
   { v: '0.62.0', date: '26 Dec 2026', notice: true, title: 'Stamina and chakra last between fights', items: [
     'Your stamina and chakra now carry over from one fight to the next, just like your health. Spend a lot in a mission and you start the next one with less.',
     'They refill on their own, fully in 15 minutes (faster when you sleep at home), and a level-up, a rank promotion or a paid Hospital heal fills them up.',

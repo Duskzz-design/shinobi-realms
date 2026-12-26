@@ -33,8 +33,9 @@ export function poolBarsHTML(char, cls = '') {
   const sm = char.stamina_max || 0, cm = char.chakra_max || 0;
   if (!sm || !cm) return '';
   const sf = poolFrac(char, 'st'), cf = poolFrac(char, 'ch');
-  return `<div class="hpbar sta ${cls}" title="Stamina refills in 15 minutes"><i style="width:${Math.round(sf * 100)}%"></i><span>💪 ${n(Math.round(sm * sf))} / ${n(sm)}</span></div>`
-    + `<div class="hpbar chk ${cls}" title="Chakra refills in 15 minutes"><i style="width:${Math.round(cf * 100)}%"></i><span>💧 ${n(Math.round(cm * cf))} / ${n(cm)}</span></div>`;
+  const row = cls === 'mini' ? ['<div class="poolrow">', '</div>'] : ['', ''];
+  return row[0] + `<div class="hpbar sta ${cls}" title="Stamina refills in 15 minutes"><i style="width:${Math.round(sf * 100)}%"></i><span>💪 ${n(Math.round(sm * sf))} / ${n(sm)}</span></div>`
+    + `<div class="hpbar chk ${cls}" title="Chakra refills in 15 minutes"><i style="width:${Math.round(cf * 100)}%"></i><span>💧 ${n(Math.round(cm * cf))} / ${n(cm)}</span></div>` + row[1];
 }
 
 // the same menu as the server (used if an older server reply has no menu)
