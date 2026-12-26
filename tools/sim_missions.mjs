@@ -12,6 +12,7 @@ function ninja(lv, effort) {
   const jl = {}; for (const m of known) jl[m] = 1 + Math.min(6, Math.floor(lv / 8));
   const spec = G.playerSpec(c, jl, G.poolsOf(c));
   const pool = known.filter((m) => !G.MOVES[m].counter && !G.MOVES[m].summon).sort((a, b) => G.MOVES[b].tier - G.MOVES[a].tier).slice(0, 6);
+  const sf = +(process.env.START || 1); spec.st = Math.max(1, Math.round(spec.stmax * sf)); spec.ch = Math.max(1, Math.round(spec.chmax * sf)); // START=0.4: worst case lasting pools (v0.62.0)
   spec.moves = [...new Set([...pool, 'focus', 'guard'])]; return spec;
 }
 function fight(lv, foe, effort, i) {

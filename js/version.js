@@ -4,9 +4,15 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.61.6';
+export const VERSION = '0.62.0';
 
 export const CHANGES = [
+  { v: '0.62.0', date: '26 Dec 2026', notice: true, title: 'Stamina and chakra last between fights', items: [
+    'Your stamina and chakra now carry over from one fight to the next, just like your health. Spend a lot in a mission and you start the next one with less.',
+    'They refill on their own, fully in 15 minutes (faster when you sleep at home), and a level-up, a rank promotion or a paid Hospital heal fills them up.',
+    'Every fight starts with at least 40% of both (70% for brand-new ninjas below level 6), so you can always fight. Academy lessons and exams always start full.',
+    'Two new bars under your name show your stamina and chakra.',
+  ] },
   { v: '0.61.6', date: '25 Dec 2026', notice: false, title: 'Faster duel challenges', items: [
     'Sending a duel or war challenge is quicker: the server checks everything together instead of one thing at a time.',
   ] },

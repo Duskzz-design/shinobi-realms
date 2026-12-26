@@ -849,6 +849,7 @@ em.n { font-style: normal; font-family: var(--title); font-weight: 400; letter-s
 .hpbar > i { position: absolute; inset: 0 auto 0 0; background: #3a8a4a; box-shadow: inset 0 -3px 0 #2a6a36; transition: width .4s; }
 .hpbar.low > i { background: #c43c32; box-shadow: inset 0 -3px 0 #8a2a22; }
 .hpbar > span { position: relative; display: block; text-align: center; font-size: 13px; line-height: 18px; color: #fff4dc; text-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
+.hpbar.sta > i { background: #d98a2a; box-shadow: inset 0 -3px 0 #a8651a; } .hpbar.chk > i { background: #3a7ad0; box-shadow: inset 0 -3px 0 #285a9c; }
 .hpbar.mini { height: 10px; margin: 3px 0 0; box-shadow: 0 0 0 1px var(--ink); min-width: 90px; }
 .hpbar.mini > span { display: none; }
 .hpbar.big { height: 24px; } .hpbar.big > span { font-size: 16px; line-height: 24px; }

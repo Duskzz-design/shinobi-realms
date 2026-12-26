@@ -17,7 +17,7 @@ import { openShop } from './shop.js';
 import { openLibrary } from './library.js';
 import { openMarket } from './market.js';
 import { openHospital, injuredLeft, mmss } from './hospital.js';
-import { openRamen, hpBarHTML } from './ramen.js';
+import { openRamen, hpBarHTML, poolBarsHTML } from './ramen.js';
 import { openGear } from './gear.js';
 import { openGather, openForge, craftWatcher } from './craftui.js';
 import { ACH, rewardText } from './rewards.js';
@@ -476,7 +476,7 @@ export async function enterWorld(app, char, hooks) {
     root.querySelector('#ptsBadge').hidden = !(char.energy + Math.floor((Date.now() - (char._loadedAt || Date.now())) / 1000 / (char.energy_regen_sec || 9)) >= (char.energy_max || 100));
     me.level = char.level; me.rank = char.rank; evts?.update();
     const nl = lookOf(char.appearance, char.gear); if (JSON.stringify(nl) !== JSON.stringify(me.look)) { me.look = nl; drawFace(); room?.track(meta()); }
-    const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini');
+    const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini') + poolBarsHTML(char, 'mini');
     trialBar();
     guide?.update();
   }
@@ -490,7 +490,7 @@ export async function enterWorld(app, char, hooks) {
     tb.querySelector('#trialSave').onclick = () => openSaveNinja(root, char);
     maybeCapNotice(root, char);
   }
-  setInterval(() => { const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini'); }, 5000);
+  setInterval(() => { const hpEl = root.querySelector('#plateHp'); if (hpEl) hpEl.innerHTML = hpBarHTML(char, 'mini') + poolBarsHTML(char, 'mini'); }, 5000);
   // crafting (v0.18.0): trips and gear on the anvil count down under your name and are collected when done
   const watcher = craftWatcher(char, { onChange: () => refreshPlate(), chip: root.querySelector('#craftChip') });
   if (net.isOffline() || (net.IS_TEST && new URLSearchParams(location.search).has('netdebug'))) window.__game = { startBattle: (m) => startBattle(m), arena: (t) => arenaOpen(t), board: () => openMissionBoard(root, char, startBattle), char, me, exam: () => startExam(), hall: () => openExamHall(root, char, startExam, startLesson), map: (f) => worldMap(f), shop: (t) => shop(t), library: () => openLibrary(root, char, () => refreshPlate()), market: () => openMarket(root, char, () => refreshPlate()), hospital: () => openHospital(root, char, () => refreshPlate()), ramen: () => openRamen(root, char, () => refreshPlate()), gather: (sp) => openGather(root, char, sp, { onChange: () => refreshPlate() }), forge: () => openForge(root, char, { onChange: () => { refreshPlate(); watcher.tick(); } }), get duels() { return duels; }, gear: () => gear(), tower: (t) => kageTower(t), war: (id) => warAt(id), lesson: (id) => startLesson(id), guide: () => guide, handbook: (p) => handbook(p), click: (x, y) => { const sp = spotAt(x, y); sp ? goTo(sp.x, sp.y, sp) : goTo(x, y); }, me };

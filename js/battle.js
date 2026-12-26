@@ -1,7 +1,7 @@
 // Mission board, turn-based battle screen, and training (stat points) panel.
 import * as net from './net.js';
 import { setHTML } from './morph.js';
-import { hpFrac, hpBarHTML } from './ramen.js';
+import { hpFrac, hpBarHTML, poolBarsHTML, poolFrac } from './ramen.js';
 import { injuredLeft, mmss } from './hospital.js';
 import { VILLAGES } from './sprites.js';
 import * as G from './engine.js';
@@ -43,7 +43,7 @@ function dailyLine(c) {
 // your health carries over between fights (v0.15.0): show it, with a tip when it's low
 function healthLine(char) {
   const f = hpFrac(char);
-  return `<div class="mb-hp">${hpBarHTML(char)}${f < 0.999 ? `<small>${f < 0.4 ? '⚠️ Low health: rest, or eat at the 🍜 Ramen Shop before your next fight.' : 'Health refills on its own, fully in 15 minutes.'}</small>` : ''}</div>`;
+  return `<div class="mb-hp">${hpBarHTML(char)}${poolBarsHTML(char)}${poolFrac(char, 'st') < 0.999 || poolFrac(char, 'ch') < 0.999 ? '<small>💪 Stamina and 💧 chakra carry over between fights and refill in 15 minutes. Every fight starts with at least 40% (70% for ninjas below level 6).</small>' : ''}${f < 0.999 ? `<small>${f < 0.4 ? '⚠️ Low health: rest, or eat at the 🍜 Ramen Shop before your next fight.' : 'Health refills on its own, fully in 15 minutes.'}</small>` : ''}</div>`;
 }
 const ROGUE_TITLE = ['Ash-Hand', 'Red-Mask', 'Night-Fang', 'Iron-Jaw', 'Silent', 'Crow-Eye', 'Stone-Heart', 'Mist-Blade', 'Hollow', 'One-Ear', 'Black-Lotus', 'Scar-Palm', 'Thorn-Tongue', 'Pale-Moon', 'Rust-Claw', 'Bone-Whistle', 'Smoke-Veil', 'Cinder-Fist', 'Dusk-Walker', 'Gale-Step', 'Frost-Eye', 'Grave-Bell', 'Viper-Hand', 'Ember-Tail'];
 const ROGUE_NAME = ['Goro', 'Kazan', 'Raiden', 'Mizuki', 'Haruto', 'Tsubaki', 'Daigo', 'Kuro', 'Juzo', 'Sanshiro', 'Oboro', 'Ryuji', 'Hanzo', 'Isamu', 'Sorano', 'Benkei', 'Yoshiro', 'Katsu', 'Murasame', 'Tetsu', 'Akane', 'Shigure', 'Nagi', 'Rento'];

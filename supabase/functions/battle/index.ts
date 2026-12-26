@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
         status = action.t === 'flee' && events.length && !win ? 'fled' : win ? 'won' : 'lost';
         Object.assign(b.state, { php: p.hp, pst: p.st, pch: p.ch });
         await useUp(p);
-        await saveHp(admin, [p]); // health lasts (before battle_finish, so a level-up can still refill it)
+        await saveHp(admin, [p], !!b.state.lasting); // health lasts (before battle_finish, so a level-up can still refill it)
         await admin.from('battles').update({ state: b.state }).eq('id', b.id);
         if (status !== 'fled') {
           const { data, error } = await admin.rpc('battle_finish', { p_battle: b.id, p_win: win, p_used: b.state.used });

@@ -23,6 +23,20 @@ export function hpNow(char) { return Math.max(0, Math.round(hpMax(char) * hpFrac
 export function hpFullIn(char) { return Math.ceil((1 - hpFrac(char)) * FULL_SECS / (Number(char.hp_rate) || 1)); }
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
+// stamina and chakra last between fights too (v0.62.0): same 15-minute refill as health
+export function poolFrac(char, which) {
+  if (!char) return 1;
+  const f = char[which + '_frac'] == null ? 1 : Number(char[which + '_frac']);
+  return Math.min(1, f + (Date.now() - (char._loadedAt || Date.now())) / 1000 / FULL_SECS * (Number(char.hp_rate) || 1));
+}
+export function poolBarsHTML(char, cls = '') {
+  const sm = char.stamina_max || 0, cm = char.chakra_max || 0;
+  if (!sm || !cm) return '';
+  const sf = poolFrac(char, 'st'), cf = poolFrac(char, 'ch');
+  return `<div class="hpbar sta ${cls}" title="Stamina refills in 15 minutes"><i style="width:${Math.round(sf * 100)}%"></i><span>💪 ${n(Math.round(sm * sf))} / ${n(sm)}</span></div>`
+    + `<div class="hpbar chk ${cls}" title="Chakra refills in 15 minutes"><i style="width:${Math.round(cf * 100)}%"></i><span>💧 ${n(Math.round(cm * cf))} / ${n(cm)}</span></div>`;
+}
+
 // the same menu as the server (used if an older server reply has no menu)
 function menu(char) {
   if (Array.isArray(char.ramen)) return char.ramen;
