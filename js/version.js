@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.62.1';
+export const VERSION = '0.62.2';
 
 export const CHANGES = [
+  { v: '0.62.2', date: '26 Dec 2026', title: 'Villagers keep a daily routine', items: [
+    'Villagers now follow the time of day on your own clock: they stroll the plaza in the morning, work at their buildings, stop for ramen at lunchtime, relax by the pond in the evening, and go indoors for the night. The Guard stays at the gate. Tap a villager to see what they are doing.',
+  ] },
   { v: '0.62.1', date: '26 Dec 2026', notice: false, title: 'Bars fit under your name', items: [
     'The new stamina and chakra bars are a thin double bar under your health bar, and the first-steps card sits a little lower so nothing is covered.',
   ] },
