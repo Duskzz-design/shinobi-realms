@@ -32,6 +32,7 @@ const SIZES = (arg('sizes', 'pc,phone')).split(',');
 const ONLY = arg('only', '') ? arg('only', '').split(',') : null;
 const OUT = arg('out', `/tmp/gate-${new Date().toISOString().slice(0, 10)}`);
 const STATE_DIR = arg('state', '/mnt/project-files/claude/test-gate/state');
+const REUSE = process.argv.includes('--reuse'); // default: a brand-new test ninja every run (same start every time)
 fs.mkdirSync(OUT, { recursive: true });
 let LINK = process.env.SR_TESTER_LINK || '';
 if (!LINK) { try { LINK = fs.readFileSync('/mnt/project-files/claude/test-gate/tester-link.txt', 'utf8').trim(); } catch {} }
@@ -45,12 +46,12 @@ const results = []; // { size, stage, status: pass|fail|skip, note }
 const rec = (size, stage, status, note = '') => { results.push({ size, stage, status, note }); console.log(`${status.toUpperCase().padEnd(5)} [${size}] ${stage}${note ? ' - ' + note : ''}`); };
 const want = (s) => !ONLY || ONLY.includes(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const IGNORE_ERR = /play\.google\.com|turnstile|challenges\.cloudflare|googletagmanager|favicon|net::ERR_|Failed to load resource.*(40[34]|429)|accounts\.google|gsi/i;
+const IGNORE_ERR = /play\.google\.com|turnstile|challenges\.cloudflare|googletagmanager|favicon|net::ERR_|Failed to load resource|accounts\.google|gsi/i;
 
 // ---------- browser helpers ----------
 async function newNinjaPage(browser, size, key) {
   const f = path.join(STATE_DIR, `${key}.json`);
-  let saved = null; try { saved = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {}
+  let saved = null; if (REUSE) try { saved = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {}
   const opts = { viewport: SIZE[size], ignoreHTTPSErrors: true, storageState: saved && saved.storage ? saved.storage : undefined };
   if (size === 'phone') Object.assign(opts, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
   const ctx = await browser.newContext(opts);
@@ -59,10 +60,17 @@ async function newNinjaPage(browser, size, key) {
   page.errs = [];
   page.on('pageerror', (e) => page.errs.push('page error: ' + e.message.slice(0, 160)));
   page.on('console', (m) => { if (m.type() === 'error' && !IGNORE_ERR.test(m.text())) page.errs.push('console: ' + m.text().slice(0, 160)); });
-  page.on('requestfailed', () => {});
+  page.on('response', async (r) => {
+    const st = r.status(); if (st < 400) return;
+    const u = r.url(); if (IGNORE_ERR.test(u) || /google|cloudflare|gstatic|favicon/.test(u)) return;
+    let body = ''; try { body = (await r.text()).replace(/\s+/g, ' ').slice(0, 110); } catch {}
+    let sent = ''; try { sent = (r.request().postData() || '').replace(/\s+/g, ' ').slice(0, 90); } catch {}
+    page.errs.push(`server said ${st} (sent ${sent}) to ${u.replace(/^https:\/\/[^/]+/, '').replace(/\?.*/, '')} ${body}`);
+  });
   return { ctx, page, key, file: f };
 }
 async function saveState(n) {
+  if (!REUSE) return;
   try {
     fs.mkdirSync(STATE_DIR, { recursive: true });
     const session = await n.page.evaluate(() => sessionStorage.getItem('sr-tester')).catch(() => null);
@@ -140,10 +148,10 @@ async function playFight(p, label, maxMs = 150000) {
     const res = await p.evaluate(() => {
       const r = document.querySelector('.b-result'); if (r) return { done: true, won: !!r.querySelector('h3.win') };
       const h = window.__hx; if (!h || h.busy) return {};
-      try { const e = h.eng; if (e.side !== h.MY) return {}; const a = h.G.aiChoose(e, h.MY); h.send(a || { t: 'end' }); } catch (err) { return { err: String(err).slice(0, 100) }; }
+      try { const e = h.eng; if (e.status !== 'active' || e.side !== h.MY) return {}; const a = h.G.aiChoose(e, h.MY); (window.__gateActs = window.__gateActs || []).push(JSON.stringify(a)); h.send(a || { t: 'end' }); } catch (err) { return { err: String(err).slice(0, 100) }; }
       return {};
     }).catch(() => ({}));
-    if (res.done) return res.won ? 'won' : 'lost';
+    if (res.done) { return res.won ? 'won' : 'lost'; }
     await sleep(700);
   }
   return 'timeout';

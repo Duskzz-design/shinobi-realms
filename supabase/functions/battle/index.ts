@@ -42,6 +42,7 @@ Deno.serve(async (req) => {
     const { data: { user: u } } = await user.auth.getUser(auth.replace('Bearer ', ''));
     if (!u) return out({ error: 'Please sign in again.' }, 401);
     const body = await req.json();
+    if (body.op === 'warm') return out({ ok: true }); // sent by the game when the village opens, only to wake this function up
     const rpc = async (fn: string, args: any) => { const { data, error } = await user.rpc(fn, args); if (error) throw new Error(error.message); return data; };
 
     if (body.op === 'start' || body.op === 'exam' || body.op === 'continue' || body.op === 'lesson') {
