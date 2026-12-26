@@ -672,8 +672,8 @@ export function pvpScale(level) {
   for (let i = 1; i < PVP_TABLE.length; i++) { const [l1, v1] = PVP_TABLE[i - 1], [l2, v2] = PVP_TABLE[i]; if (level <= l2) return v1 + ((level - l1) / (l2 - l1)) * (v2 - v1); }
   return PVP_TABLE[PVP_TABLE.length - 1][1];
 }
-// v0.62.3: healing jutsu heal more as their mastery level rises (+8% per level above 1, so +72% at the top level 10)
-function healMastery(u, m) { const jl = (u.jl && u.jl[m.id || m.key]) || 1; return u.npc ? 1 : 1 + (jl - 1) * 0.08; }
+// v0.62.3: Mending Light heals more as its mastery level rises (+8% per level above 1, so +72% at the top level 10)
+function healMastery(u, m) { const jl = (u.jl && u.jl[m.id || m.key]) || 1; return u.npc || (m.id || m.key) !== 'mendlight' ? 1 : 1 + (jl - 1) * 0.08; }
 // expected / rolled damage of move m from u to t
 const FATIGUE_FROM = 25; // duels: round after which hits grow 6% stronger each round
 export function damage(s, u, t, m, roll = true) {
