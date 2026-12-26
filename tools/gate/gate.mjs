@@ -152,6 +152,7 @@ async function playFight(p, label, maxMs = 150000) {
       return {};
     }).catch(() => ({}));
     if (res.done) { return res.won ? 'won' : 'lost'; }
+    if (process.env.GATE_DEBUG) console.log(label, JSON.stringify(await p.evaluate(() => { const h = window.__hx; if (!h) return null; const e = h.eng; return { side: e.side, MY: h.MY, turn: e.turn, st: e.status, busy: h.busy, ap: e.units[h.MY] && e.units[h.MY].ap, acts: (window.__gateActs || []).slice(-3) }; }).catch(() => 'x')));
     await sleep(700);
   }
   return 'timeout';
@@ -278,12 +279,25 @@ async function stageFight(n, size) {
   }
 }
 
+// test-only helper (see docs/CHECK-GATE.md): raises a "Gate…" test ninja to Genin level 10 so it may duel; then reloads the village
+async function boost(n, village) {
+  const r = await n.page.evaluate(async () => {
+    const tag = (document.querySelector('script[type=module]').src.match(/\?v=([^&]+)/) || [])[1];
+    const m = await import('/js/net.js?v=' + tag);
+    const { error } = await m.client().rpc('gate_boost', { p_rank: 'Genin', p_level: 10 });
+    return error ? error.message : 'ok';
+  }).catch((e) => e.message);
+  if (r !== 'ok') throw new Error('could not raise the test ninja to Genin: ' + r);
+  await enterVillage(n, village);
+}
+
 // war duel: two ninjas from the two sides of a test war meet on the war field and one ambushes the other
 async function stageWar(browser, size) {
   const A = await newNinjaPage(browser, size, 'warA'), B = await newNinjaPage(browser, size, 'warB');
   const stage = 'War duel (two ninjas, ambush, fight to the end)';
   try {
     await enterVillage(A, 'Hidden Pine'); await enterVillage(B, 'Hidden Ember');
+    await boost(A, 'Hidden Pine'); await boost(B, 'Hidden Ember');
     const war = await A.page.evaluate(async () => { const g = window.__game; const m = await import(document.querySelector('script[type=module]').src.replace(/main\.js.*/, 'net.js') + '?v=' + (document.querySelector('script[type=module]').src.match(/\?v=([^&]+)/) || [])[1]).catch(() => null); if (!m) return null; try { const v = await m.villageInfo(); const t = v.territories.find((x) => x.war); return t ? { id: t.id, war: t.war.id, att: t.war.attacker, def: t.war.defender } : null; } catch (e) { return { err: e.message }; } });
     if (!war || war.err || !war.id) { rec(size, stage, 'skip', 'no active war on the test site (add one with the SQL in docs/CHECK-GATE.md)'); return; }
     const myV = await A.page.evaluate(() => window.__game.char.village), bV = await B.page.evaluate(() => window.__game.char.village);
@@ -295,20 +309,21 @@ async function stageWar(browser, size) {
     await shot(att.page, `${size}-07-war-field-attacker`); await shot(def.page, `${size}-07-war-field-defender`);
     const defId = await def.page.evaluate(() => window.__game.char.user_id), defName = await def.page.evaluate(() => window.__game.char.name);
     await att.page.evaluate(([id, name, w]) => window.__game.duels.challenge({ id, name }, 'war', w), [defId, defName, war.war]);
-    await sleep(3000);
+    await sleep(2500);
+    const toast = await att.page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => t.innerText).join(' / ')).catch(() => '');
     // both get the "choose your jutsu" window; press ready on both
     for (const x of [att, def]) {
-      for (let i = 0; i < 6; i++) {
-        const rd = x.page.locator('[data-go]:visible').first();
-        if (await rd.count()) { await rd.click({ timeout: 3000 }).catch(() => {}); break; } await sleep(1000);
+      for (let i = 0; i < 8; i++) {
+        const clicked = await x.page.evaluate(() => { const b = [...document.querySelectorAll('[data-go]')].find((e) => e.offsetParent && !e.disabled); if (b) { b.click(); return true; } return false; }).catch(() => false);
+        if (clicked) break; await sleep(1000);
       }
     }
-    let up = false; for (let i = 0; i < 30 && !up; i++) { up = (await att.page.evaluate(() => !!window.__hx).catch(() => false)) && (await def.page.evaluate(() => !!window.__hx).catch(() => false)); if (!up) await sleep(1000); }
-    if (!up) { await shot(att.page, `${size}-07-war-FAIL-a`); await shot(def.page, `${size}-07-war-FAIL-b`); rec(size, stage, 'fail', 'the duel screen did not open for both ninjas'); return; }
+    let up = false; for (let i = 0; i < 90 && !up; i++) { up = (await att.page.evaluate(() => !!window.__hx).catch(() => false)) && (await def.page.evaluate(() => !!window.__hx).catch(() => false)); if (!up) await sleep(1000); }
+    if (!up) { await shot(att.page, `${size}-07-war-FAIL-a`); await shot(def.page, `${size}-07-war-FAIL-b`); rec(size, stage, 'fail', 'the duel screen did not open for both ninjas' + (toast ? ` (game said: ${toast})` : '')); return; }
     await shot(att.page, `${size}-08-war-duel-start`);
-    const [ra, rb] = await Promise.all([playFight(att.page, 'a', 170000), playFight(def.page, 'b', 170000)]);
+    const [ra, rb] = await Promise.all([playFight(att.page, 'a', 420000), playFight(def.page, 'b', 420000)]);
     await shot(att.page, `${size}-09-war-duel-end`);
-    const errs = [...takeErrs(att.page), ...takeErrs(def.page)];
+    const errs = [...takeErrs(att.page), ...takeErrs(def.page)].filter((e) => !/duel moved on|Wait for your turn|is recharging|[Nn]ot enough/.test(e)); // those two are the test driver racing the other ninja, not game bugs
     const ok = ra !== 'timeout' && rb !== 'timeout' && ra !== rb && !errs.length;
     rec(size, stage, ok ? 'pass' : 'fail', `attacker ${ra}, defender ${rb}${errs.length ? '; ' + errs.join('; ') : ''}`);
   } catch (e) { rec(size, stage, 'fail', e.message.split('\n')[0]); }

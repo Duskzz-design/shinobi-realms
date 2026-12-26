@@ -67,6 +67,14 @@ change in the bundle (PC + phone picture), one fight, Train, Mine, stale-cache c
 Send one "it is live" message only when every line is ticked, with the pictures attached. If something cannot be shown, say so in that message.
 A reply that says "live" without pictures breaks this rule.
 
+### The check gate: nothing is "done" without it (CEO, 26 Dec 2026)
+Before ANY change is reported as done: publish it to test, then run `tools/gate/gate.mjs` (how: `docs/CHECK-GATE.md`). It plays the
+test site at phone and PC size (sign-in, every village building, a mission fight, an Academy fight, a two-ninja war duel) and
+prints PASSED / FAILED / NOT CHECKED. Also: (2) look at the change itself in PC + phone pictures; (3) have a second reviewer (Opus,
+read-only) look for what else the change could break; (4) report plainly what passed, what failed and what was not checked
+(always including "no real iPhone" unless one was used). Any FAIL means the change is not done. Never state a percentage of confidence.
+Attach the gate's `report.md` and key pictures to the report. Run it in the background (it takes 6-10 minutes).
+
 ### Old-browser-cache check (21 Dec 2026)
 A player whose browser holds an older copy of the game files while we ship can get a second, never-started copy of `js/net.js`
 (GitHub Pages serves the newest file for any `?v=` tag), so Train/Mine fail with "null is not an object (evaluating 'sb.rpc')".
