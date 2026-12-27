@@ -323,7 +323,7 @@ async function stageWar(browser, size) {
     await shot(att.page, `${size}-08-war-duel-start`);
     const [ra, rb] = await Promise.all([playFight(att.page, 'a', 420000), playFight(def.page, 'b', 420000)]);
     await shot(att.page, `${size}-09-war-duel-end`);
-    const errs = [...takeErrs(att.page), ...takeErrs(def.page)].filter((e) => !/duel moved on|Wait for your turn|is recharging|[Nn]ot enough|This fight is over/.test(e)); // those two are the test driver racing the other ninja, not game bugs
+    const errs = [...takeErrs(att.page), ...takeErrs(def.page)].filter((e) => !/duel moved on|Wait for your turn|is recharging|[Nn]ot enough|This (fight|duel) is over/.test(e)); // those two are the test driver racing the other ninja, not game bugs
     const ok = ra !== 'timeout' && rb !== 'timeout' && ra !== rb && !errs.length;
     rec(size, stage, ok ? 'pass' : 'fail', `attacker ${ra}, defender ${rb}${errs.length ? '; ' + errs.join('; ') : ''}`);
   } catch (e) { rec(size, stage, 'fail', e.message.split('\n')[0]); }
