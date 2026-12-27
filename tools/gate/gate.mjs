@@ -16,6 +16,7 @@ import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -55,6 +56,16 @@ async function newNinjaPage(browser, size, key) {
   const opts = { viewport: SIZE[size], ignoreHTTPSErrors: true, storageState: saved && saved.storage ? saved.storage : undefined };
   if (size === 'phone') Object.assign(opts, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
   const ctx = await browser.newContext(opts);
+  // The container's proxy sometimes drops jsdelivr (game library + fonts) without the CORS header, which is not a game bug.
+  // Serve those files from a small cache filled with curl so the check measures the game, not the proxy.
+  await ctx.route('https://cdn.jsdelivr.net/**', (route) => {
+    try {
+      const u = route.request().url(), f = path.join('/tmp/gate-cdn-cache', Buffer.from(u).toString('hex').slice(-60));
+      fs.mkdirSync('/tmp/gate-cdn-cache', { recursive: true });
+      if (!fs.existsSync(f)) execFileSync('curl', ['-sfL', '--retry', '4', '-o', f, u], { timeout: 60000 });
+      route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'access-control-allow-origin': '*', 'content-type': u.endsWith('.js') ? 'application/javascript' : u.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream' } });
+    } catch { route.continue(); }
+  });
   if (saved && saved.session) await ctx.addInitScript((s) => { try { if (!sessionStorage.getItem('sr-tester')) sessionStorage.setItem('sr-tester', s); } catch {} }, saved.session);
   const page = await ctx.newPage();
   page.errs = [];
@@ -89,7 +100,7 @@ async function enterVillage(n, village = 'Hidden Pine') {
 async function enterVillageOnce(n, village = 'Hidden Pine') {
   const p = n.page;
   await p.goto(URL_, { waitUntil: 'domcontentloaded' });
-  const t0 = Date.now(); let tries = 0;
+  const t0 = Date.now(); let tries = 0, reloads = 0;
   while (Date.now() - t0 < 45000) {
     if (await p.evaluate(() => !!window.__game).catch(() => false)) break;
     if (await visible(p, '#enter')) { await p.click('#enter').catch(() => {}); await sleep(1500); continue; }
@@ -99,6 +110,8 @@ async function enterVillageOnce(n, village = 'Hidden Pine') {
       await p.click('#go'); await sleep(2500); continue;
     }
     if (await visible(p, '#guest') && tries++ < 3) { await p.click('#guest').catch(() => {}); await sleep(2000); continue; }
+    // the test host's proxy sometimes drops the Supabase script: if no sign-in control showed up after 12 s, load the page again
+    if (reloads < 4 && Date.now() - t0 > 6000 * (reloads + 1) && await p.evaluate(() => typeof window.supabase === 'undefined').catch(() => false)) { reloads++; await p.goto(URL_, { waitUntil: 'domcontentloaded' }).catch(() => {}); continue; }
     await sleep(700);
   }
   await p.waitForFunction(() => !!window.__game, null, { timeout: 8000 });
