@@ -713,6 +713,10 @@ export async function hospitalHeal() {
     c.ryo -= cost; c.injured_until = 0; saveMock(c); return { ...(await loadCharacter()), healed: cost }; }
   const { data, error } = await sb.rpc('hospital_heal', {}); if (error) throw rpcErr(error); return data;
 }
+export async function healSelf() {
+  if (OFFLINE) throw new Error('The healing skill needs the online game.');
+  const { data, error } = await sb.rpc('heal_self', {}); if (error) throw rpcErr(error); return data;
+}
 export async function healableFriends() {
   if (OFFLINE) return [];
   const { data, error } = await sb.rpc('healable_friends', {}); if (error) throw rpcErr(error); return data || [];

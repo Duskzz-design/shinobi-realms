@@ -59,7 +59,7 @@ export const PAGES = [
     <p>If you <b>lose</b> a fight you're also <b>injured for 15 minutes</b>: you can't fight or train until you heal. Wait it out, or pay the <b>Hospital</b> to heal you instantly (this also fills your health).</p>` },
   { id: 'ryo', icon: '💰', title: 'Ryo & trading', body: `
     <p>Earn ryo from missions, quests and bosses. Spend it at:</p>
-    <ul><li><b>Tool Shop</b>: weapons, armour and battle items.</li><li><b>Library</b>: counter scrolls.</li><li><b>Ramen Shop</b>: bowls that restore health.</li><li><b>Hospital</b>: instant heals after an injury.</li><li><b>Auction House</b>: buy from other players.</li></ul>
+    <ul><li><b>Tool Shop</b>: weapons, armour and battle items.</li><li><b>Library</b>: counter scrolls.</li><li><b>Ramen Shop</b>: bowls that restore health.</li><li><b>Hospital</b>: instant heals after an injury, and from Genin the <b>🩹 healing skill</b>: spend chakra to heal yourself and level up your healing.</li><li><b>Auction House</b>: buy from other players.</li></ul>
     <p>At the Auction House you set a fixed price. Listings last <b>48 hours</b>, you can have up to <b>10</b> at once, and a <b>10% sales tax</b> is taken when an item sells.</p>` },
   { id: 'summons', icon: '🐾', title: 'Summoning & new techniques', body: `
     <p>Every animal has its own <b>3-part contract quest</b> on the World Map: the 🐺 Hound, 🐗 Boar, 🐍 Serpent, 🐈‍⬛ Cat and 🐄 Cow (the tank: its bellow taunts enemies into attacking it). <b>Tier 1</b> opens at level 15 (Chunin), <b>tier 2</b> at level 30, and <b>tier 3</b>, the strongest and hardest, is for level 50+ Jonin. Win a tier's fight and the 📚 <b>Library</b> will let you sign that tier's contract. Higher tiers bring a bigger beast that stays longer.</p>

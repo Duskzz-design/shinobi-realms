@@ -34,6 +34,17 @@ export function openHospital(root, char, onChange) {
   let friends = [];
   const loadFriends = async () => { try { friends = await net.healableFriends(); } catch { friends = []; } render(); };
   const friendsHTML = () => friends.length ? `<div class="hp-friends"><h4>Heal a friend</h4><p class="sub">Clanmates, your sensei and your students. You pay half the usual price and they are healed straight away.</p>${friends.map((f) => `<div class="row"><span>${esc(f.name)} · Lv ${f.level} · ${f.tie === 'clan' ? 'clanmate' : f.tie}${f.injured ? ' · injured' : ''} · ${Math.round(f.hp * 100)}% health</span> <button class="btn" data-friend="${esc(f.name)}" ${busy || char.ryo < f.cost || injuredLeft(char) ? 'disabled' : ''}>Heal · ${n(f.cost)} ryo</button></div>`).join('')}</div>` : '';
+  const rankOk = () => char.rank && char.rank !== 'Academy Student';
+  const skillHTML = () => {
+    if (!rankOk()) return '';
+    const lvl = char.heal_level || 1, per = (1 + 0.1 * (lvl - 1)).toFixed(1), need = char.heal_need || 0, xp = char.heal_xp || 0;
+    const hurt2 = hpFrac(char) < 0.995, canUse = hurt2 && !injuredLeft(char) && !busy;
+    return `<div class="hp-friends hp-skill"><h4>🩹 Healing skill · level ${lvl}${lvl >= 20 ? ' (top)' : ''}</h4>
+      <div title="Healing XP" style="height:8px;border-radius:4px;background:#0006;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;background:#5fd38d;width:${need ? Math.min(100, Math.round(xp / need * 100)) : 100}%"></i></div>
+      <p class="sub">${need ? `${n(xp)} / ${n(need)} XP to the next level. ` : ''}Each chakra point heals you ${per} health. One go spends up to a quarter of your chakra. You can still earn ${n(char.heal_left_today ?? 300)} healing XP today.</p>
+      <button class="btn" data-selfheal ${canUse ? '' : 'disabled'}>Heal myself with chakra</button>
+      <p class="sub">${injuredLeft(char) ? 'You are too injured to focus: rest or pay for a heal.' : !hurt2 ? 'You are in good health.' : ''}</p></div>`;
+  };
   function render() {
     const left = injuredLeft(char), cost = healCost(char), hurt = hpFrac(char) < 0.99;
     setHTML(body, (left || hurt
@@ -43,13 +54,20 @@ export function openHospital(root, char, onChange) {
           <div class="sh-ryo">💰 ${n(char.ryo)} ryo</div>
           <button class="btn primary hp-heal" data-heal ${busy || char.ryo < cost ? 'disabled' : ''}>Heal to full · ${n(cost)} ryo</button>
           <p class="sub">${char.ryo < cost ? 'Not enough ryo: rest instead, your health keeps refilling.' : 'The price drops as you recover.'}</p>`
-      : `<div class="hp-card"><div class="hp-ic">💚</div><b>You are in good health</b><p>Losing a mission, quest, duel, war fight or boss fight leaves you injured for 15 minutes. Rest it off for free, or come here to be healed straight away for a fee. For everyday knocks between fights, visit the 🍜 Ramen Shop.</p></div>`) + friendsHTML());
+      : `<div class="hp-card"><div class="hp-ic">💚</div><b>You are in good health</b><p>Losing a mission, quest, duel, war fight or boss fight leaves you injured for 15 minutes. Rest it off for free, or come here to be healed straight away for a fee. For everyday knocks between fights, visit the 🍜 Ramen Shop.</p></div>`) + skillHTML() + friendsHTML());
     body.querySelectorAll('[data-friend]').forEach((fb) => { fb.onclick = async () => {
       busy = true; render();
       try { const me = await net.healFriend(fb.dataset.friend); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`Healed ${me.healed_name} for ${n(me.healed)} ryo.`, 'ok'); onChange && onChange(); await loadFriends(); }
       catch (e) { toast(e.message); }
       busy = false; render();
     }; });
+    const sb2 = body.querySelector('[data-selfheal]');
+    if (sb2) sb2.onclick = async () => {
+      busy = true; render();
+      try { const me = await net.healSelf(); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`Healed ${n(me.healed_hp)} health for ${n(me.spent_chakra)} chakra. +${n(me.heal_gain)} healing XP${me.heal_levelled ? ` · Healing level ${me.heal_level}!` : ''}`, 'ok'); onChange && onChange(); }
+      catch (e) { toast(e.message); }
+      busy = false; render();
+    };
     const b = body.querySelector('[data-heal]');
     if (b) b.onclick = async () => {
       busy = true; render();

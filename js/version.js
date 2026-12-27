@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.62.3';
+export const VERSION = '0.63.0';
 
 export const CHANGES = [
+  { v: '0.63.0', date: '27 Dec 2026', notice: true, title: 'Healing skill', items: [
+    'Genin and above can now heal themselves at the Hospital by spending chakra. Healing is a skill with its own level (up to 20): each level makes every chakra point heal a little more, and every heal earns healing XP.',
+  ] },
   { v: '0.62.3', date: '26 Dec 2026', notice: false, title: 'Mending Light grows with mastery', items: [
     'Mending Light now heals more as you level it up: 8% more per jutsu level, so at level 10 it heals about 27% of max health instead of 16%.',
   ] },
