@@ -83,6 +83,10 @@ const takeErrs = (p) => { const e = p.errs.splice(0); return e; };
 
 // sign in as a guest ninja (new, or the saved one) and enter the village
 async function enterVillage(n, village = 'Hidden Pine') {
+  // the container's proxy sometimes drops a script or font download, so the game never starts: try the sign-in up to 3 times
+  let last; for (let a = 0; a < 3; a++) { try { return await enterVillageOnce(n, village); } catch (e) { last = e; await sleep(2000); } } throw last;
+}
+async function enterVillageOnce(n, village = 'Hidden Pine') {
   const p = n.page;
   await p.goto(URL_, { waitUntil: 'domcontentloaded' });
   const t0 = Date.now(); let tries = 0;
@@ -97,7 +101,7 @@ async function enterVillage(n, village = 'Hidden Pine') {
     if (await visible(p, '#guest') && tries++ < 3) { await p.click('#guest').catch(() => {}); await sleep(2000); continue; }
     await sleep(700);
   }
-  await p.waitForFunction(() => !!window.__game, null, { timeout: 5000 });
+  await p.waitForFunction(() => !!window.__game, null, { timeout: 8000 });
   await sleep(1500);
   await dismissPopups(p);
   await saveState(n);
