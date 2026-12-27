@@ -46,7 +46,7 @@ const results = []; // { size, stage, status: pass|fail|skip, note }
 const rec = (size, stage, status, note = '') => { results.push({ size, stage, status, note }); console.log(`${status.toUpperCase().padEnd(5)} [${size}] ${stage}${note ? ' - ' + note : ''}`); };
 const want = (s) => !ONLY || ONLY.includes(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const IGNORE_ERR = /play\.google\.com|turnstile|challenges\.cloudflare|googletagmanager|favicon|net::ERR_|Failed to load resource|accounts\.google|gsi/i;
+const IGNORE_ERR = /play\.google\.com|turnstile|challenges\.cloudflare|googletagmanager|favicon|net::ERR_|Failed to load resource|accounts\.google|gsi|Access to font at .https:\/\/cdn\.jsdelivr/i; // the font one is the test container proxy dropping the CORS header sometimes; the real server sends it
 
 // ---------- browser helpers ----------
 async function newNinjaPage(browser, size, key) {
