@@ -678,7 +678,7 @@ function healMastery(u, m) { const jl = (u.jl && u.jl[m.id || m.key]) || 1; retu
 export function levelNote(id, lv = 1) {
   const m = MOVES[id]; if (!m) return '';
   if (id === 'mendlight') { const pct = Math.round(m.heal * (1 + (lv - 1) * 0.08) * 100); return `Heals ${pct}% of your max health at Lv ${lv}, and more with every level (Lv 10: ${Math.round(m.heal * 1.72 * 100)}%).`; }
-  if (m.power) return `Hits ${Math.round((1 + lv * 0.08) / 1.08 * 100)}% as hard as at Lv 1 (Lv ${lv}). Every jutsu level adds about 8% power.`;
+  if (m.power) { const up = (l) => Math.round(((1 + l * 0.08) / 1.08 - 1) * 100); return `Grows about 8% stronger with every level: ${lv > 1 ? `+${up(lv)}% damage over Lv 1 now, ` : ''}+${up(10)}% at Lv 10.`; }
   return '';
 }
 // expected / rolled damage of move m from u to t
