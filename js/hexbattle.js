@@ -211,7 +211,7 @@ export function battleView(root, char, cfg) {
       const ok = m.target === 'enemy' ? (m.dash ? G.inRange(m, [p.c, p.r], [e.c, e.r]) : G.canHitFrom(eng, m, [p.c, p.r], [e.c, e.r])) : true;
       how = m.target === 'enemy' ? (ok ? `<b>Tap the enemy</b> to strike.` : G.inRange(m, [p.c, p.r], [e.c, e.r]) ? `<span class="bad">A rock blocks your line.</span> Move to get a clear shot.` : `<span class="bad">Out of range.</span> Move into the orange area first.`) : `<b>Tap a hex</b> in the orange area to aim.`;
     }
-    say(`<b>${esc(m.name)}</b> ${m.power ? `· Power ${m.power}` : ''} ${mtxt}<br><small>${esc(m.desc)}${effs ? ' · ' + effs : ''}</small>${m.target !== 'self' && m.target !== 'ally' ? preview({ ...m, id }, e) : ''}${how}${G.levelNote(id, p.jl[id] || 1) ? `<br><small>${esc(G.levelNote(id, p.jl[id] || 1))}</small>` : ''}`);
+    say(`<b>${esc(m.name)}</b> ${m.power ? `· Power ${m.power}` : ''}${G.levelNote(id, p.jl[id] || 1, true) ? ` <small>(${esc(G.levelNote(id, p.jl[id] || 1, true))})</small>` : ''} ${mtxt}<br><small>${esc(m.desc)}${effs ? ' · ' + effs : ''}</small>${m.target !== 'self' && m.target !== 'ally' ? preview({ ...m, id }, e) : ''}${how}`);
   }
   function pick(id) {
     if (busy || eng.side !== MY) return;

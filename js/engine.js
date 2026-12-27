@@ -675,8 +675,9 @@ export function pvpScale(level) {
 // v0.62.3: Mending Light heals more as its mastery level rises (+8% per level above 1, so +72% at the top level 10)
 function healMastery(u, m) { const jl = (u.jl && u.jl[m.id || m.key]) || 1; return u.npc || (m.id || m.key) !== 'mendlight' ? 1 : 1 + (jl - 1) * 0.08; }
 // v0.63.2: one line telling players that a jutsu gets stronger as it levels (words only, no numbers changed)
-export function levelNote(id, lv = 1) {
+export function levelNote(id, lv = 1, short = false) {
   const m = MOVES[id]; if (!m) return '';
+  if (short) return id === 'mendlight' ? `heals ${Math.round(m.heal * (1 + (lv - 1) * 0.08) * 100)}% at Lv ${lv}, +8% per level` : m.power ? `+8% per level` : '';
   if (id === 'mendlight') { const pct = Math.round(m.heal * (1 + (lv - 1) * 0.08) * 100); return `Heals ${pct}% of the target's max health at Lv ${lv}, and more with every level (Lv 10: ${Math.round(m.heal * 1.72 * 100)}%). Less in duels between ninjas.`; }
   if (m.power) { const up = (l) => Math.round(((1 + l * 0.08) / 1.08 - 1) * 100); return `Grows about 8% stronger with every level: ${lv > 1 ? `+${up(lv)}% damage over Lv 1 now, ` : ''}+${up(10)}% at Lv 10.`; }
   return '';
