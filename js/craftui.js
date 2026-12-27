@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
 // v0.63.2: crafting messages (trip back, gear ready, level up) wait while a fight or duel is on screen, then show once it ends
-const inFight = () => !!document.querySelector('.ov.battle');
+const inFight = () => !!document.querySelector('.ov.battle, .loadout-wrap, .sn-wrap');
 const heldToasts = []; let holdTimer = null;
 function crafted(msg, kind = 'ok') {
   if (!inFight()) { toast(msg, kind); return; }
@@ -18,7 +18,7 @@ function crafted(msg, kind = 'ok') {
   if (!holdTimer) holdTimer = setInterval(() => {
     if (inFight()) return;
     clearInterval(holdTimer); holdTimer = null;
-    heldToasts.splice(0).forEach(([m, k], i) => setTimeout(() => toast(m, k), i * 700));
+    heldToasts.splice(0).forEach(([m, k], i) => setTimeout(() => crafted(m, k), i * 700));
   }, 800);
 }
 const n = (x) => Number(x || 0).toLocaleString('en-GB');
