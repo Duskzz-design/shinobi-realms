@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.9';
+export const VERSION = '0.63.10';
 
 export const CHANGES = [
+  { v: '0.63.10', date: '27 Dec 2026', notice: false, title: 'Level-up refills everything', items: [
+    'Levelling up from a fight, lesson or the Endless Tower now refills your energy bar completely, even with a home (before it stopped at 100). Health, stamina and chakra refill too.',
+  ] },
   { v: '0.63.9', date: '27 Dec 2026', notice: false, title: 'Quieter fights, part 2', items: [
     'Crafting messages also wait on the war field and between exam rounds.',
   ] },
