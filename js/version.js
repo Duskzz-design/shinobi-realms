@@ -17,7 +17,7 @@ export const CHANGES = [
     'Healing a nearby ninja with chakra no longer fails oddly when two ninjas heal each other at the same moment, and a very small heal now always works.',
   ] },
   { v: '0.63.5', date: '27 Dec 2026', notice: false, title: 'Jutsu show that they grow with level', items: [
-    'The Train window and the fight info box now say that a jutsu gets stronger with every level (about 8% more power each), and Mending Light shows how much it heals at your level. No numbers changed.',
+    'The Train window and the fight info box now say that attack jutsu get stronger with every level (about 8% more power each), and Mending Light shows how much it heals at your level. No numbers changed.',
   ] },
   { v: '0.63.7', date: '27 Dec 2026', notice: false, title: 'Quieter fights', items: [
     'Crafting messages (trip finished, gear ready, crafting level up) now wait until your fight or duel is over instead of popping up in the middle of it.',
