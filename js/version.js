@@ -18,6 +18,7 @@ export const CHANGES = [
   ] },
   { v: '0.63.3', date: '27 Dec 2026', notice: false, title: 'Healing skill heals others', items: [
     'The Hospital healing skill now heals other ninjas of your village instead of yourself. You spend your own chakra, they get their health back, and you earn healing XP. Paying the Hospital in ryo still works for yourself.',
+  ] },
   { v: '0.63.1', date: '27 Dec 2026', notice: false, title: 'Healing skill fixes', items: [
     'You cannot heal yourself with chakra while in a duel or boss fight, and a very small heal no longer gives free healing XP.',
   ] },
