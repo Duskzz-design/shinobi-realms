@@ -346,7 +346,7 @@ async function stageHeal(browser, size) {
     await p.evaluate(() => window.__game.hospital()); await sleep(2500);
     const btn = p.locator('[data-patient]').first();
     await shot(p, `${size}-10-heal-before`);
-    if (!(await btn.count())) { rec(size, stage, 'skip', 'nobody hurt in the village to heal (the patient may have been unhurt)'); await closeAll(p); return; }
+    if (!(await btn.count())) { rec(size, stage, 'skip', 'nobody hurt in the village to heal (the patient may have been unhurt)'); await closeAll(p); await v.ctx.close().catch(() => {}); await n.ctx.close().catch(() => {}); return; }
     if (await p.locator('[data-selfheal]').count()) throw new Error('a "heal myself" button is still there');
     await btn.click(); await sleep(2000);
     const toast = await p.evaluate(() => (document.querySelector('.toast') || {}).textContent || '');

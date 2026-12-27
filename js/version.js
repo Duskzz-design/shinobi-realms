@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.5';
+export const VERSION = '0.63.6';
 
 export const CHANGES = [
+  { v: '0.63.6', date: '27 Dec 2026', notice: false, title: 'Healing skill fixes', items: [
+    'Healing a nearby ninja with chakra no longer fails oddly when two ninjas heal each other at the same moment, and a very small heal now always works.',
+  ] },
   { v: '0.63.5', date: '27 Dec 2026', notice: false, title: 'Jutsu show that they grow with level', items: [
     'The Train window and the fight info box now say that a jutsu gets stronger with every level (about 8% more power each), and Mending Light shows how much it heals at your level. No numbers changed.',
   ] },
