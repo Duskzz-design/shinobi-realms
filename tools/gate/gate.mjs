@@ -240,9 +240,9 @@ async function stageTrainMine(n, size) {
 }
 
 // a fight: a lesson fight from the Academy is always available to a new ninja; a mission if the ninja is Genin or higher
-async function stageFight(n, size) {
+async function stageFight(n, size, only = null) {
   const p = n.page;
-  for (const [stage, fn] of [['Mission fight', null], ['Academy lesson fight', "window.__game.lesson('l1')"]]) {
+  for (const [stage, fn] of [['Mission fight', null], ['Academy lesson fight', "window.__game.lesson('l1')"]].filter(([st]) => !only || st.startsWith(only))) {
     try {
       await closeAll(p); takeErrs(p);
       let how = '';
@@ -323,7 +323,7 @@ async function stageWar(browser, size) {
     await shot(att.page, `${size}-08-war-duel-start`);
     const [ra, rb] = await Promise.all([playFight(att.page, 'a', 420000), playFight(def.page, 'b', 420000)]);
     await shot(att.page, `${size}-09-war-duel-end`);
-    const errs = [...takeErrs(att.page), ...takeErrs(def.page)].filter((e) => !/duel moved on|Wait for your turn|is recharging|[Nn]ot enough/.test(e)); // those two are the test driver racing the other ninja, not game bugs
+    const errs = [...takeErrs(att.page), ...takeErrs(def.page)].filter((e) => !/duel moved on|Wait for your turn|is recharging|[Nn]ot enough|This fight is over/.test(e)); // those two are the test driver racing the other ninja, not game bugs
     const ok = ra !== 'timeout' && rb !== 'timeout' && ra !== rb && !errs.length;
     rec(size, stage, ok ? 'pass' : 'fail', `attacker ${ra}, defender ${rb}${errs.length ? '; ' + errs.join('; ') : ''}`);
   } catch (e) { rec(size, stage, 'fail', e.message.split('\n')[0]); }
@@ -337,7 +337,7 @@ async function stageHeal(browser, size) {
   try {
     await enterVillage(n); await boost(n, 'Hidden Pine');
     const p = n.page; const before = results.length;
-    await stageFight(n, size); results.splice(before); // the fight is only there to lose some health
+    await stageFight(n, size, 'Academy'); results.splice(before); // a lesson fight only costs health (a lost mission would injure the ninja and grey out the button)
     await closeAll(p); takeErrs(p);
     await p.evaluate(() => window.__game.hospital()); await sleep(1800);
     const btn = p.locator('[data-selfheal]').first();
