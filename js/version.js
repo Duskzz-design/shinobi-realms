@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.3';
+export const VERSION = '0.63.4';
 
 export const CHANGES = [
+  { v: '0.63.4', date: '27 Dec 2026', notice: false, title: 'Quieter fights', items: [
+    'Crafting messages (trip finished, gear ready, crafting level up) now wait until your fight or duel is over instead of popping up in the middle of it.',
+  ] },
   { v: '0.63.3', date: '27 Dec 2026', notice: false, title: 'Healing skill heals others', items: [
     'The Hospital healing skill now heals other ninjas of your village instead of yourself. You spend your own chakra, they get their health back, and you earn healing XP. Paying the Hospital in ryo still works for yourself.',
   { v: '0.63.2', date: '27 Dec 2026', notice: false, title: 'Jutsu show that they grow with level', items: [

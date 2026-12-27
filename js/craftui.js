@@ -9,6 +9,18 @@ import { gearLine } from './shop.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
+// v0.63.2: crafting messages (trip back, gear ready, level up) wait while a fight or duel is on screen, then show once it ends
+const inFight = () => !!document.querySelector('.ov.battle');
+const heldToasts = []; let holdTimer = null;
+function crafted(msg, kind = 'ok') {
+  if (!inFight()) { toast(msg, kind); return; }
+  heldToasts.push([msg, kind]);
+  if (!holdTimer) holdTimer = setInterval(() => {
+    if (inFight()) return;
+    clearInterval(holdTimer); holdTimer = null;
+    heldToasts.splice(0).forEach(([m, k], i) => setTimeout(() => toast(m, k), i * 700));
+  }, 800);
+}
 const n = (x) => Number(x || 0).toLocaleString('en-GB');
 const RANKS = G.RANKS;
 const ri = (char) => Math.max(0, RANKS.indexOf(char.rank));
@@ -157,12 +169,12 @@ export function openForge(root, char, { onChange, startTab = 'items' } = {}) {
 // what a server reply means, as a toast
 export function report(r) {
   if (!r) return;
-  if (r.gathered) toast(`${r.rare ? '💎 Rare find! ' : r.reduced ? '' : '🎒 '}Back from the ${r.area}: ${listMats(r.gathered)}${r.reduced ? ' (daily trips used up: 20%)' : ''}.`, 'ok');
-  if (r.tool_up) toast(`${CR.TOOLS[r.tool_up.spot]?.icon || '🛠️'} Your ${CR.TOOLS[r.tool_up.spot]?.name || 'tool'} is now level ${r.tool_up.level}.`, 'ok');
-  if (r.order_done) toast(`📜 Order filled: +${n(r.order_done.ryo)} ryo.`, 'ok');
-  if (r.made) toast(`Made ${r.made.qty} ${G.ITEMS[r.made.id]?.name || r.made.id}.`, 'ok');
-  if (r.forged) toast(`🔨 Your ${G.GEAR[r.forged]?.name || r.forged} is ready. Wear it from Equipment.`, 'ok');
-  if (r.craft_up) setTimeout(() => toast(`⬆ Crafting level ${craftInfo(r).level}! New recipes may be open at the Forge.`, 'ok'), 600);
+  if (r.gathered) crafted(`${r.rare ? '💎 Rare find! ' : r.reduced ? '' : '🎒 '}Back from the ${r.area}: ${listMats(r.gathered)}${r.reduced ? ' (daily trips used up: 20%)' : ''}.`, 'ok');
+  if (r.tool_up) crafted(`${CR.TOOLS[r.tool_up.spot]?.icon || '🛠️'} Your ${CR.TOOLS[r.tool_up.spot]?.name || 'tool'} is now level ${r.tool_up.level}.`, 'ok');
+  if (r.order_done) crafted(`📜 Order filled: +${n(r.order_done.ryo)} ryo.`, 'ok');
+  if (r.made) crafted(`Made ${r.made.qty} ${G.ITEMS[r.made.id]?.name || r.made.id}.`, 'ok');
+  if (r.forged) crafted(`🔨 Your ${G.GEAR[r.forged]?.name || r.forged} is ready. Wear it from Equipment.`, 'ok');
+  if (r.craft_up) setTimeout(() => crafted(`⬆ Crafting level ${craftInfo(r).level}! New recipes may be open at the Forge.`, 'ok'), 600);
 }
 
 // HUD chip + automatic collection of finished trips and gear
