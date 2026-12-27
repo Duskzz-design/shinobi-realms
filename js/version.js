@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.7';
+export const VERSION = '0.63.8';
 
 export const CHANGES = [
+  { v: '0.63.8', date: '27 Dec 2026', notice: false, title: 'Healing list skips fighters', items: [
+    'The Hospital list of ninjas you can heal with chakra no longer shows ninjas who are in the middle of a fight.',
+  ] },
   { v: '0.63.6', date: '27 Dec 2026', notice: false, title: 'Healing skill fixes', items: [
     'Healing a nearby ninja with chakra no longer fails oddly when two ninjas heal each other at the same moment, and a very small heal now always works.',
   ] },

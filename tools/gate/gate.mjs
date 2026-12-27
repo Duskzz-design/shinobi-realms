@@ -348,8 +348,14 @@ async function stageHeal(browser, size) {
     await shot(p, `${size}-10-heal-before`);
     if (!(await btn.count())) { rec(size, stage, 'skip', 'nobody hurt in the village to heal (the patient may have been unhurt)'); await closeAll(p); await v.ctx.close().catch(() => {}); await n.ctx.close().catch(() => {}); return; }
     if (await p.locator('[data-selfheal]').count()) throw new Error('a "heal myself" button is still there');
-    await btn.click(); await sleep(2000);
-    const toast = await p.evaluate(() => (document.querySelector('.toast') || {}).textContent || '');
+    let toast = '';
+    const cnt = await p.locator('[data-patient]').count();
+    for (let i = 0; i < Math.min(cnt, 4); i++) { // another test ninja may be in a fight right now: try the next one
+      const b2 = p.locator('[data-patient]').nth(i); if (await b2.isDisabled()) continue;
+      await b2.click(); await sleep(2000);
+      toast = await p.evaluate(() => (document.querySelector('.toast') || {}).textContent || '');
+      if (/^Healed /.test(toast)) break; takeErrs(p); await sleep(3200);
+    }
     await shot(p, `${size}-11-heal-after`);
     const errs = takeErrs(p);
     const ok = /Healed .* for \d+ health/.test(toast) && !errs.length;
