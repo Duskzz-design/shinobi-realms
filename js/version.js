@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.8';
+export const VERSION = '0.63.9';
 
 export const CHANGES = [
+  { v: '0.63.9', date: '27 Dec 2026', notice: false, title: 'Quieter fights, part 2', items: [
+    'Crafting messages also wait on the war field and between exam rounds.',
+  ] },
   { v: '0.63.8', date: '27 Dec 2026', notice: false, title: 'Healing list skips fighters', items: [
     'The Hospital list of ninjas you can heal with chakra no longer shows ninjas who are in the middle of a fight.',
   ] },

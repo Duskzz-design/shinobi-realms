@@ -10,7 +10,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 function toast(msg, kind = 'err') { const t = h(`<div class="toast ${kind}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
 // v0.63.2: crafting messages (trip back, gear ready, level up) wait while a fight or duel is on screen, then show once it ends
-const inFight = () => !!document.querySelector('.ov.battle, .loadout-wrap, .sn-wrap');
+const FIGHT_SEL = '.ov.battle, .ov.wfield, .loadout-wrap, .sn-wrap';
+let lastFight = 0;
+const seeFight = () => { if (document.querySelector(FIGHT_SEL)) lastFight = Date.now(); };
+new MutationObserver(seeFight).observe(document.documentElement, { childList: true, subtree: true });
+// also true for 4 s after a fight screen goes (between exam rounds the screen is briefly gone)
+const inFight = () => { seeFight(); return Date.now() - lastFight < 4000; };
 const heldToasts = []; let holdTimer = null;
 function crafted(msg, kind = 'ok') {
   if (!inFight()) { toast(msg, kind); return; }
