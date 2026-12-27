@@ -166,7 +166,7 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
         const rng = m.target === 'self' ? 'Self' : m.target === 'ally' ? `You or an ally, range ${m.range[1]}` : m.range[1] === 0 ? 'Around you' : `Range ${m.range[0]}-${m.range[1]}`;
         const effs = m.effects.map((x) => G.STATUS[x.k].icon).join('');
         return `<div class="tst jt ${locked ? 'locked' : ''}"><div class="tinfo"><b>${locked ? '🔒 ' : ''}${m.element ? EI[m.element].icon + ' ' : ''}${esc(m.name)} ${locked ? '' : `<span>Lv ${j.level}</span>`}</b>
-          <small>${TIER[m.tier]} · ${m.ap} AP · ${rng}${m.aoe ? ' · Area' : ''}${m.power ? ' · Power ' + m.power : ''} · ${cost(m)} ${effs}</small><small>${esc(m.desc)}</small>
+          <small>${TIER[m.tier]} · ${m.ap} AP · ${rng}${m.aoe ? ' · Area' : ''}${m.power ? ' · Power ' + m.power : ''} · ${cost(m)} ${effs}</small><small>${esc(m.desc)}</small>${locked || !G.levelNote(id, j.level) ? '' : `<small class="nx">${esc(G.levelNote(id, j.level))}</small>`}
           ${locked ? `<small class="nx">Unlocks at ${RANKS[m.tier]} rank</small>` : `<div class="mini"><i style="width:${maxed ? 100 : 100 * j.xp / j.next}%;background:${st.color}"></i></div>
           <small class="nx">${maxed ? 'Mastered' : `${j.xp} / ${j.next} XP to level ${j.level + 1}`}</small>`}</div>
           ${locked ? '' : `<div class="tbtns"><button class="btn small primary" data-j="${id}" data-n="1" ${maxed || e < 10 || busy ? 'disabled' : ''}>${maxed ? 'Mastered' : 'Train<br><small>⚡10</small>'}</button>

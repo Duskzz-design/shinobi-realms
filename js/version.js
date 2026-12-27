@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.1';
+export const VERSION = '0.63.2';
 
 export const CHANGES = [
+  { v: '0.63.2', date: '27 Dec 2026', notice: false, title: 'Jutsu show that they grow with level', items: [
+    'The Train window and the fight info box now say that a jutsu gets stronger with every level (about 8% more power each), and Mending Light shows how much it heals at your level. No numbers changed.',
+  ] },
   { v: '0.63.1', date: '27 Dec 2026', notice: false, title: 'Healing skill fixes', items: [
     'You cannot heal yourself with chakra while in a duel or boss fight, and a very small heal no longer gives free healing XP.',
   ] },
