@@ -336,12 +336,21 @@ async function stageHeal(browser, size) {
   const n = await newNinjaPage(browser, size, 'heal');
   try {
     await enterVillage(n); await boost(n, 'Hidden Pine');
-    const p = n.page; const before = results.length;
-    await stageFight(n, size, 'Academy'); results.splice(before); // a lesson fight only costs health (a lost mission would injure the ninja and grey out the button)
-    await closeAll(p); takeErrs(p);
-    await p.evaluate(() => window.__game.hospital()); await sleep(1800);
-    const btn = p.locator('[data-selfheal]').first();
-    if (!(await btn.count())) throw new Error('no healing skill card in the Hospital');
+    const p = n.page;
+    let btn = null;
+    // a mission fight costs health; if it was lost the ninja is injured and the button is greyed out, so pay the Hospital and try again (up to 3 times)
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const before = results.length;
+      await stageFight(n, size, 'Mission'); results.splice(before);
+      await closeAll(p); takeErrs(p);
+      await p.evaluate(() => window.__game.hospital()); await sleep(1800);
+      btn = p.locator('[data-selfheal]').first();
+      if (!(await btn.count())) throw new Error('no healing skill card in the Hospital');
+      if (!(await btn.isDisabled())) break;
+      await closeAll(p);
+      await p.evaluate(async () => { const tag = (document.querySelector('script[type=module]').src.match(/\?v=([^&]+)/) || [])[1]; const m = await import('/js/net.js?v=' + tag); await m.client().rpc('hospital_heal', {}); }).catch(() => {});
+      await p.evaluate(() => window.__game.char && 0); await enterVillage(n);
+    }
     await shot(p, `${size}-10-heal-before`);
     if (await btn.isDisabled()) { rec(size, stage, 'skip', 'ninja was not hurt after the fight, button correctly disabled'); await closeAll(p); await n.ctx.close(); return; }
     await btn.click(); await sleep(2000);
