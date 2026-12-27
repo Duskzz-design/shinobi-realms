@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.10';
+export const VERSION = '0.63.11';
 
 export const CHANGES = [
+  { v: '0.63.11', date: '27 Dec 2026', notice: false, title: 'Trial ninjas no longer refill energy for free', items: [
+    'Free-trial ninjas held at level 3 no longer get a full energy bar on every training click. Real level-ups still refill everything.',
+  ] },
   { v: '0.63.10', date: '27 Dec 2026', notice: false, title: 'Level-up refills everything', items: [
     'Levelling up from a fight, lesson or the Endless Tower now refills your energy bar completely, even with a home (before it stopped at 100). Health, stamina and chakra refill too.',
   ] },
