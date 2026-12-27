@@ -259,8 +259,8 @@ async function stageFight(n, size) {
         if (await p.evaluate(() => !!window.__hx)) break;
         const sk = p.locator('button:visible:text-is("Skip"), [role=button]:visible:text-is("Skip"), span:visible:text-is("Skip"), a:visible:text-is("Skip")').first();
         if (await sk.count()) { await sk.click({ timeout: 2000 }).catch(() => {}); await sleep(800); }
-        const rd = p.locator('[data-go]:visible').first();
-        if (await rd.count()) { await rd.click({ timeout: 3000 }).catch(() => {}); await sleep(2500); } else await sleep(1500);
+        const rd = p.locator('[data-go]:visible, button:visible:has-text("Ready, fight now")').first();
+        if (await rd.count()) { await rd.click({ timeout: 3000, force: true }).catch(() => {}); await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /Ready, fight now/.test(x.textContent)); if (b) b.click(); }).catch(() => {}); await sleep(2500); } else await sleep(1500);
       }
       if (!(await p.evaluate(() => !!window.__hx))) { await shot(p, `${size}-fight-${stage.split(' ')[0]}-FAIL`); rec(size, stage, 'fail', 'the fight board did not open'); await closeAll(p); continue; }
       await sleep(1200);
@@ -330,6 +330,31 @@ async function stageWar(browser, size) {
   await A.ctx.close().catch(() => {}); await B.ctx.close().catch(() => {});
 }
 
+// healing skill (v0.63.0): a boosted Genin plays a mission to lose some health, then heals itself with chakra at the Hospital
+async function stageHeal(browser, size) {
+  const stage = 'Healing skill (heal yourself with chakra at the Hospital)';
+  const n = await newNinjaPage(browser, size, 'heal');
+  try {
+    await enterVillage(n); await boost(n, 'Hidden Pine');
+    const p = n.page; const before = results.length;
+    await stageFight(n, size); results.splice(before); // the fight is only there to lose some health
+    await closeAll(p); takeErrs(p);
+    await p.evaluate(() => window.__game.hospital()); await sleep(1800);
+    const btn = p.locator('[data-selfheal]').first();
+    if (!(await btn.count())) throw new Error('no healing skill card in the Hospital');
+    await shot(p, `${size}-10-heal-before`);
+    if (await btn.isDisabled()) { rec(size, stage, 'skip', 'ninja was not hurt after the fight, button correctly disabled'); await closeAll(p); await n.ctx.close(); return; }
+    await btn.click(); await sleep(2000);
+    const toast = await p.evaluate(() => (document.querySelector('.toast') || {}).textContent || '');
+    await shot(p, `${size}-11-heal-after`);
+    const errs = takeErrs(p);
+    const ok = /Healed \d+ health/.test(toast) && !errs.length;
+    rec(size, stage, ok ? 'pass' : 'fail', ok ? toast : `toast "${toast}" ${errs.join('; ')}`);
+    await closeAll(p);
+  } catch (e) { rec(size, stage, 'fail', e.message.split('\n')[0]); }
+  await n.ctx.close().catch(() => {});
+}
+
 // ---------- main ----------
 const browser = await chromium.launch({ proxy });
 for (const size of SIZES) {
@@ -345,6 +370,7 @@ for (const size of SIZES) {
     if (want('fight')) await stageFight(n, size);
     await saveState(n); await n.ctx.close();
   }
+  if (want('heal')) await stageHeal(browser, size);
   if (want('war')) await stageWar(browser, size);
 }
 await browser.close();

@@ -41,7 +41,7 @@ export function openHospital(root, char, onChange) {
     const hurt2 = hpFrac(char) < 0.995, canUse = hurt2 && !injuredLeft(char) && !busy;
     return `<div class="hp-friends hp-skill"><h4>🩹 Healing skill · level ${lvl}${lvl >= 20 ? ' (top)' : ''}</h4>
       <div title="Healing XP" style="height:8px;border-radius:4px;background:#0006;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;background:#5fd38d;width:${need ? Math.min(100, Math.round(xp / need * 100)) : 100}%"></i></div>
-      <p class="sub">${need ? `${n(xp)} / ${n(need)} XP to the next level. ` : ''}Each chakra point heals you ${per} health. One go spends up to a quarter of your chakra. You can still earn ${n(char.heal_left_today ?? 300)} healing XP today.</p>
+      <p class="sub">${need ? `${n(xp)} / ${n(need)} XP to the next level. ` : ''}Each chakra point heals you ${per} health. One go spends up to a quarter of your chakra. ${lvl >= 20 ? '' : `You can still earn ${n(char.heal_left_today ?? 300)} healing XP today.`}</p>
       <button class="btn" data-selfheal ${canUse ? '' : 'disabled'}>Heal myself with chakra</button>
       <p class="sub">${injuredLeft(char) ? 'You are too injured to focus: rest or pay for a heal.' : !hurt2 ? 'You are in good health.' : ''}</p></div>`;
   };
@@ -64,7 +64,7 @@ export function openHospital(root, char, onChange) {
     const sb2 = body.querySelector('[data-selfheal]');
     if (sb2) sb2.onclick = async () => {
       busy = true; render();
-      try { const me = await net.healSelf(); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`Healed ${n(me.healed_hp)} health for ${n(me.spent_chakra)} chakra. +${n(me.heal_gain)} healing XP${me.heal_levelled ? ` · Healing level ${me.heal_level}!` : ''}`, 'ok'); onChange && onChange(); }
+      try { const me = await net.healSelf(); Object.assign(char, me, { _loadedAt: Date.now() }); toast(`Healed ${n(me.healed_hp)} health for ${n(me.spent_chakra)} chakra. ${me.heal_gain ? ` +${n(me.heal_gain)} healing XP` : ''}${me.heal_levelled ? ` · Healing level ${me.heal_level}!` : ''}`, 'ok'); onChange && onChange(); }
       catch (e) { toast(e.message); }
       busy = false; render();
     };
