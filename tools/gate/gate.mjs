@@ -330,38 +330,33 @@ async function stageWar(browser, size) {
   await A.ctx.close().catch(() => {}); await B.ctx.close().catch(() => {});
 }
 
-// healing skill (v0.63.0): a boosted Genin plays a mission to lose some health, then heals itself with chakra at the Hospital
+// healing skill (v0.63.2): a hurt ninja of the village (loses health in a mission fight) is healed with chakra by a second Genin of the same village at the Hospital
 async function stageHeal(browser, size) {
-  const stage = 'Healing skill (heal yourself with chakra at the Hospital)';
-  const n = await newNinjaPage(browser, size, 'heal');
+  const stage = 'Healing skill (heal another ninja of the village with chakra)';
+  const v = await newNinjaPage(browser, size, 'patient');
+  const n = await newNinjaPage(browser, size, 'healer');
   try {
+    await enterVillage(v); await boost(v, 'Hidden Pine');
     await enterVillage(n); await boost(n, 'Hidden Pine');
+    const vp = v.page;
+    const before = results.length;
+    await stageFight(v, size, 'Mission'); results.splice(before);
+    await closeAll(vp); takeErrs(vp);
     const p = n.page;
-    let btn = null;
-    // a mission fight costs health; if it was lost the ninja is injured and the button is greyed out, so pay the Hospital and try again (up to 3 times)
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const before = results.length;
-      await stageFight(n, size, 'Mission'); results.splice(before);
-      await closeAll(p); takeErrs(p);
-      await p.evaluate(() => window.__game.hospital()); await sleep(1800);
-      btn = p.locator('[data-selfheal]').first();
-      if (!(await btn.count())) throw new Error('no healing skill card in the Hospital');
-      if (!(await btn.isDisabled())) break;
-      await closeAll(p);
-      await p.evaluate(async () => { const tag = (document.querySelector('script[type=module]').src.match(/\?v=([^&]+)/) || [])[1]; const m = await import('/js/net.js?v=' + tag); await m.client().rpc('hospital_heal', {}); }).catch(() => {});
-      await p.evaluate(() => window.__game.char && 0); await enterVillage(n);
-    }
+    await p.evaluate(() => window.__game.hospital()); await sleep(2500);
+    const btn = p.locator('[data-patient]').first();
     await shot(p, `${size}-10-heal-before`);
-    if (await btn.isDisabled()) { rec(size, stage, 'skip', 'ninja was not hurt after the fight, button correctly disabled'); await closeAll(p); await n.ctx.close(); return; }
+    if (!(await btn.count())) { rec(size, stage, 'skip', 'nobody hurt in the village to heal (the patient may have been unhurt)'); await closeAll(p); return; }
+    if (await p.locator('[data-selfheal]').count()) throw new Error('a "heal myself" button is still there');
     await btn.click(); await sleep(2000);
     const toast = await p.evaluate(() => (document.querySelector('.toast') || {}).textContent || '');
     await shot(p, `${size}-11-heal-after`);
     const errs = takeErrs(p);
-    const ok = /Healed \d+ health/.test(toast) && !errs.length;
+    const ok = /Healed .* for \d+ health/.test(toast) && !errs.length;
     rec(size, stage, ok ? 'pass' : 'fail', ok ? toast : `toast "${toast}" ${errs.join('; ')}`);
     await closeAll(p);
   } catch (e) { rec(size, stage, 'fail', e.message.split('\n')[0]); }
-  await n.ctx.close().catch(() => {});
+  await v.ctx.close().catch(() => {}); await n.ctx.close().catch(() => {});
 }
 
 // ---------- main ----------
