@@ -179,7 +179,8 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
       <p class="sub">${c.xp} / ${need} XP · 💰 ${c.ryo} ryo · 🏆 ${c.arena_points || 0} Arena</p>
       <div class="pools"><span>❤️ <b>${c.hp_max}</b> HP</span><span>💪 <b>${c.stamina_max}</b> Stamina</span><span>💧 <b>${c.chakra_max}</b> Chakra</span></div>
       <div class="energy"><b>⚡ Energy ${e} / ${c.energy_max}</b><div class="ebar"><i style="width:${Math.round(100 * e / (c.energy_max || 100))}%"></i></div>
-        <small class="txp">⭐ Each training gives <b>+${(c.training_xp || G.trainingXp(c.level)).toLocaleString('en-GB')} XP</b> (10 energy). Training is the main way to level up.</small>
+        <small class="txp">⭐ Each training gives <b>+${((c.training_xp || G.trainingXp(c.level)) * (c.focus_left > 0 ? 4 : 1)).toLocaleString('en-GB')} XP</b> (10 energy).${c.focus_left != null ? '' : ' Training is the main way to level up.'}</small>
+        ${c.focus_left != null ? `<small class="txp focus">🎯 Focused training: <b>${c.focus_left}</b> ${c.focus_left === 1 ? 'session' : 'sessions'} left today at 4× XP. Missions, quests and fights level you up fastest now.</small>` : ''}
         <small>${e >= c.energy_max ? 'Full! Spend it on training.' : `+1 every ${c.energy_regen_sec}s · full in ${fmt(Math.ceil((c.energy_max - e) * c.energy_regen_sec))}`}</small>
         ${c.arena_bonus ? `<small class="ebonus">🏆 Arena bonus: refilling ${c.arena_bonus.mult}× faster today (#${c.arena_bonus.place} yesterday)</small>` : ''}</div>
       <div class="ttabs"><button data-tab="stats" class="${tab === 'stats' ? 'on' : ''}">General stats</button><button data-tab="jutsu" class="${tab === 'jutsu' ? 'on' : ''}">Jutsu</button></div>
@@ -201,7 +202,7 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
     if (busy) return; busy = true; render();
     try {
       const r = await fn(); r._loadedAt = Date.now(); setChar(r);
-      const x = r.xp_gain && r.xp_gain.xp ? ` +${r.xp_gain.xp.toLocaleString('en-GB')} XP${r.xp_gain.leveled ? ` · ⬆ Level ${r.xp_gain.level}! Energy refilled.` : r.xp_gain.capped ? ' (level cap: take your rank exam)' : ''}` : '';
+      const x = r.xp_gain && r.xp_gain.xp ? ` +${r.xp_gain.xp.toLocaleString('en-GB')} XP${r.xp_gain.leveled ? ` · ⬆ Level ${r.xp_gain.level}! Energy refilled.` : r.xp_gain.capped ? ' (level cap: take your rank exam)' : ''}${r.focused ? ' · 🎯 focused ×4' : ''}` : '';
       toast(msg(r) + x, 'ok');
     } catch (e) { toast(e.message); }
     busy = false; render();

@@ -66,7 +66,7 @@ export function enrich(c) {
   c.jutsu = c.jutsu || {};
   for (const k in c.jutsu) c.jutsu[k].next = jnext(c.jutsu[k].level, k);
   const bonus = new URLSearchParams(location.search).has('bonus') ? { place: 1, mult: 1.5 } : null;
-  return { ...c, energy, energy_max: ecap, energy_regen_sec: +(9 / ((bonus ? 1.5 : 1) * (c.asleep_since && c.home ? 1 + 0.2 * c.home : 1))).toFixed(2), home_regen: 1, sleep_mult: c.home ? +(1 + 0.2 * c.home).toFixed(1) : 1, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
+  return { ...c, focus_left: c.rank === 'Chunin' ? Math.max(0, 20 - (c.focus_day === new Date().toDateString() ? (c.focus_used || 0) : 0)) : null, energy, energy_max: ecap, energy_regen_sec: +(9 / ((bonus ? 1.5 : 1) * (c.asleep_since && c.home ? 1 + 0.2 * c.home : 1))).toFixed(2), home_regen: 1, sleep_mult: c.home ? +(1 + 0.2 * c.home).toFixed(1) : 1, arena_bonus: bonus, hp_max: 80 + c.level * 10 + c.strength * 4 + c.willpower,
     stamina_max: 40 + c.level * 3 + c.strength * 2 + c.agility * 2, chakra_max: 40 + c.level * 3 + c.intelligence * 2 + c.willpower * 2,
     craft: CR.craftLevel(c.craft_xp || 0), materials: c.materials || {}, gather_today: c.gather_day === new Date().toDateString() ? c.gather_trips || 0 : 0, gather_limit: CR.TRIPS_PER_DAY,
     stat_cap: SCAP[ri], level_cap: LCAP[ri], rank_index: ri, train_energy: 10, train_prog: c.train_prog || {}, injured_secs: Math.max(0, Math.ceil(((c.injured_until || 0) - Date.now()) / 1000)), _loadedAt: Date.now(),
@@ -114,6 +114,13 @@ function mockGrantXp(c, xp) {
   if (c.level > lv0) { c.energy = 100 + 10 * (c.home | 0); c.energy_at = Date.now(); }
   return { xp, leveled: c.level - lv0, level: c.level, capped: c.level >= cap, double: mockXpMult(c) > 1 };
 }
+// Focused Training (Chunin, first 20 sessions a day at 4x XP), same as the database
+function mockFocus(c, k) {
+  if (c.rank !== 'Chunin' || k < 1) return 0;
+  const today = new Date().toDateString();
+  if (c.focus_day !== today) { c.focus_day = today; c.focus_used = 0; }
+  const f = Math.min(k, Math.max(0, 20 - c.focus_used)); c.focus_used += f; return f;
+}
 export function trainStat(c, s, times = 1) {
   if ((c.injured_until || 0) > Date.now()) throw new Error(`You are in the Hospital recovering (${Math.ceil((c.injured_until - Date.now()) / 60e3)} min left). Rest, or pay to heal before training.`);
   const x = enrich(c); if (c[s] >= x.stat_cap) throw new Error('That stat is at the cap for your rank. Rank up to train further.');
@@ -122,8 +129,9 @@ export function trainStat(c, s, times = 1) {
   for (let i = 0; i < n && c[s] < x.stat_cap; i++) { prog += 10; used++; if (prog >= pointCost(c[s])) { prog -= pointCost(c[s]); c[s]++; gained++; } }
   if (c[s] >= x.stat_cap) prog = 0;
   c.train_prog[s] = prog; c.energy = e - used * 10; c.energy_at = Date.now();
-  const xg = mockGrantXp(c, used * G.trainingXp(c.level));
-  return { ...enrich(c), gained, xp_gain: xg };
+  const f = mockFocus(c, used);
+  const xg = mockGrantXp(c, (used + 3 * f) * G.trainingXp(c.level));
+  return { ...enrich(c), gained, xp_gain: xg, focused: f };
 }
 export function trainElement(c, el, times = 1) {
   const x = enrich(c); if (x.rank_index < 2) throw new Error('You can learn a second element once you are a Chunin.');

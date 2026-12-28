@@ -4,9 +4,13 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.63.11';
+export const VERSION = '0.64.0';
 
 export const CHANGES = [
+  { v: '0.64.0', date: '28 Dec 2026', notice: false, title: 'Focused training for Chunin', items: [
+    'Chunin: your first 20 trainings each day now give 4x XP, so the mid-game levels come at a better pace. The Train screen shows how many focused sessions are left. Stats and jutsu progress are unchanged.',
+    'The Train screen no longer says training is the main way to level up once you are a Chunin.',
+  ] },
   { v: '0.63.11', date: '27 Dec 2026', notice: false, title: 'Trial ninjas no longer refill energy for free', items: [
     'Free-trial ninjas held at level 3 no longer get a full energy bar on every training click. Real level-ups still refill everything.',
   ] },
