@@ -142,7 +142,7 @@ export function trainElement(c, el, times = 1) {
   if (prog >= 1000) { c.element2 = el; c.element2_prog = 0; } else c.element2_prog = prog;
   return { ...enrich(c), element_learned: !!c.element2 };
 }
-export function trainJutsu(c, id, times = 1) { const x = enrich(c); if (!G.knownMoves({ rankIndex: x.rank_index, elements: [c.element, c.element2].filter(Boolean), bloodline: c.bloodline }).includes(id)) throw new Error('You cannot learn that jutsu yet.'); const n = takeEnergy(c, times); const g = gain(c, id, n * 4); return { ...enrich(c), trained: g }; }
+export function trainJutsu(c, id, times = 1) { const x = enrich(c); if (!G.knownMoves({ rankIndex: x.rank_index, elements: [c.element, c.element2].filter(Boolean), bloodline: c.bloodline }).includes(id)) throw new Error('You cannot learn that jutsu yet.'); const n = takeEnergy(c, times); const g = gain(c, id, n * 4); const f = mockFocus(c, n); const xg = mockGrantXp(c, (n + 3 * f) * G.trainingXp(c.level)); return { ...enrich(c), trained: g, xp_gain: xg, focused: f }; }
 
 function hexInit(c, b) {
   const jl = {}; for (const k in c.jutsu || {}) jl[k] = c.jutsu[k].level;

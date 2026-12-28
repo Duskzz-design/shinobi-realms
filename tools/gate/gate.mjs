@@ -297,13 +297,13 @@ async function stageFight(n, size, only = null) {
 }
 
 // test-only helper (see docs/CHECK-GATE.md): raises a "Gate…" test ninja to Genin level 10 so it may duel; then reloads the village
-async function boost(n, village) {
-  const r = await n.page.evaluate(async () => {
+async function boost(n, village, rank = 'Genin', level = 10) {
+  const r = await n.page.evaluate(async ([rank, level]) => {
     const tag = (document.querySelector('script[type=module]').src.match(/\?v=([^&]+)/) || [])[1];
     const m = await import('/js/net.js?v=' + tag);
-    const { error } = await m.client().rpc('gate_boost', { p_rank: 'Genin', p_level: 10 });
+    const { error } = await m.client().rpc('gate_boost', { p_rank: rank, p_level: level });
     return error ? error.message : 'ok';
-  }).catch((e) => e.message);
+  }, [rank, level]).catch((e) => e.message);
   if (r !== 'ok') throw new Error('could not raise the test ninja to Genin: ' + r);
   await enterVillage(n, village);
 }
@@ -382,6 +382,31 @@ async function stageHeal(browser, size) {
   await v.ctx.close().catch(() => {}); await n.ctx.close().catch(() => {});
 }
 
+// Focused Training (v0.64.0): a Chunin's first 20 trainings a day give 4x XP; the Train window says how many are left
+async function stageFocus(browser, size) {
+  const stage = 'Focused training (Chunin, 4x XP)';
+  const n = await newNinjaPage(browser, size, 'focus');
+  try {
+    await enterVillage(n); await boost(n, 'Hidden Pine', 'Chunin', 16);
+    const p = n.page; await sleep(3500);
+    for (let i = 0; i < 3; i++) { const ok = p.getByRole('button', { name: 'OK', exact: true }).locator('visible=true').first(); if (await ok.count()) { await ok.click().catch(() => {}); await sleep(800); } }
+    await closeAll(p); takeErrs(p);
+    await p.locator('#trainBtn').click({ timeout: 4000 }); await sleep(2000);
+    const before = await p.evaluate(() => (document.querySelector('.txp.focus')?.innerText || ''));
+    await shot(p, `${size}-12-focus-before`);
+    await p.locator('[data-s="strength"][data-n="99"]').click({ timeout: 4000 }); await sleep(2500);
+    const toast = await p.evaluate(() => [...document.querySelectorAll('.toast, #toast, .toasts *')].map((e) => e.innerText).join(' '));
+    const after = await p.evaluate(() => (document.querySelector('.txp.focus')?.innerText || ''));
+    await shot(p, `${size}-13-focus-after`);
+    const errs = takeErrs(p);
+    const b = +(before.match(/(\d+) session/) || [])[1], a = +(after.match(/(\d+) session/) || [])[1];
+    const ok = b === 20 && a < b && /focused/i.test(toast) && !errs.length;
+    rec(size, stage, ok ? 'pass' : 'fail', ok ? `${b} sessions left before, ${a} after; ${toast.slice(0, 80)}` : `before "${before}" after "${after}" toast "${toast}" ${errs.join('; ')}`);
+    await closeAll(p);
+  } catch (e) { await shot(n.page, `${size}-14-focus-fail`).catch(() => {}); rec(size, stage, 'fail', e.message.split('\n')[0]); }
+  await n.ctx.close().catch(() => {});
+}
+
 // ---------- main ----------
 const browser = await chromium.launch({ proxy });
 for (const size of SIZES) {
@@ -398,6 +423,7 @@ for (const size of SIZES) {
     await saveState(n); await n.ctx.close();
   }
   if (want('heal')) await stageHeal(browser, size);
+  if (want('focus')) await stageFocus(browser, size);
   if (want('war')) await stageWar(browser, size);
 }
 await browser.close();

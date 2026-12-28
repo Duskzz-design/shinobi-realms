@@ -10,7 +10,7 @@ export const PAGES = [
     <p>The 🧭 <b>Next step</b> card guides you through all of this. Tap <b>–</b> to tuck it away.</p>
     <p class="hb-tip">💡 A daily rhythm that works: train whenever your energy is full, and do your 10 full-reward missions each day.</p>` },
   { id: 'train', icon: '⭐', title: 'Training & energy', body: `
-    <p><b>Training is the main way to level up.</b> Each training costs <b>10 energy</b>. It raises a stat or a jutsu, and gives a big chunk of <b>XP</b>.</p>
+    <p><b>Training is the main way to level up</b> (until Chunin). Each training costs <b>10 energy</b>. It raises a stat or a jutsu, and gives a big chunk of <b>XP</b>.</p>
     <p>🎯 <b>Focused training (Chunin):</b> your first <b>20 trainings each day</b> give <b>4× XP</b>. The Train screen shows how many are left. From Chunin on, missions, quests and fights level you up fastest.</p>
     <p>Energy refills by itself: <b>+1 every 9 seconds</b>, so it fills from empty in about <b>15 minutes</b>. A gold dot on ⭐ Train means your energy is full. Spend it, or the refill is wasted.</p>
     <ul><li><b>Strength</b>: harder taijutsu and weapon hits, more HP and stamina.</li><li><b>Agility</b>: dodge, critical hits, extra AP and acting first.</li><li><b>Intelligence</b>: stronger ninjutsu and more chakra.</li><li><b>Willpower</b>: stronger genjutsu, more chakra, and your debuffs land more often.</li></ul>
