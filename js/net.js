@@ -477,7 +477,7 @@ const clone = (x) => JSON.parse(JSON.stringify({ ...x, m: undefined }));
 export async function getCatalog() {
   if (catalog) return catalog;
   if (OFFLINE) { const o = await import('./offline.js'); return (catalog = { moves: o.MOVES, missions: o.MISSIONS }); }
-  const [mv, ms] = await Promise.all([sb.from('moves').select('*').order('sort'), sb.from('missions').select('*').eq('kind', 'mission').order('sort')]);
+  const [mv, ms] = await Promise.all([sb.from('moves').select('*').order('sort'), sb.from('missions').select('*').eq('kind', 'mission').order('sort').order('min_level')]);
   if (mv.error) throw mv.error; if (ms.error) throw ms.error;
   return (catalog = { moves: mv.data, missions: ms.data });
 }

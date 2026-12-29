@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.66.0';
+export const VERSION = '0.66.1';
 
 export const CHANGES = [
+  { v: '0.66.1', date: '29 Dec 2026', notice: false, title: 'Mission board order', items: [
+    'Missions with the same place on the board now sort by level, so the new Chunin missions never show above an easier one.',
+  ] },
   { v: '0.66.0', date: '29 Dec 2026', notice: true, title: 'Four new Chunin missions', items: [
     'Four new B-rank missions for Chunin on the Mission Hall board: Fog Over the Harbour (level 16, a mist ninja), The Storm Caller of Hollow Ridge (level 19), The Poisoned Wells (level 21, an alchemist) and The Lantern Cult (level 25). Each has a new kind of enemy to learn.',
   ] },

@@ -23,7 +23,7 @@ export const MISSIONS = [
   Q('b10', 'B', 'The Poisoned Wells', 'Three village wells have turned bitter overnight. A travelling alchemist sold the cure and it was the cause.', 21, 2, 'Alchemist Tsubaki', 'ninja', 22, 1250, 92, 22, { band: 0, hair: 6, skin: 1, outfit: 4, bandSpot: 3, hairStyle: 2 }, 640, 135, 22, 'alchemist', null),
   Q('b11', 'B', 'The Lantern Cult', 'Pilgrims walk out to a hill shrine at night and come back with empty eyes. The cult\'s priest does not like visitors.', 25, 2, 'Lantern Priest Mugen', 'ninja', 26, 1600, 98, 26, { band: 2, hair: 0, skin: 3, outfit: 2, bandSpot: 0, hairStyle: 3 }, 740, 160, 24, 'cultist', 'fire'),
   Q('b7', 'B', 'The Archer of Crow Tower', 'A deserter holds the old border tower and shoots at anyone on the road.', 28, 2, 'Crow Tower Archer', 'ninja', 30, 2100, 118, 29, { hairStyle: 4, hair: 5, skin: 0, outfit: 6, band: 1, bandSpot: 2 }, 840, 180, 26, 'ranged', 'wind'),
-];
+].sort((a, b) => a.sort - b.sort || a.min_level - b.min_level);
 export const EXAMS = [
   Q('eg1', 'X', 'Genin Exam · Round 1', 'Prove your basics against the exam proctor.', 5, 0, 'Proctor Ume', 'ninja', 5, 157, 24, 5, { hairStyle: 3, hair: 7, skin: 1, outfit: 1, band: 0, bandSpot: 0 }, 0, 0, 100, 'ninja', 'wind'),
   Q('eg2', 'X', 'Genin Exam · Round 2', 'Survive Sensei Hiro\'s final test.', 5, 0, 'Sensei Hiro', 'ninja', 6, 174, 26, 7, { hairStyle: 1, hair: 6, skin: 2, outfit: 4, band: 0, bandSpot: 0 }, 0, 0, 101, 'ranged', 'earth'),
