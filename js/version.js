@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.65.0';
+export const VERSION = '0.66.0';
 
 export const CHANGES = [
+  { v: '0.66.0', date: '29 Dec 2026', notice: true, title: 'Four new Chunin missions', items: [
+    'Four new B-rank missions for Chunin on the Mission Hall board: Fog Over the Harbour (level 16, a mist ninja), The Storm Caller of Hollow Ridge (level 19), The Poisoned Wells (level 21, an alchemist) and The Lantern Cult (level 25). Each has a new kind of enemy to learn.',
+  ] },
   { v: '0.65.0', date: '28 Dec 2026', notice: true, title: 'Faster training XP for Chunin and Jonin', items: [
     'Each training now gives Chunin twice the XP it did before (the same pace as Genin) and Jonin twice as much too, so the mid-game levels come faster. This replaces the short-lived "focused training" bonus, which is gone.',
   ] },
