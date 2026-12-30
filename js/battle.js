@@ -70,7 +70,7 @@ export async function openMissionBoard(root, char, onPick, onWanted = null) {
   let posterShown = false;
   const wanted = !wk || !onWanted ? '' : `<div class="mw-strip ${wk.open ? 'open' : ''}"><div class="mw-top"><b>⭐ Most Wanted this week</b><small>${wk.claimed ? 'Brought in! A new one comes on Monday.' : `${wk.caught}/${wk.need} posters caught`}</small></div>
     <div class="mw-pips">${Array.from({ length: wk.need }, (_, i) => `<i class="${i < wk.caught ? 'on' : ''}"></i>`).join('')}</div>
-    ${wk.claimed ? '' : wk.open ? `<button class="btn primary small" data-mw>⚔ Hunt ${esc(wk.boss.name)} (Lv ${wk.boss.level})</button><small>Big XP, ryo and materials, once a week. Lose and you can try again.</small>` : `<small>Catch ${wk.need} Wanted Posters (Monday to Sunday) to bring out this week's boss: ${esc(wk.boss.name)}.</small>`}</div>`;
+    ${wk.claimed ? '' : wk.open ? `<button class="btn primary small" data-mw>⚔ Hunt ${esc(wk.boss.name)} (Lv ${wk.boss.level})</button><small>Big XP, ryo and materials, once a week. Lose and you can try again.</small>` : `<small>${ri < 1 ? 'Genin and above can hunt him. ' : ''}Catch ${wk.need} Wanted Posters (Monday to Sunday) to bring out this week's boss: ${esc(wk.boss.name)}.</small>`}</div>`;
   el.querySelector('.mlist').innerHTML = wanted + order.map((m) => {
     const isB = bIds.includes(m.id), bOk = isB && !bDone.includes(m.id);
     const lockRank = ri < m.min_rank, lockLvl = char.level < m.min_level, locked = lockRank || lockLvl;

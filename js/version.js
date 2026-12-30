@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.67.0';
+export const VERSION = '0.67.1';
 
 export const CHANGES = [
+  { v: '0.67.1', date: '30 Dec 2026', notice: false, title: 'Most Wanted boss tuning', items: [
+    'The weekly Most Wanted boss is a little easier for Genin below level 16.',
+  ] },
   { v: '0.67.0', date: '30 Dec 2026', notice: true, title: 'Weekly Most Wanted', items: [
     'Catch 5 Wanted Posters in a week (Monday to Sunday) and that week\'s Most Wanted boss steps out. Beat him once for about two missions\' worth of XP and ryo plus a haul of materials. Lose and you can try again; a new boss comes every Monday. Find him at the top of the Mission Board.',
   ] },
