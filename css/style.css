@@ -1236,3 +1236,12 @@ input, select, textarea { min-width: 0; max-width: 100%; }
 /* v0.61.1: a long result pop-up (festival + candy cane + elf + level-up lines) was taller than a phone screen and could not be scrolled, so the buttons were out of reach. The pop-up now scrolls and the card is centred only when it fits. */
 .b-result { display: flex; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
 .b-result .scroll { margin: auto; flex: none; }
+/* v0.67.0 Weekly Most Wanted strip on the Mission Board */
+.mw-strip { background: #f6d9c4; box-shadow: 0 0 0 3px #a8402a, inset 0 0 0 2px #f0b890; padding: 8px 10px; margin: 2px 2px 10px; text-align: left; }
+.mw-strip.open { background: #ffe39a; box-shadow: 0 0 0 3px #c43c32, inset 0 0 0 2px #f0c060; }
+.mw-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mw-strip small { display: block; font-size: 13px; color: var(--ink2); margin-top: 3px; }
+.mw-pips { display: flex; gap: 6px; margin: 6px 0; }
+.mw-pips i { width: 26px; height: 10px; background: #d8c3a0; box-shadow: 0 0 0 2px #8a5a2a; }
+.mw-pips i.on { background: #c43c32; }
+.mw-strip .btn { width: 100%; min-height: 44px; margin-top: 4px; }

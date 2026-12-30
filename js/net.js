@@ -230,6 +230,16 @@ export async function bountiesToday() {
   if (OFFLINE) return (await import('./offline.js')).mockBounties();
   const { data, error } = await sb.rpc('bounties_today'); if (error) throw new Error(error.message); return data;
 }
+// v0.67.0: Weekly Most Wanted (server: supabase/p124_weekly_most_wanted.sql)
+export async function wantedWeek() {
+  if (OFFLINE) return (await import('./offline.js')).mockWanted();
+  const { data, error } = await sb.rpc('wanted_week'); if (error) throw new Error(error.message); return data;
+}
+export async function startWanted() {
+  if (OFFLINE) { const o = await import('./offline.js'); mockBattle = o.mockStartWanted(mockChar()); return clone(mockBattle); }
+  const { data, error } = await sb.rpc('start_wanted'); if (error) throw rpcErr(error);
+  return battleCall({ op: 'get', battle: data.id });
+}
 // v0.23.0: invite a friend (server: supabase/p36_invites.sql)
 async function inviteRpc(fn, args) {
   if (OFFLINE) return (await import('./offline.js')).mockInvite(fn, args || {});

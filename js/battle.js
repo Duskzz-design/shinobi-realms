@@ -25,7 +25,7 @@ export const STYLES = {
 };
 const RANKS = ['Academy Student', 'Genin', 'Chunin', 'Jonin'];
 const TIER = ['Academy', 'Genin', 'Chunin', 'Jonin'];
-const GRADE_COL = { D: '#3a8a4a', C: '#2f7fc4', B: '#9a5ad0', A: '#e8742c', S: '#c43c32', X: '#b8860b', L: '#2a9d8f' };
+const GRADE_COL = { D: '#3a8a4a', C: '#2f7fc4', B: '#9a5ad0', A: '#e8742c', S: '#c43c32', X: '#b8860b', W: '#c43c32', L: '#2a9d8f' };
 const cost = (m) => [m.stamina ? `💪${m.stamina}` : '', m.chakra ? `💧${m.chakra}` : ''].filter(Boolean).join(' ') || 'Free';
 
 function overlay(root, cls, html) {
@@ -47,13 +47,13 @@ function healthLine(char) {
 }
 const ROGUE_TITLE = ['Ash-Hand', 'Red-Mask', 'Night-Fang', 'Iron-Jaw', 'Silent', 'Crow-Eye', 'Stone-Heart', 'Mist-Blade', 'Hollow', 'One-Ear', 'Black-Lotus', 'Scar-Palm', 'Thorn-Tongue', 'Pale-Moon', 'Rust-Claw', 'Bone-Whistle', 'Smoke-Veil', 'Cinder-Fist', 'Dusk-Walker', 'Gale-Step', 'Frost-Eye', 'Grave-Bell', 'Viper-Hand', 'Ember-Tail'];
 const ROGUE_NAME = ['Goro', 'Kazan', 'Raiden', 'Mizuki', 'Haruto', 'Tsubaki', 'Daigo', 'Kuro', 'Juzo', 'Sanshiro', 'Oboro', 'Ryuji', 'Hanzo', 'Isamu', 'Sorano', 'Benkei', 'Yoshiro', 'Katsu', 'Murasame', 'Tetsu', 'Akane', 'Shigure', 'Nagi', 'Rento'];
-export async function openMissionBoard(root, char, onPick) {
+export async function openMissionBoard(root, char, onPick, onWanted = null) {
   const el = overlay(root, 'board-wrap', `<div class="scroll board"><h3>Mission Board</h3><p class="sub">Pick a job. Win to earn XP and ryo.</p>${dailyLine(char)}${healthLine(char)}<button class="mcard sn-card" data-sneak style="width:calc(100% - 6px)"><span class="grade" style="background:#3b3b4f">🥷</span><span class="mtxt"><b>Stealth: The Archive Scroll</b><small>Sneak past two guards, steal the scroll, slip out. Practice run: no rewards yet.</small><em>New · all ranks</em></span></button><div class="mlist"><div class="spinner"></div></div><button class="btn ghost" data-x>Close</button></div>`);
   el.querySelector('[data-x]').onclick = () => el.remove();
-  el.querySelector('[data-sneak]').onclick = () => { el.remove(); openStealth(root, char, { onClose: () => openMissionBoard(root, char, onPick) }); };
+  el.querySelector('[data-sneak]').onclick = () => { el.remove(); openStealth(root, char, { onClose: () => openMissionBoard(root, char, onPick, onWanted) }); };
   el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
-  let cat, bty = null;
-  try { [cat, bty] = await Promise.all([net.getCatalog(), net.bountiesToday().catch(() => null)]); } catch (e) { el.querySelector('.mlist').innerHTML = `<p>${esc(e.message)}</p>`; return; }
+  let cat, bty = null, wk = null;
+  try { [cat, bty, wk] = await Promise.all([net.getCatalog(), net.bountiesToday().catch(() => null), net.wantedWeek().catch(() => null)]); } catch (e) { el.querySelector('.mlist').innerHTML = `<p>${esc(e.message)}</p>`; return; }
   const ri = RANKS.indexOf(char.rank);
   // v0.56.0 Wanted Posters (was daily bounties): today's 3 posters go first, each a named rogue, 3x ryo once each
   const bIds = (bty && bty.ids) || [], bDone = (bty && bty.done) || [], mult = (bty && bty.mult) || 3;
@@ -68,7 +68,10 @@ export async function openMissionBoard(root, char, onPick) {
   const order = [...posterOrder, ...cat.missions.filter((m) => !bIds.includes(m.id))];
   const full = (char.missions_today || 0) < (char.mission_limit || G.MISSION_DAILY_LIMIT);
   let posterShown = false;
-  el.querySelector('.mlist').innerHTML = order.map((m) => {
+  const wanted = !wk || !onWanted ? '' : `<div class="mw-strip ${wk.open ? 'open' : ''}"><div class="mw-top"><b>⭐ Most Wanted this week</b><small>${wk.claimed ? 'Brought in! A new one comes on Monday.' : `${wk.caught}/${wk.need} posters caught`}</small></div>
+    <div class="mw-pips">${Array.from({ length: wk.need }, (_, i) => `<i class="${i < wk.caught ? 'on' : ''}"></i>`).join('')}</div>
+    ${wk.claimed ? '' : wk.open ? `<button class="btn primary small" data-mw>⚔ Hunt ${esc(wk.boss.name)} (Lv ${wk.boss.level})</button><small>Big XP, ryo and materials, once a week. Lose and you can try again.</small>` : `<small>Catch ${wk.need} Wanted Posters (Monday to Sunday) to bring out this week's boss: ${esc(wk.boss.name)}.</small>`}</div>`;
+  el.querySelector('.mlist').innerHTML = wanted + order.map((m) => {
     const isB = bIds.includes(m.id), bOk = isB && !bDone.includes(m.id);
     const lockRank = ri < m.min_rank, lockLvl = char.level < m.min_level, locked = lockRank || lockLvl;
     const why = lockRank ? `Needs ${RANKS[m.min_rank]} rank` : lockLvl ? `Needs level ${m.min_level}` : '';
@@ -89,6 +92,7 @@ export async function openMissionBoard(root, char, onPick) {
       <em>${locked ? '🔒 ' + why : `Foe: ${esc(m.enemy_name)} (Lv ${m.enemy_level}) · +${xp.toLocaleString('en-GB')} XP${G.missionLevelFactor(char.level, m.enemy_level) < 1 ? ' (weak foe, less XP)' : ''} · +${ryo.toLocaleString('en-GB')} ryo`}</em></span></button>`;
   }).join('');
   el.querySelectorAll('.mlist .mcard:not(.locked)').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.id); }));
+  const mw = el.querySelector('[data-mw]'); if (mw) mw.onclick = () => { el.remove(); onWanted(); };
 }
 
 // ---------- academy: rank exams ----------

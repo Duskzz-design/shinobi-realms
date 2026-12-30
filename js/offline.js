@@ -808,6 +808,14 @@ function bountyState(c) {
   const ids = [...ok.slice(0, 3), ...more].slice(0, 3).map((m) => m.id);
   return { ids, done: c.bounty_day === day ? (c.bounty_done || []) : [], day };
 }
+export function mockWanted() {
+  const open = new URLSearchParams(location.search).has('wanted');
+  return { caught: open ? 5 : 3, need: 5, claimed: false, open, boss: { name: 'Crimson Fang Rokuro', level: 16, kit: 'swordsman', element: 'fire' }, resets: '2027-01-04' };
+}
+export function mockStartWanted(c) {
+  const b = mockStartTower(c); b.state.mission = { id: 'wanted', name: 'Most Wanted: Crimson Fang Rokuro', grade: 'W', xp: 0, ryo: 0, description: 'Five posters caught, and now the big one.' };
+  b.state.enemy.name = 'Crimson Fang Rokuro'; return b;
+}
 export function mockBounties() {
   const c = JSON.parse(sessionStorage.getItem('mockChar')), b = bountyState(c);
   return { ids: b.ids, done: b.done, mult: 3 };
