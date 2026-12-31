@@ -1,6 +1,7 @@
 // Battle server: runs the shared hex combat engine with the server's dice.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as G from './engine.js';
+import * as SN from './stealth_core.js';
 import { duelOp } from './duel.ts';
 import { raidOp } from './raid.ts';
 import { saveHp } from './hp.ts';
@@ -81,6 +82,20 @@ Deno.serve(async (req) => {
       b.status = status;
       await admin.from('battles').update({ state: b.state, status, updated_at: new Date().toISOString() }).eq('id', b.id);
       return out(view(b, events, result));
+    }
+    if (body.op === 'stealth_claim') {
+      // the server plays the same sneaking rules again from the moves, so nobody can fake a win
+      const moves = Array.isArray(body.moves) ? body.moves.slice(0, 200) : [];
+      const st = SN.newGame(SN.MAPS.archive);
+      for (const m of moves) {
+        const a = m && m.t === 'move' ? { t: 'move', x: Number(m.x), y: Number(m.y) } : m && m.t === 'decoy' ? { t: 'decoy', x: Number(m.x), y: Number(m.y) } : { t: 'wait' };
+        SN.act(st, a);
+        if (st.status !== 'play') break;
+      }
+      if (st.status !== 'won') return out({ error: 'That run did not finish with the scroll.' }, 400);
+      const { data, error } = await admin.rpc('stealth_after', { p_user: u.id, p_stars: SN.stars(st) });
+      if (error) throw new Error(error.message);
+      return out(data);
     }
     if (String(body.op).startsWith('raid_')) return out(await raidOp(admin, u.id, body, seed));
     if (String(body.op).startsWith('duel_')) return out(await duelOp(admin, u.id, body, seed));

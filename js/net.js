@@ -235,6 +235,15 @@ export async function wantedWeek() {
   if (OFFLINE) return (await import('./offline.js')).mockWanted();
   const { data, error } = await sb.rpc('wanted_week'); if (error) throw new Error(error.message); return data;
 }
+export async function stealthStatus() {
+  if (OFFLINE) return { done: false, offline: true };
+  const { data, error } = await sb.rpc('stealth_status'); if (error) throw new Error(error.message); return data;
+}
+// the battle server plays the moves again itself before it pays
+export async function stealthClaim(moves) {
+  if (OFFLINE) return { offline: true };
+  return battleCall({ op: 'stealth_claim', moves });
+}
 export async function startWanted() {
   if (OFFLINE) { const o = await import('./offline.js'); mockBattle = o.mockStartWanted(mockChar()); return clone(mockBattle); }
   const { data, error } = await sb.rpc('start_wanted'); if (error) throw rpcErr(error);

@@ -51,6 +51,7 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           cp js/engine.js supabase/functions/battle/engine.js
+          cp js/stealth_core.js supabase/functions/battle/stealth_core.js
           [ -f supabase/config.toml ] || supabase init --force > /dev/null
           supabase functions deploy battle --project-ref "$LIVE_REF" --use-api --yes
           printf '### LIVE\n✅ database and battle server updated from %s\n' "${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"

@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.67.1';
+export const VERSION = '0.68.0';
 
 export const CHANGES = [
+  { v: '0.68.0', date: '31 Dec 2026', notice: true, title: 'Stealth pays', items: [
+    'The Stealth mission (The Archive Scroll) now gives a reward once a day: XP, ryo and a find, more for a clean, quick escape (up to 3 stars). It counts as one of your 10 missions for the day. If a guard catches you, nothing is lost: try again.',
+  ] },
   { v: '0.67.1', date: '30 Dec 2026', notice: false, title: 'Most Wanted boss tuning', items: [
     'The weekly Most Wanted boss is a little easier for Genin below level 16.',
   ] },
