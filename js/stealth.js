@@ -9,10 +9,10 @@ export function openStealth(root, char, { mapId = 'archive', onClose = null } = 
   const el = h(`<div class="ov board-wrap sn-wrap"><div class="scroll board sn"></div></div>`);
   root.appendChild(el);
   const box = el.querySelector('.sn');
-  const close = () => { el.remove(); onClose && onClose(); };
+  const close = () => { if (paying) return; el.remove(); onClose && onClose(); };
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
-  let s = null, pick = null, aim = false, acts = [], paid = null, paying = false, doneToday = false;
-  const start = () => { s = newGame(map); pick = null; aim = false; acts = []; paid = null; paying = false; };
+  let s = null, pick = null, aim = false, acts = [], paid = null, paying = false, doneToday = false, run = 0;
+  const start = () => { run++; s = newGame(map); pick = null; aim = false; acts = []; paid = null; paying = false; };
   const doAct = (a) => { const t0 = s.turn; act(s, a); if (s.turn !== t0) acts.push(a); };
   const brief = () => {
     box.innerHTML = `<h3>🥷 Stealth: ${map.name}</h3><p class="sub">${map.brief}</p>
@@ -29,8 +29,8 @@ export function openStealth(root, char, { mapId = 'archive', onClose = null } = 
   const payHTML = () => !paid ? (paying ? 'Collecting your reward...' : '') : paid.offline ? 'Offline mode: no reward.' : paid.err ? `Reward not paid: ${paid.err}` : paid.claimed ? 'Today\'s reward was already taken. Good practice!' : `<b>Reward:</b> ${paid.xp.toLocaleString('en-GB')} XP, ${paid.ryo.toLocaleString('en-GB')} ryo${Object.entries(paid.drops || {}).filter(([, q]) => q > 0).map(([k, q]) => `, ${q}× ${MATERIALS[k]?.name || k}`).join('')}${paid.leveled ? ` · Level up! Lv ${paid.level}` : ''}${paid.reduced ? ' (less: you did your 10 missions already)' : ''}`;
   function claim() {
     if (paying || paid || s.status !== 'won') return;
-    paying = true;
-    net.stealthClaim(acts).then(async (r) => { paid = r; try { Object.assign(char, await net.loadCharacter()); } catch (e) {} }).catch((e) => { paid = { err: String(e.message || e) }; }).finally(() => { paying = false; if (s && s.status === 'won') draw(); });
+    paying = true; const my = run, sent = acts.slice();
+    net.stealthClaim(sent).then(async (r) => { if (my === run) paid = r; try { Object.assign(char, await net.loadCharacter(), { _loadedAt: Date.now() }); } catch (e) {} }).catch((e) => { if (my === run) paid = { err: String(e.message || e) }; }).finally(() => { if (my === run) { paying = false; if (s && s.status === 'won') draw(); } });
   }
   function draw() {
     const g = s.g, now = nowSight(s), pre = previewSight(s), mv = moves(s), dt = aim ? decoyTargets(s) : [];
@@ -53,7 +53,7 @@ export function openStealth(root, char, { mapId = 'archive', onClose = null } = 
       cells += `<button class="${cls.join(' ')}" data-x="${x}" data-y="${y}" ${can ? '' : 'tabindex="-1"'} aria-label="${can ? (aim ? 'throw decoy here' : 'move here') : 'square'}">${inner.join('')}</button>`;
     }
     const st = stars(s); if (s.status === 'won') claim();
-    const end = s.status === 'won' ? `<div class="sn-end win"><b>Escaped with the scroll!</b><div class="sn-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div><small>${st > 1 ? '' : 'You were spotted once, so no "unseen" star. '}${s.turn} turns (limit for the star: ${map.turnLimit}).<br>${payHTML()}</small><div><button class="btn primary" data-again>Play again</button> <button class="btn ghost" data-x>Close</button></div></div>`
+    const end = s.status === 'won' ? `<div class="sn-end win"><b>Escaped with the scroll!</b><div class="sn-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div><small>${st > 1 ? '' : 'You were spotted once, so no "unseen" star. '}${s.turn} turns (limit for the star: ${map.turnLimit}).<br>${payHTML()}</small><div>${paid && paid.err ? '<button class="btn primary" data-retry>Try the reward again</button> ' : ''}<button class="btn ${paid && paid.err ? '' : 'primary'}" data-again ${paying ? 'disabled' : ''}>Play again</button> <button class="btn ghost" data-x ${paying ? 'disabled' : ''}>Close</button></div></div>`
       : s.status === 'caught' ? `<div class="sn-end lose"><b>Caught!</b><small>A guard saw you a second time. Nothing is lost: try again.</small><div><button class="btn primary" data-again>Try again</button> <button class="btn ghost" data-x>Close</button></div></div>` : '';
     box.innerHTML = `<h3>🥷 ${map.name}</h3>
       <div class="sn-bar"><span>Turn <b>${s.turn}</b></span><span>${s.scroll ? '📜 Scroll taken: get to the 🚪!' : '📜 Find the scroll'}</span><span>${s.warn ? '❓ Warning' : '👁 Unseen'}</span></div>
@@ -63,6 +63,7 @@ export function openStealth(root, char, { mapId = 'archive', onClose = null } = 
     if (s.status !== 'play') { const e = box.querySelector('.sn-end'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'end' }); }
     box.querySelectorAll('[data-x]').forEach((b) => (b.onclick = close));
     const again = box.querySelector('[data-again]'); if (again) again.onclick = () => { start(); draw(); };
+    const rt = box.querySelector('[data-retry]'); if (rt) rt.onclick = () => { paid = null; claim(); draw(); };
     const w = box.querySelector('[data-wait]'); if (w) w.onclick = () => { doAct({ t: 'wait' }); pick = null; aim = false; draw(); };
     const d = box.querySelector('[data-decoy]'); if (d) d.onclick = () => { aim = !aim; pick = null; draw(); };
     box.querySelectorAll('.sn-c.can').forEach((b) => (b.onclick = () => {
@@ -71,7 +72,7 @@ export function openStealth(root, char, { mapId = 'archive', onClose = null } = 
       doAct(aim ? { t: 'decoy', x, y } : { t: 'move', x, y }); pick = null; aim = false; draw();
     }));
   }
-  brief();
+  if (char && char.asleep_since) { box.innerHTML = '<h3>💤 You are asleep</h3><p>Wake up (☀️ in the menu) before a stealth run.</p><button class="btn ghost" data-x>Close</button>'; box.querySelector('[data-x]').onclick = close; } else brief();
   if (window.__game) window.__game.sneak = () => s;
   return el;
 }
