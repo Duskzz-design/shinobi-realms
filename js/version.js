@@ -4,9 +4,16 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.68.4';
+export const VERSION = '0.68.5';
 
 export const CHANGES = [
+  { v: '0.68.5', date: '31 Dec 2026', notice: true, title: 'Big update: healing, lasting energy, bosses and stealth', items: [
+    '<b>Heal your friends</b> at the Hospital: clanmates, your sensei and your students, for half price.',
+    '<b>Stamina and chakra now last between fights.</b> You no longer start every fight full: you start with what you have left, but never below 40% (70% below level 6), and it refills over 15 minutes.',
+    '<b>Healing skill</b> (Genin and up): at the Hospital, spend chakra to heal other ninja of your village. Healing is its own skill that grows with use.',
+    '<b>Weekly Most Wanted:</b> catch 5 Wanted Posters in a week and that week\'s named boss steps out, once a week for a big reward.',
+    '<b>Stealth pays:</b> the Archive Scroll sneak mission, now in pixel art, gives a reward once a day (up to 3 stars) and counts as one of your 10 missions.',
+  ] },
   { v: '0.68.4', date: '31 Dec 2026', notice: false, title: 'Back to the old pace', items: [
     'Training XP is back to its original amounts and the four extra Chunin missions are removed again.',
   ] },
@@ -19,13 +26,13 @@ export const CHANGES = [
   { v: '0.68.1', date: '31 Dec 2026', notice: false, title: 'Stealth result on phones', items: [
     'On phones the Stealth result (stars and reward) now scrolls into view by itself.',
   ] },
-  { v: '0.68.0', date: '31 Dec 2026', notice: true, title: 'Stealth pays', items: [
+  { v: '0.68.0', date: '31 Dec 2026', notice: false, title: 'Stealth pays', items: [
     'The Stealth mission (The Archive Scroll) now gives a reward once a day: XP, ryo and a find, more for a clean, quick escape (up to 3 stars). It counts as one of your 10 missions for the day. If a guard catches you, nothing is lost: try again.',
   ] },
   { v: '0.67.1', date: '30 Dec 2026', notice: false, title: 'Most Wanted boss tuning', items: [
     'The weekly Most Wanted boss is a little easier for Genin below level 16.',
   ] },
-  { v: '0.67.0', date: '30 Dec 2026', notice: true, title: 'Weekly Most Wanted', items: [
+  { v: '0.67.0', date: '30 Dec 2026', notice: false, title: 'Weekly Most Wanted', items: [
     'Catch 5 Wanted Posters in a week (Monday to Sunday) and that week\'s Most Wanted boss steps out. Beat him once for about two missions\' worth of XP and ryo plus a haul of materials. Lose and you can try again; a new boss comes every Monday. Find him at the top of the Mission Board.',
   ] },
   { v: '0.66.1', date: '29 Dec 2026', notice: false, title: 'Mission board order', items: [
@@ -65,7 +72,7 @@ export const CHANGES = [
   { v: '0.63.1', date: '27 Dec 2026', notice: false, title: 'Healing skill fixes', items: [
     'You cannot heal yourself with chakra while in a duel or boss fight, and a very small heal no longer gives free healing XP.',
   ] },
-  { v: '0.63.0', date: '27 Dec 2026', notice: true, title: 'Healing skill', items: [
+  { v: '0.63.0', date: '27 Dec 2026', notice: false, title: 'Healing skill', items: [
     'Genin and above can now heal themselves at the Hospital by spending chakra. Healing is a skill with its own level (up to 20): each level makes every chakra point heal a little more, and every heal earns healing XP.',
   ] },
   { v: '0.62.3', date: '26 Dec 2026', notice: false, title: 'Mending Light grows with mastery', items: [
@@ -77,7 +84,7 @@ export const CHANGES = [
   { v: '0.62.1', date: '26 Dec 2026', notice: false, title: 'Bars fit under your name', items: [
     'The new stamina and chakra bars are a thin double bar under your health bar, and the first-steps card sits a little lower so nothing is covered.',
   ] },
-  { v: '0.62.0', date: '26 Dec 2026', notice: true, title: 'Stamina and chakra last between fights', items: [
+  { v: '0.62.0', date: '26 Dec 2026', notice: false, title: 'Stamina and chakra last between fights', items: [
     'Your stamina and chakra now carry over from one fight to the next, just like your health. Spend a lot in a mission and you start the next one with less.',
     'They refill on their own, fully in 15 minutes (faster when you sleep at home), and a level-up, a rank promotion or a paid Hospital heal fills them up.',
     'Every fight starts with at least 40% of both (70% for brand-new ninjas below level 6), so you can always fight. Academy lessons and exams always start full.',
@@ -101,7 +108,7 @@ export const CHANGES = [
   { v: '0.61.1', date: '25 Dec 2026', notice: false, title: 'Faster start', items: [
     'The game finds all its files at once when it opens, and asks the server its start-of-game questions together, so it starts sooner, most of all on a phone.',
   ] },
-  { v: '0.61.0', date: '24 Dec 2026', notice: true, title: 'Heal your friends', items: [
+  { v: '0.61.0', date: '24 Dec 2026', notice: false, title: 'Heal your friends', items: [
     '<b>Heal a friend.</b> Open the Hospital and you will see a <b>Heal a friend</b> list: hurt clanmates, your sensei and your students. Tap Heal to pay half the usual price and they are back to full health, injury gone. You cannot heal others while you are injured yourself.',
   ] },
   { v: '0.60.0', date: '23 Dec 2026', notice: true, title: 'The Cow summon, and name your beasts', items: [
