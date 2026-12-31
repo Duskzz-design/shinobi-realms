@@ -60,6 +60,7 @@ export function openStealth(root, char, { mapId = 'archive', onClose = null } = 
       <div class="sn-grid" style="--cols:${g.w}">${cells}</div>
       <p class="sn-msg">${aim ? 'Tap a square within 3 steps to throw the decoy.' : pick ? 'Tap the same square again to move there.' : (s.msg || 'Tap a glowing square to move.')}</p>
       ${s.status === 'play' ? `<div class="sn-btns"><button class="btn small" data-wait>⏳ Wait</button><button class="btn small ${aim ? 'primary' : ''}" data-decoy ${s.decoyLeft ? '' : 'disabled'}>🎭 Decoy (${s.decoyLeft})</button><button class="btn ghost small" data-x>Give up</button></div>` : ''}${end}`;
+    if (s.status !== 'play') { const e = box.querySelector('.sn-end'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'end' }); }
     box.querySelectorAll('[data-x]').forEach((b) => (b.onclick = close));
     const again = box.querySelector('[data-again]'); if (again) again.onclick = () => { start(); draw(); };
     const w = box.querySelector('[data-wait]'); if (w) w.onclick = () => { doAct({ t: 'wait' }); pick = null; aim = false; draw(); };
