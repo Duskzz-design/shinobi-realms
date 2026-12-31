@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.68.3';
+export const VERSION = '0.68.4';
 
 export const CHANGES = [
+  { v: '0.68.4', date: '31 Dec 2026', notice: false, title: 'Back to the old pace', items: [
+    'Training XP is back to its original amounts and the four extra Chunin missions are removed again.',
+  ] },
   { v: '0.68.3', date: '31 Dec 2026', notice: false, title: 'Stealth looks the part', items: [
     'The Stealth board is redrawn in pixel art: wooden floor, brick walls with depth and shadows, real bushes, a door, a scroll, a red-hatted guard and your ninja, with a pulsing red glow where guards can see and a night-time vignette.',
   ] },
@@ -27,12 +30,6 @@ export const CHANGES = [
   ] },
   { v: '0.66.1', date: '29 Dec 2026', notice: false, title: 'Mission board order', items: [
     'Missions with the same place on the board now sort by level, so the new Chunin missions never show above an easier one.',
-  ] },
-  { v: '0.66.0', date: '29 Dec 2026', notice: true, title: 'Four new Chunin missions', items: [
-    'Four new B-rank missions for Chunin on the Mission Hall board: Fog Over the Harbour (level 16, a mist ninja), The Storm Caller of Hollow Ridge (level 19), The Poisoned Wells (level 21, an alchemist) and The Lantern Cult (level 25). Each has a new kind of enemy to learn.',
-  ] },
-  { v: '0.65.0', date: '28 Dec 2026', notice: true, title: 'Faster training XP for Chunin and Jonin', items: [
-    'Each training now gives Chunin twice the XP it did before (the same pace as Genin) and Jonin twice as much too, so the mid-game levels come faster. This replaces the short-lived "focused training" bonus, which is gone.',
   ] },
   { v: '0.64.1', date: '28 Dec 2026', notice: false, title: 'Focused training wording', items: [
     'Jonin no longer see the "training is the main way to level up" line, and the Handbook says it is the main way only until Chunin.',
