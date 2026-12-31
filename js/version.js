@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.68.2';
+export const VERSION = '0.68.3';
 
 export const CHANGES = [
+  { v: '0.68.3', date: '31 Dec 2026', notice: false, title: 'Stealth looks the part', items: [
+    'The Stealth board is redrawn in pixel art: wooden floor, brick walls with depth and shadows, real bushes, a door, a scroll, a red-hatted guard and your ninja, with a pulsing red glow where guards can see and a night-time vignette.',
+  ] },
   { v: '0.68.2', date: '31 Dec 2026', notice: false, title: 'Stealth reward fixes', items: [
     'Stealth: you cannot take the reward while asleep, a dropped connection gets a "Try the reward again" button, and no find drops after your 10 missions.',
   ] },
