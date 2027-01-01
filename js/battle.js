@@ -60,7 +60,7 @@ export async function openMissionBoard(root, char, onPick, onWanted = null) {
   const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
   const rogueNames = {}, usedT = new Set(), usedN = new Set();
   bIds.forEach((id) => { let h = 0; for (const ch of day + id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    let t = h % ROGUE_TITLE.length, n = (h >> 5) % ROGUE_NAME.length;
+    let t = h % ROGUE_TITLE.length, n = (h >>> 5) % ROGUE_NAME.length;
     while (usedT.has(t)) t = (t + 1) % ROGUE_TITLE.length; while (usedN.has(n)) n = (n + 1) % ROGUE_NAME.length;
     usedT.add(t); usedN.add(n); rogueNames[id] = `${ROGUE_TITLE[t]} ${ROGUE_NAME[n]}`; });
   const rogue = (m) => rogueNames[m.id] || m.enemy_name;

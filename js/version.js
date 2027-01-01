@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.68.5';
+export const VERSION = '0.68.6';
 
 export const CHANGES = [
+  { v: '0.68.6', date: '1 Jan 2027', notice: false, title: 'Wanted Poster names', items: [
+    'Fixed some Wanted Posters showing "undefined" after the rogue\'s first name.',
+  ] },
   { v: '0.68.5', date: '31 Dec 2026', notice: true, title: 'Big update: healing, lasting energy, bosses and stealth', items: [
     '<b>Heal your friends</b> at the Hospital: clanmates, your sensei and your students, for half price.',
     '<b>Stamina and chakra now last between fights.</b> You no longer start every fight full: you start with what you have left, but never below 40% (70% below level 6), and it refills over 15 minutes.',
