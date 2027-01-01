@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.68.6';
+export const VERSION = '0.68.7';
 
 export const CHANGES = [
+  { v: '0.68.7', date: '1 Jan 2027', title: 'Fewer villagers on the streets', items: [
+    'Only a few villagers are out at a time now (fewer on phones), so the village feels less crowded. Guard Goro stays on duty; the others take turns through the day.',
+  ] },
   { v: '0.68.6', date: '1 Jan 2027', notice: false, title: 'Wanted Poster names', items: [
     'Fixed some Wanted Posters showing "undefined" after the rogue\'s first name.',
   ] },

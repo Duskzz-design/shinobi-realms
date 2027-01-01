@@ -40,10 +40,18 @@ const FOLK = [
 let hourOverride = null; // test mode only
 export function setHourOverride(h) { hourOverride = h == null ? null : +h; }
 export function hourNow() { if (hourOverride != null) return hourOverride; const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+// v0.68.7: only a few villagers are out at once (Andy: "too many in the village"). Guard Goro always is; of the other eight,
+// a rotating group walks about (this changes every hour so everyone gets a turn), the rest are indoors.
+export const MAX_OUT = { pc: 3, phone: 2 };
+const HOMES = { npc_umi: 'library', npc_daigo: 'ramen', npc_tetsu: 'forge', npc_sora: 'shop', npc_kaede: 'hospital', npc_mei: 'market', npc_ryo: 'hunt', npc_kenta: 'academy' };
 export function phaseOf(n, h = hourNow()) {
   const sc = n.sched; let cur = sc[sc.length - 1]; // before the first entry we are still in last night's entry
   for (const e of sc) if (h >= e[0]) cur = e;
-  return cur;
+  if (cur[1].startsWith('in:') || !HOMES[n.id]) return cur;
+  const k = n.maxOut || MAX_OUT.pc, slot = Math.floor(h), j = n.slot;
+  const on = ((j - slot * k) % 8 + 8) % 8 < k; // this hour's group of k villagers
+  if (on) return cur;
+  return n.restEntry || (n.restEntry = [0, 'in:' + HOMES[n.id], 8]);
 }
 const DOING = { plaza: 'Out for a stroll', pond: 'Enjoying the evening by the pond', ramen: 'Stopped for a bowl of ramen', gate: 'Keeping an eye on the gate', arena: 'Watching the Arena', academy: 'Visiting the Academy' };
 const WORK = { npc_daigo: 'ramen', npc_tetsu: 'forge', npc_sora: 'garden', npc_kaede: 'hospital', npc_mei: 'market', npc_ryo: 'hunt', npc_goro: 'gate' };
@@ -80,10 +88,11 @@ function goToPlace(world, n, e, instant, plan) {
   if (r) { n.path = r.path; n.commute = true; } else { n.x = st[0]; n.y = st[1]; n.path = null; n.inside = n.indoors; } // no way through: just arrive
 }
 
-export function makeVillagers(world, snow, plan) {
+export function makeVillagers(world, snow, plan, maxOut = MAX_OUT.pc) {
   const out = [];
+  let slotNo = 0;
   FOLK.forEach((f, idx) => {
-    const n = { ...f, idx, home: f.sched[0][1].replace('in:', ''), x: 0, y: 0, hx: 0, hy: 0, dir: 0, moving: false, anim: 0, path: null, wait: 1 + Math.random() * 5, nextLine: Math.floor(Math.random() * f.lines.length), useSnow: !!snow, inside: false };
+    const n = { ...f, idx, maxOut, slot: HOMES[f.id] ? slotNo++ : -1, home: f.sched[0][1].replace('in:', ''), x: 0, y: 0, hx: 0, hy: 0, dir: 0, moving: false, anim: 0, path: null, wait: 1 + Math.random() * 5, nextLine: Math.floor(Math.random() * f.lines.length), useSnow: !!snow, inside: false };
     // workplace = the first place that is not an 'in:' entry
     n.home = WORK[f.id] || (f.sched.find((e) => !e[1].startsWith('in:')) || f.sched[0])[1];
     goToPlace(world, n, phaseOf(n), true, plan);

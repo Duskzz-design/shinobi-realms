@@ -29,7 +29,7 @@ import { openHome } from './homeui.js';
 import { openXmas } from './xmas.js';
 import { setupEvents, festivePopup, askHeard } from './events.js';
 import * as presence from './presence.js';
-import { makeVillagers, sayLine, stepVillager, updateSchedules, doingOf, setHourOverride } from './villagers.js';
+import { makeVillagers, sayLine, stepVillager, updateSchedules, doingOf, setHourOverride, MAX_OUT } from './villagers.js';
 import { openBook, LESSON_PAGES } from './book.js';
 import { ART } from './art.js';
 import { ninjaSprite, emblem, VILLAGES, lookOf, drawNinjaFit } from './sprites.js';
@@ -59,7 +59,7 @@ export async function enterWorld(app, char, hooks) {
     const x = world.spawn.x + (Math.random() - 0.5) * 64, y = world.spawn.y + (Math.random() - 0.5) * 32;
     if (!blocked(world, x, y)) { me.x = x; me.y = y; break; }
   }
-  const villagers = makeVillagers(world, !!(events && events.snow), (...a) => planPath(...a)); // v0.56.0: townsfolk who wander the village
+  const villagers = makeVillagers(world, !!(events && events.snow), (...a) => planPath(...a), Math.min(innerWidth, innerHeight) < 500 ? MAX_OUT.phone : MAX_OUT.pc); // v0.56.0: townsfolk who wander the village
   if (net.isOffline()) window.__setHour = (h) => { setHourOverride(h); updateSchedules(world, villagers, planPath); };
   if (net.isOffline()) window.__villagers = () => villagers.filter((n) => !n.inside).map((n) => ({ id: n.id, name: n.name, cx: (n.x - camX) * scale * (vw / view.width), cy: (n.y - 14 - camY) * scale * (vw / view.width) })); // test-mode only: lets the browser checks find them
   const others = new Map(); // id -> {meta, x,y, tx,ty, dir, moving, anim, last}
