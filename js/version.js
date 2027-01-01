@@ -4,12 +4,11 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.69.2';
+export const VERSION = '0.69.3';
 
 export const CHANGES = [
-  { v: '0.69.2', date: '1 Jan 2027', notice: false, title: 'Wolves stay wolves', items: [
+  { v: '0.69.3', date: '1 Jan 2027', notice: false, title: 'Wolves stay wolves', items: [
     'An enemy hound or wolf can no longer be drawn as a serpent: a beast the game does not recognise is drawn as a wolf.',
-    'The Shadow Wolf on the Night Watch mission now fights with wolf moves instead of snake moves.',
   ] },
   { v: '0.69.1', date: '1 Jan 2027', notice: false, title: 'Sharper ninjas and enemies', items: [
     'Ninjas, and every enemy that uses the ninja body (bandits, cultists, puppets, golems, shades, wraiths), are now drawn on a grid four times finer: smoother outlines and curves, finer hair, eyes with highlights, cloth seams and stitching. Same chunky look as before; small pictures (cards, rows, statues) keep the previous outline. Add ?art=2 to the address for the previous ninjas, or ?art=1 for the oldest look.',
