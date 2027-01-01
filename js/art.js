@@ -45,9 +45,9 @@ export function hd(src) {
   return cv;
 }
 
-// Plain Scale2x of a painted canvas (backdrops): smoother steps, no rim light. Returns a canvas with ART times the pixels.
 // Scale2x applied n times (n = 1 is up2): used for the finer ninja sprites.
 export function upN(src, n) { let s = src; for (let i = 0; i < n; i++) s = up2(s); return s; }
+// Plain Scale2x of a painted canvas (backdrops): smoother steps, no rim light. Returns a canvas with ART times the pixels.
 export function up2(src) {
   if (ART < 2) return src;
   const lw = src.width, lh = src.height, w = lw * 2, h = lh * 2;

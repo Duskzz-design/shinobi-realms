@@ -69,7 +69,7 @@ const ARMOUR_LOOK = {
 };
 
 // dir: 0 down, 1 left, 2 right, 3 up. frame: 0 idle, 1/2 walk, 3 attack
-export function drawNinjaRaw(look, dir = 0, frame = 0) {
+export function drawNinjaRaw(look, dir = 0, frame = 0, nn = ART_N) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   // body coordinates: head top at y=1, feet at y=26; x 0..17 is the body box (centred at 8.5), shifted 2 right
@@ -341,7 +341,7 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
   // eyes with lids and catch-lights, hair strands, cloth folds, seams, knee creases, belt shine, sandal straps.
   let body = c;
   if (ART > 1) {
-    body = upN(c, ART_N >> 1); const x2 = body.getContext('2d'); x2.scale(ART_N, ART_N);
+    body = upN(c, nn >> 1); const x2 = body.getContext('2d'); x2.scale(nn, nn);
     const Q = (col, px, py, w = 0.5, h = 0.5) => { if (!col) return; x2.fillStyle = col; x2.fillRect(px + 2, py + 1, w, h); };
     const lt = (cc, t) => mix(cc, '#ffffff', t), dk = (cc, t) => mix(cc, '#1a0f08', t);
     const plain = !BODY && !L.robe;
@@ -426,7 +426,7 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
       Q(sandal, 5, 25.5, 3, 0.5); Q(lt(sandal, 0.3), 5.5, 25, 2, 0.5); Q(lt(sandal, 0.3), 10.5, 25, 2, 0.5); // sandals
     }
   // quarter-pixel detail (only on the ART_N = 4 sprites): eyes with highlights, hair strands, seams, stitching, trouser and band details
-    if (ART_N >= 4) {
+    if (nn >= 4) {
     const Q4 = (col, px, py, w = 0.25, h = 0.25) => Q(col, px, py, w, h);
     if (faceOpen && front) {
       Q4(dk(skin, 0.5), 5.5, 6.25, 3, 0.25); Q4(dk(skin, 0.5), 9.5, 6.25, 3, 0.25);            // lid lines
@@ -434,14 +434,14 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
       Q4(dk(skin, 0.22), 8.75, 8.75, 0.5, 0.25); Q4(lt(skin, 0.3), 8.75, 8.25, 0.25, 0.5);
       Q4(dk(mouth, 0.25), 8, 10.25, 2, 0.25); Q4(mouth, 7.75, 10, 0.25, 0.25); Q4(mouth, 10, 10, 0.25, 0.25);
       Q4(blush, 5.25, 9.5, 1.25, 0.5); Q4(blush, 11.5, 9.5, 1.25, 0.5);
-      for (let k = 0; k < 7; k++) { Q4(hairL, 5.25 + k * 1.1, 1 + (k % 2) * 0.5, 0.25, 1.75); Q4(hairD, 5.75 + k * 1.1, 3.25, 0.25, 1.25); }
+      if (!(head && (head.crown || head.santa)) && L.hat !== 'straw' && L.hat !== 'elf') for (let k = 0; k < 7; k++) { Q4(hairL, 5.25 + k * 1.1, 1 + (k % 2) * 0.5, 0.25, 1.75); Q4(hairD, 5.75 + k * 1.1, 3.25, 0.25, 1.25); }
     }
     if (!chest && !L.robe && !BODY && !side) {                                                  // shirt seams, collar and cuff stitching
       Q4(dk(out, 0.35), 7.75, 12.25, 0.25, 1.5); Q4(dk(out, 0.35), 10, 12.25, 0.25, 1.5);
       Q4(lt(out, 0.35), 4.25, 13, 0.25, 4.5); Q4(dk(out, 0.3), 13.5, 13, 0.25, 5);
       for (let k = 0; k < 20; k++) Q4(lt(out, 0.3), tx0 + 0.25 + k * 0.5, 18.25, 0.25, 0.25);
-      Q4(dk(out, 0.4), 2, 15.75, 2, 0.25); Q4(dk(out, 0.4), 14, 15.75, 2, 0.25);
-      Q4(lt(skin, 0.15), 2.25, 16.5, 1.5, 0.25); Q4(skinD, 14.25, 16.5, 1.5, 0.25);              // wrists
+      if (!arms) { Q4(dk(out, 0.4), 2, 15.75, 2, 0.25); Q4(dk(out, 0.4), 14, 15.75, 2, 0.25); }
+      if (!arms) { Q4(lt(skin, 0.15), 2.25, 16.5, 1.5, 0.25); Q4(skinD, 14.25, 16.5, 1.5, 0.25); }              // wrists
     }
     if (!legs && !L.robe && !BODY && !side) { Q4(lt(pantsL, 0.3), 5.25, 20.5, 0.25, 3); Q4(lt(pantsL, 0.3), 10.25, 20.5, 0.25, 3); Q4(sandalD, 5, 25.75, 3, 0.25); Q4(sandalD, 10, 25.75, 3, 0.25); }
     if (!BODY && !back && !(head && (head.mask || head.helm || head.hood || head.crown || head.santa)) && L.bandSpot === 0 && !L.robe && front) { // forehead protector bevel and rivets
@@ -450,7 +450,7 @@ export function drawNinjaRaw(look, dir = 0, frame = 0) {
     }
   }
   // mirror for left
-  const fin = (cv) => (ART > 1 ? tagLogical(outlineN(cv, ART_N), W + 2, H + 2, ART_N) : outline(cv));
+  const fin = (cv) => (ART > 1 ? tagLogical(outlineN(cv, nn), W + 2, H + 2, nn) : outline(cv));
   if (dir === 1) {
     const m = document.createElement('canvas'); m.width = body.width; m.height = body.height;
     const mx = m.getContext('2d'); mx.translate(m.width, 0); mx.scale(-1, 1); mx.drawImage(body, 0, 0);
@@ -473,9 +473,11 @@ export function lookOf(appearance, gear) {
 }
 // Draw a ninja scaled to fit a small canvas (cards, boards), at a whole-number scale where possible.
 export function drawNinjaFit(cv, look, dir = 0) {
-  const c = cv.getContext('2d'), spr = ninjaSprite(look || {}, dir, 0);
+  const c = cv.getContext('2d');
+  let spr = ninjaSprite(look || {}, dir, 0);
   c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
   let s = Math.min(cv.width / spr.width, cv.height / spr.height); if (s >= 1) s = Math.floor(s);
+  if (s < 2) spr = ninjaSprite(look || {}, dir, 0, true);
   const w = spr.width * s, h = spr.height * s;
   c.drawImage(spr, Math.round((cv.width - w) / 2), Math.round(cv.height - h), w, h);
 }
@@ -533,9 +535,11 @@ export function outline2(src, color = '#24160e') {
 }
 
 const cache = new Map();
-export function ninjaSprite(look, dir, frame) {
-  const k = JSON.stringify(look) + dir + ':' + frame;
-  if (!cache.has(k)) { if (cache.size > 600) cache.clear(); cache.set(k, hd(drawNinjaRaw(look, dir, frame))); }
+export function ninjaSprite(look, dir, frame, coarse = false) {
+  // coarse = the 2x sprite, for places that draw it smaller than its logical size (the fine outline would be skipped there)
+  const nn = coarse && ART_N > 2 ? 2 : ART_N;
+  const k = JSON.stringify(look) + dir + ':' + frame + (nn !== ART_N ? 'c' : '');
+  if (!cache.has(k)) { if (cache.size > (nn > 2 ? 300 : 600)) cache.clear(); cache.set(k, hd(drawNinjaRaw(look, dir, frame, nn))); }
   return cache.get(k);
 }
 

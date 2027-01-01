@@ -184,7 +184,7 @@ export function openWarField(root, char, war, terrName, hooks = {}) {
     const list = [...others.values()].map((o) => ({ n: o, m: o.meta, me: false })).concat([{ n: me, m: meta(), me: true }]).sort((a, b) => a.n.y - b.n.y);
     const fsz = Math.max(10, Math.round(sc * 3.2)); swords = [];
     for (const { n, m, me: isMe } of list) {
-      const frame = n.moving ? [1, 0, 2, 0][Math.floor(n.anim * 8) % 4] : 0, spr = ninjaSprite(m.look || {}, n.dir || 0, frame);
+      const frame = n.moving ? [1, 0, 2, 0][Math.floor(n.anim * 8) % 4] : 0, spr = ninjaSprite(m.look || {}, n.dir || 0, frame, sc < 2);
       ctx.fillStyle = 'rgba(30,20,10,.3)'; ctx.fillRect((n.x - 6) * sc, (n.y - 1) * sc, 12 * sc, 2 * sc);
       if (m.asleep) ctx.globalAlpha = 0.6;
       ctx.drawImage(spr, Math.round((n.x - spr.width / 2) * sc), Math.round((n.y - spr.height + 1) * sc), spr.width * sc, spr.height * sc);

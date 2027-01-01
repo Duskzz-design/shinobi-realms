@@ -96,7 +96,7 @@ export function statueSprite(look) {
   c.fillStyle = '#5a5248'; c.fillRect(2, 32, 22, 12); c.fillStyle = '#8a8276'; c.fillRect(3, 32, 20, 9); c.fillStyle = '#a8a092'; c.fillRect(3, 32, 20, 2);
   c.fillStyle = '#d8b84a'; c.fillRect(9, 36, 8, 3);
   if (look) {
-    const n = ninjaSprite(look, 0, 0), t = document.createElement('canvas'); t.width = n.width; t.height = n.height;
+    const n = ninjaSprite(look, 0, 0, true), t = document.createElement('canvas'); t.width = n.width; t.height = n.height;
     const tc = t.getContext('2d'); tc.drawImage(n, 0, 0, t.width, t.height);
     const img = tc.getImageData(0, 0, t.width, t.height), d = img.data;
     for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255; const v = l < 0.2 ? 0.35 : 0.55 + l * 0.45; d[i] = 150 * v + 40; d[i + 1] = 144 * v + 38; d[i + 2] = 132 * v + 34; }
