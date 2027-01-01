@@ -1,18 +1,18 @@
-import './uizoom.js';
-import './diag.js';
-import './sound.js';
-import './a11y.js';
-import * as net from './net.js';
-import { sharpenText } from './crisp.js';
-import { startPixify } from './pixemoji.js';
-import { startTitleScene } from './scene.js';
-import { enterWorld } from './game.js';
-import { VERSION } from './version.js';
-import { captureInvite } from './invite.js';
-import { captureSource, tidyAddress } from './source.js';
-import { humanCheck, mountEmail, authMessage, linkParams, cleanLinkParams, newPasswordCard } from './emailauth.js';
-import { ELEMENT_INFO, BLOODLINES, ELEMENTS } from './engine.js';
-import { ninjaSprite, emblem, PALETTES, HAIR_STYLES, BAND_SPOTS, VILLAGES, DEFAULT_LOOK, lookOf } from './sprites.js';
+import './uizoom.js?v=b568216';
+import './diag.js?v=b568216';
+import './sound.js?v=b568216';
+import './a11y.js?v=b568216';
+import * as net from './net.js?v=b568216';
+import { sharpenText } from './crisp.js?v=b568216';
+import { startPixify } from './pixemoji.js?v=b568216';
+import { startTitleScene } from './scene.js?v=b568216';
+import { enterWorld } from './game.js?v=b568216';
+import { VERSION } from './version.js?v=b568216';
+import { captureInvite } from './invite.js?v=b568216';
+import { captureSource, tidyAddress } from './source.js?v=b568216';
+import { humanCheck, mountEmail, authMessage, linkParams, cleanLinkParams, newPasswordCard } from './emailauth.js?v=b568216';
+import { ELEMENT_INFO, BLOODLINES, ELEMENTS } from './engine.js?v=b568216';
+import { ninjaSprite, emblem, PALETTES, HAIR_STYLES, BAND_SPOTS, VILLAGES, DEFAULT_LOOK, lookOf } from './sprites.js?v=b568216';
 
 captureInvite(); // v0.23.0: ?invite=<name> links
 captureSource(); tidyAddress(); // v0.23.1: ?src=<channel> marketing links

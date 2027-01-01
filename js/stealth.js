@@ -1,8 +1,8 @@
 // Stealth missions screen (stage 1, 23 Dec 2026): a sneak board made of real buttons, so taps are safe on iPhone.
-import * as net from './net.js';
-import { MATERIALS } from './crafting.js';
-import { tiles, ninjaURL, guardURL, scrollURL } from './stealth_art.js';
-import { MAPS, newGame, act, moves, decoyTargets, nowSight, previewSight, nextOf, stars } from './stealth_core.js';
+import * as net from './net.js?v=b568216';
+import { MATERIALS } from './crafting.js?v=b568216';
+import { tiles, ninjaURL, guardURL, scrollURL } from './stealth_art.js?v=b568216';
+import { MAPS, newGame, act, moves, decoyTargets, nowSight, previewSight, nextOf, stars } from './stealth_core.js?v=b568216';
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const ARROW = { '1,0': '▶', '-1,0': '◀', '0,1': '▼', '0,-1': '▲' };
 export function openStealth(root, char, { mapId = 'archive', onClose = null } = {}) {
