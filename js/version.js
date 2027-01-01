@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.69.6';
+export const VERSION = '0.69.7';
 
 export const CHANGES = [
+  { v: '0.69.7', date: '1 Jan 2027', notice: false, title: 'A real Spider Queen', items: [
+    'The Spider Queen (Web of the Spider Queen mission) is now drawn as a big purple spider with a web mark, red eyes and fangs. She used to show up as a plain serpent.',
+  ] },
   { v: '0.69.5', date: '1 Jan 2027', notice: false, title: 'Sharper animals', items: [
     'Wolves, boars, snakes, cats and cows in battle are drawn on the finer grid too: smoother outlines and a little more fur texture. Add ?art=2 to the address for the previous look.',
   ] },

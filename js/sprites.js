@@ -545,6 +545,7 @@ export function ninjaSprite(look, dir, frame, coarse = false) {
 
 // Beast enemies, drawn facing left. kind: beast_cat | beast_boar | beast_wolf | beast_snake
 export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '', coarse = false) {
+  if (v === 'spider') kind = 'beast_spider'; // the Spider Queen is a 'beast_snake' in the mission data (so her drops stay the same) but has her own picture
   const nn = coarse && ART_N > 2 ? 2 : ART_N;
   const k = kind + tint + frame + v + (nn !== ART_N ? 'c' : '');
   if (cache.has(k)) return cache.get(k);
@@ -605,6 +606,18 @@ export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '', coarse = 
     P(tint, 5, 8, 2, 3); P(D, 6, 9, 1, 1); P('#c43c32', 4, 12, 2, 1); P('#1b1424', 4, 12, 1, 1);
     P('#fff4dc', 2, 16, 1, 3); P('#fff4dc', 1, 15, 1, 1); P('#fff4dc', 5, 17, 1, 2); P('#c8bfae', 2, 18, 1, 1);
     P(D, 27, 10 + b, 2, 1); P(D, 28, 9 + b, 1, 1);
+  } else if (kind === 'beast_spider') {
+    // a big spider facing left: round abdomen with a web mark, smaller head, eight bent legs (two joints each), red eyes and fangs
+    const line = (x0, y0, x1, y1, col) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) P(col, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)); };
+    const leg = (sx, sy, kx, ky, ex, ey, far) => { const w = frame ? 1 : 0; line(sx, sy, kx, ky + (far ? 0 : w), far ? DD : D); line(kx, ky + (far ? 0 : w), ex, ey, far ? DD : D); P(far ? D : L, kx, ky + (far ? 0 : w)); };
+    leg(17, 10, 20, 3, 26, 6, true); leg(17, 12, 24, 6, 29, 10, true); leg(17, 15, 25, 16, 29, 20, true); leg(16, 17, 20, 21, 23, 23, true);
+    leg(12, 10, 9, 3, 4, 5); leg(11, 12, 5, 8, 1, 12); leg(11, 15, 5, 16, 1, 21); leg(12, 17, 10, 21, 8, 23);
+    const ov = (cx, cy, rx, ry, col) => { for (let yy = Math.floor(cy - ry); yy <= cy + ry; yy++) for (let xx = Math.floor(cx - rx); xx <= cx + rx; xx++) { const dx = (xx + 0.5 - cx) / rx, dy = (yy + 0.5 - cy) / ry; if (dx * dx + dy * dy <= 1) P(col, xx, yy); } };
+    ov(21.5, 13, 7.5, 6.5, tint); ov(20.5, 11.5, 5, 4, L); ov(19.5, 10.5, 2, 1.5, LL); P(D, 17, 18, 10, 1); P(DD, 19, 19, 6, 1);
+    P(LL, 21, 9, 1, 8); P(LL, 17, 13, 9, 1); P(LL, 18, 11, 7, 1); P(LL, 19, 15, 5, 1); P(cream, 21, 12, 2, 2); // web mark
+    ov(10.5, 13.5, 4, 3.5, tint); ov(9.5, 12.5, 2.5, 2, L); P(D, 8, 17, 5, 1);
+    P('#ff3a2a', 7, 11, 1, 1); P('#ff3a2a', 9, 10, 1, 1); P('#ff3a2a', 11, 11, 1, 1); P('#ffb09a', 8, 13, 1, 1); P('#1b1424', 7, 12, 1, 1);
+    P('#fff4dc', 7, 16, 1, 3); P('#fff4dc', 10, 16, 1, 3);
   } else { // snakes: coiled body and raised head; variants add hoods, thorns, moss, horns
     P(D, 8, 17, 20, 5); P(tint, 9, 15, 19, 5); P(L, 10, 15, 14, 1); P(cream, 10, 19, 16, 1); P(DD, 9, 20, 18, 1);
     P(tint, 13, 11, 14, 5); P(L, 14, 11, 10, 1); P(D, 13, 15, 14, 1); P(cream, 15, 14, 9, 1);
@@ -648,6 +661,8 @@ function beastDetail(c, kind, v, t) {
     Q('#ffffff', 4.5, 12, 0.5, 0.5); Q('#ff6a5a', 4, 12.5, 1, 0.5); Q('#fff4dc', 2, 15, 0.5, 3); Q('#ffffff', 2.5, 15.5, 0.5, 1.5); Q('#a89c88', 1.5, 18, 1, 0.5);
     Q(LL, 0, 13.5, 1.5, 0.5); Q(DD, 0.5, 14, 0.5, 1); Q(L, 5.5, 8.5, 1, 0.5); Q(D, 6, 10, 0.5, 1);
     Q(LL, 13.5, 18.5, 2, 0.5); Q(LL, 24.5, 18.5, 2, 0.5); Q(DD, 13, 22.5, 3, 0.5); Q(DD, 24, 22.5, 3, 0.5);
+  } else if (kind === 'beast_spider') {
+    Q('#ffffff', 7.5, 11, 0.5, 0.5); Q('#ffffff', 9.5, 10, 0.5, 0.5); Q(LL, 18, 9, 4, 0.5); Q(D, 27.5, 13, 0.5, 3); Q(LL, 8.5, 11.5, 2, 0.5);
   } else { // snake: scales and a glossy back
     for (let i = 10; i < 27; i += 2) { Q(L, i, 16.5, 0.5, 0.5); Q(D, i + 0.5, 17.5, 0.5, 0.5); Q(L, i + 1, 12.5, 0.5, 0.5); }
     for (let i = 9; i < 27; i += 3) Q(LL, i, 15, 1.5, 0.5);
@@ -657,7 +672,7 @@ function beastDetail(c, kind, v, t) {
     if (v === 'viper') Q(LL, 8.5, 3 + b, 0.5, 4);
   }
   if (nn >= 4) {  // quarter-pixel fur specks (finer-grid beasts)
-    const bodyOnly = kind !== 'beast_snake';
+    const bodyOnly = kind !== 'beast_snake' && kind !== 'beast_spider';
     if (bodyOnly) {
       const bd = body.getContext('2d').getImageData(0, 0, body.width, body.height).data; let seed = kind.length * 7 + 3;
       const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };

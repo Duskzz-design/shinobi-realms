@@ -39,6 +39,7 @@ const E = {
   'Mist Assassin': { eq: { head: 'anbu_head', chest: 'anbu_chest', arms: 'anbu_arms', legs: 'tidewalker_greaves', weapon: 'mistcutter' } },
   'Reaper Alchemist': { robe: '#2f6a7a', mask: 'cloth', maskCol: '#e8e0cf', eq: { head: 'reaper_hood' } },
   'Frost Wolf': { v: 'frost' },
+  'Spider Queen': { v: 'spider' },
   'Swordsman Raizo': { hat: 'straw', eq: { chest: 'flak_chest', legs: 'tidewalker_greaves', weapon: 'katana' } },
   'Dune Raider': { mask: 'cloth', maskCol: '#d8b070', eq: { arms: 'sandshell_bracers', weapon: 'tanto' } },
   'Sand Wyrm': { v: 'wyrm' },
