@@ -4,14 +4,11 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.69.5';
+export const VERSION = '0.69.6';
 
 export const CHANGES = [
   { v: '0.69.5', date: '1 Jan 2027', notice: false, title: 'Sharper animals', items: [
     'Wolves, boars, snakes, cats and cows in battle are drawn on the finer grid too: smoother outlines and a little more fur texture. Add ?art=2 to the address for the previous look.',
-  ] },
-  { v: '0.69.3', date: '1 Jan 2027', notice: false, title: 'Wolves stay wolves', items: [
-    'An enemy hound or wolf can no longer be drawn as a serpent: a beast the game does not recognise is drawn as a wolf.',
   ] },
   { v: '0.69.1', date: '1 Jan 2027', notice: false, title: 'Sharper ninjas and enemies', items: [
     'Ninjas, and every enemy that uses the ninja body (bandits, cultists, puppets, golems, shades, wraiths), are now drawn on a grid four times finer: smoother outlines and curves, finer hair, eyes with highlights, cloth seams and stitching. Same chunky look as before; small pictures (cards, rows, statues) keep the previous outline. Add ?art=2 to the address for the previous ninjas, or ?art=1 for the oldest look.',
