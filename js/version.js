@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.69.9';
+export const VERSION = '0.70.0';
 
 export const CHANGES = [
+  { v: '0.70.0', date: '1 Jan 2027', notice: false, title: 'Second element takes a month', items: [
+    'Learning a second element at Chunin now takes about a month of steady training: up to 100 energy a day, 30 days in all. Ninjas who already have a second element keep it, and training already done still counts.',
+  ] },
   { v: '0.69.9', date: '1 Jan 2027', notice: false, title: 'Spider Queen fix', items: [
     'Only the real Spider Queen is drawn as a spider, not a summoned animal that a player happened to name that.',
   ] },

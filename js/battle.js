@@ -160,9 +160,9 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
     const elemBox = `<div class="elbox"><b>Chakra nature</b> ${els.map(chip).join(' ')}
       <small>${els.map((k) => `${EI[k].label} beats ${beats(k)}, weak to ${weakTo(k)}.`).join(' ')} Fire › Wind › Lightning › Earth › Water › Fire.</small>
       ${c.bloodline ? `<small class="bl">${G.BLOODLINES[c.bloodline].icon} <b>${G.BLOODLINES[c.bloodline].label}</b> <span class="btier sm" style="--bt:${G.BLOOD_TIERS[G.BLOODLINES[c.bloodline].tier].color}">${G.BLOODLINES[c.bloodline].tier}</span>: ${G.BLOODLINES[c.bloodline].desc} <b>Passive:</b> ${G.BLOODLINES[c.bloodline].passive}</small>` : ''}
-      ${c.element2 ? '' : c.rank_index < 2 ? `<small class="nx">🔒 Learn a second element at Chunin rank.</small>` : `<div class="el2"><small>Train a second element (1000 energy):</small>
-        <div class="el2b">${G.ELEMENTS.filter((k) => k !== c.element).map((k) => `<button class="btn small ${tgt === k ? 'primary' : 'ghost'}" data-el="${k}" ${e < 10 || busy ? 'disabled' : ''}>${EI[k].icon} ${EI[k].label}${tgt === k ? `<br><small>${prog2}/1000</small>` : ''}</button>`).join('')}</div>
-        <small class="nx">Each tap spends ⚡10. Switching element restarts progress.</small></div>`}</div>`;
+      ${c.element2 ? '' : c.rank_index < 2 ? `<small class="nx">🔒 Learn a second element at Chunin rank.</small>` : `<div class="el2"><small>Train a second element. It takes about a month of steady training: up to ⚡100 a day.</small>
+        <div class="el2b">${G.ELEMENTS.filter((k) => k !== c.element).map((k) => `<button class="btn small ${tgt === k ? 'primary' : 'ghost'}" data-el="${k}" ${e < 10 || busy ? 'disabled' : ''}>${EI[k].icon} ${EI[k].label}${tgt === k ? `<br><small>${Math.floor(prog2 / 100)}/30 days</small>` : ''}</button>`).join('')}</div>
+        <small class="nx">One tap spends up to ⚡100, the most you can put in per day. Switching element restarts progress.</small></div>`}</div>`;
     const groups = [...Object.entries(STYLES), ...(c.bloodline ? [['bloodline', { label: 'Bloodline', color: '#c43c8a', icon: '🧬', main: G.BLOODLINES[c.bloodline].main, sec: G.BLOODLINES[c.bloodline].sec }]] : [])];
     const jutsuRows = elemBox + groups.map(([sk, st]) => `<h4 style="color:${st.color}">${st.icon} ${st.label} <small>uses ${STATS[st.main].short} + ${STATS[st.sec].short}</small></h4>` +
       Object.entries(G.MOVES).filter(([id, m]) => m.style === sk && (sk !== 'ninjutsu' || !m.element || els.includes(m.element)) && (sk !== 'bloodline' || m.bloodline === c.bloodline)).map(([id, m]) => {
@@ -198,7 +198,7 @@ export async function openTraining(root, getChar, setChar, startTab = 'stats') {
       el.querySelectorAll('[data-s], [data-j], [data-el]').forEach((b) => (b.disabled = true));
     }
     el.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => doTrain(() => net.trainStat(b.dataset.s, +b.dataset.n), (r) => r.gained ? `${STATS[b.dataset.s].label} +${r.gained}!` : 'Training progress saved.')));
-    el.querySelectorAll('[data-el]').forEach((b) => (b.onclick = () => doTrain(() => net.trainElement(b.dataset.el, 1), (r) => r.element_learned ? `You now command ${G.ELEMENT_INFO[b.dataset.el].label} too!` : `${G.ELEMENT_INFO[b.dataset.el].label} training: ${r.element2_prog}/1000`)));
+    el.querySelectorAll('[data-el]').forEach((b) => (b.onclick = () => doTrain(() => net.trainElement(b.dataset.el, 10), (r) => r.element_learned ? `You now command ${G.ELEMENT_INFO[b.dataset.el].label} too!` : `${G.ELEMENT_INFO[b.dataset.el].label} training: ${Math.floor(r.element2_prog / 100)}/30 days`)));
     el.querySelectorAll('[data-j]').forEach((b) => (b.onclick = () => doTrain(() => net.trainJutsu(b.dataset.j, +b.dataset.n), (r) => r.trained && r.trained.up ? `Jutsu level up! Now level ${r.trained.level}.` : 'Jutsu experience gained.')));
   }
   async function doTrain(fn, msg) {

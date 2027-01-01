@@ -128,10 +128,12 @@ export function trainStat(c, s, times = 1) {
 export function trainElement(c, el, times = 1) {
   const x = enrich(c); if (x.rank_index < 2) throw new Error('You can learn a second element once you are a Chunin.');
   if (c.element2) throw new Error('You already command two elements.'); if (el === c.element) throw new Error('Choose a different element.');
-  let prog = c.element2_target === el ? c.element2_prog || 0 : 0; const n = Math.min(Math.max(1, times), Math.floor(x.energy / 10), Math.ceil((1000 - prog) / 10));
+  const day = Math.floor(Date.now() / 86400000), today = c.element2_day === day ? c.element2_today || 0 : 0;
+  if (today >= 100) throw new Error('You have trained this element enough for today. Come back tomorrow.');
+  let prog = c.element2_target === el ? c.element2_prog || 0 : 0; const n = Math.min(Math.max(1, times), Math.floor(x.energy / 10), Math.floor((100 - today) / 10), Math.ceil((3000 - prog) / 10));
   if (n < 1) throw new Error('Not enough energy. It refills over time.');
-  prog += n * 10; c.energy = x.energy - n * 10; c.energy_at = Date.now(); c.element2_target = el;
-  if (prog >= 1000) { c.element2 = el; c.element2_prog = 0; } else c.element2_prog = prog;
+  prog += n * 10; c.energy = x.energy - n * 10; c.energy_at = Date.now(); c.element2_target = el; c.element2_day = day; c.element2_today = today + n * 10;
+  if (prog >= 3000) { c.element2 = el; c.element2_prog = 0; } else c.element2_prog = prog;
   return { ...enrich(c), element_learned: !!c.element2 };
 }
 export function trainJutsu(c, id, times = 1) { const x = enrich(c); if (!G.knownMoves({ rankIndex: x.rank_index, elements: [c.element, c.element2].filter(Boolean), bloodline: c.bloodline }).includes(id)) throw new Error('You cannot learn that jutsu yet.'); const n = takeEnergy(c, times); const g = gain(c, id, n * 4); return { ...enrich(c), trained: g }; }

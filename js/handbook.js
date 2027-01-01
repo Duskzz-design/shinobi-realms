@@ -31,7 +31,7 @@ export const PAGES = [
     <table class="hb-t"><tr><th>Rank</th><th>Exam at level</th><th>Unlocks</th></tr>
     <tr><td>Academy Student</td><td>Start</td><td>Lessons, missions</td></tr>
     <tr><td>Genin</td><td>5</td><td>Duels, Arena, Library scrolls</td></tr>
-    <tr><td>Chunin</td><td>15</td><td>A second element, harder content</td></tr>
+    <tr><td>Chunin</td><td>15</td><td>A second element (about a month of daily training), harder content</td></tr>
     <tr><td>Jonin</td><td>30</td><td>Jonin quests and bosses, up to level 60</td></tr></table>
     <p>Your level stops at your rank's limit until you pass the next exam at the <b>Academy</b>. An exam is several rounds in a row. If you fail, rest 5 minutes and try again.</p>` },
   { id: 'battle', icon: '⚔️', title: 'How battles work', body: `
@@ -42,7 +42,7 @@ export const PAGES = [
   { id: 'elements', icon: '🔥', title: 'Elements & bloodlines', body: `
     <p>Every ninja is born with one <b>element</b>. Each element deals <b>+25% damage</b> to the next one in the circle:</p>
     <p class="hb-wheel">🔥 Fire → 🌪️ Wind → ⚡ Lightning → 🪨 Earth → 💧 Water → 🔥 Fire</p>
-    <p>At <b>Chunin</b> you can train a <b>second element</b>.</p>
+    <p>At <b>Chunin</b> you can train a <b>second element</b>. It takes about a month of steady play: you can put in up to ⚡100 of training a day, and it needs 30 days' worth.</p>
     <p><b>Bloodlines</b> are inherited powers. Your blood is tested when you pass the <b>Genin exam</b>; if nothing awakens, the <b>Chunin exam</b> tests it once more at half the odds. A bloodline gives a passive bonus and its own jutsu, but it never makes a ninja unbeatable.</p>
     <table class="hb-tiers"><tr><th>Tier</th><th>Chance</th><th>What you get</th></tr>
       <tr><td><span class="btier sm" style="--bt:#e8b030">S</span></td><td>1 in 200</td><td>🐉 Dragon Blood, 🌀 Void Eye. The strongest passives and 4 jutsu (Academy to Jonin).</td></tr>
