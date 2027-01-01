@@ -549,7 +549,7 @@ export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '', coarse = 
   const nn = coarse && ART_N > 2 ? 2 : ART_N;
   const k = kind + tint + frame + v + (nn !== ART_N ? 'c' : '');
   if (cache.has(k)) return cache.get(k);
-  if (kind === 'beast_snake' && v === 'giant') { const g = giantDetail(giantSerpent(tint, frame, true), tint, frame); cache.set(k, g); return g; }
+  if (kind === 'beast_snake' && v === 'giant') { const g = giantDetail(giantSerpent(tint, frame, true), tint, frame, nn); cache.set(k, g); return g; }
   const c = document.createElement('canvas'); c.width = 30; c.height = 24;
   const x = c.getContext('2d');
   const P = (col, px, py, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(px, py, w, h); };
@@ -736,14 +736,19 @@ export function emblem(village, size = 48) {
 }
 
 // Option C: the giant serpent gets scales, a glossy back, hood shading and glowing eyes at half-pixel detail.
-function giantDetail(c, tint, frame) {
+function giantDetail(c, tint, frame, nn = ART_N) {
   if (ART < 2) return hd(outline(c));
-  const body = up2(c), x2 = body.getContext('2d'); x2.scale(ART, ART);
+  const body = upN(c, nn >> 1), x2 = body.getContext('2d'); x2.scale(nn, nn);
   const Q = (col, px, py, w = 0.5, h = 0.5) => { x2.fillStyle = col; x2.fillRect(px, py, w, h); };
   const L = shade(tint, 36), LL = shade(tint, 70), D = shade(tint, -36), DD = shade(tint, -64), b = frame ? 1 : 0;
   for (let yy = 26; yy < 41; yy += 2) for (let xx = 8 + ((yy / 2) % 2) * 1.5; xx < 44; xx += 3) { Q(L, xx, yy, 0.5, 0.5); Q(D, xx + 0.5, yy + 0.5, 0.5, 0.5); }
   for (let xx = 10; xx < 44; xx += 4) Q(LL, xx, 27.5, 1.5, 0.5);
   Q(LL, 12.5, 3 + b, 4, 0.5); Q('#ffffff', 13, 4 + b, 0.5, 0.5); Q('#ffffff', 21, 4 + b, 0.5, 0.5); Q('#eaffa0', 12, 5.5 + b, 3, 0.5); Q('#eaffa0', 20, 5.5 + b, 3, 0.5);
   Q('#ffffff', 14, 9 + b, 0.5, 2); Q('#ffffff', 20, 9 + b, 0.5, 2); Q(LL, 9, 11 + b, 0.5, 5); Q(DD, 24.5, 12 + b, 0.5, 6);
-  return tagLogical(outline2(body), 50 + 2, 44 + 2);
+  if (nn >= 4) {  // quarter-pixel scale glints on the coils and hood
+    let seed = 11; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    const bd = body.getContext('2d').getImageData(0, 0, body.width, body.height).data;
+    for (let n = 0; n < 90; n++) { const px = Math.floor(rnd() * 50 * nn), py = Math.floor(rnd() * 44 * nn), i = (py * body.width + px) * 4, sh = rnd() < 0.5; if (bd[i + 3] < 255) continue; Q(sh ? D : L, px / nn, py / nn, 0.25, 0.5); }
+  }
+  return tagLogical(outlineN(body, nn), 50 + 2, 44 + 2, nn);
 }
