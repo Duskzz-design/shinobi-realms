@@ -545,6 +545,8 @@ export function ninjaSprite(look, dir, frame, coarse = false) {
 
 // Beast enemies, drawn facing left. kind: beast_cat | beast_boar | beast_wolf | beast_snake
 export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
+  // an unknown beast type is drawn as a wolf (the drawing below treats anything else as a snake, which turned hounds into serpents)
+  if (!['beast_wolf', 'beast_cat', 'beast_cow', 'beast_boar', 'beast_snake'].includes(kind)) kind = 'beast_wolf';
   const k = kind + tint + frame + v;
   if (cache.has(k)) return cache.get(k);
   if (kind === 'beast_snake' && v === 'giant') { const g = giantDetail(giantSerpent(tint, frame, true), tint, frame); cache.set(k, g); return g; }
