@@ -545,7 +545,7 @@ export function ninjaSprite(look, dir, frame, coarse = false) {
 
 // Beast enemies, drawn facing left. kind: beast_cat | beast_boar | beast_wolf | beast_snake
 export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '', coarse = false) {
-  if (v === 'spider') kind = 'beast_spider'; // the Spider Queen is a 'beast_snake' in the mission data (so her drops stay the same) but has her own picture
+  if (v === 'spider' && kind === 'beast_snake') kind = 'beast_spider'; // the Spider Queen is a 'beast_snake' in the mission data (so her drops stay the same) but has her own picture
   const nn = coarse && ART_N > 2 ? 2 : ART_N;
   const k = kind + tint + frame + v + (nn !== ART_N ? 'c' : '');
   if (cache.has(k)) return cache.get(k);

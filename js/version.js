@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.69.8';
+export const VERSION = '0.69.9';
 
 export const CHANGES = [
+  { v: '0.69.9', date: '1 Jan 2027', notice: false, title: 'Spider Queen fix', items: [
+    'Only the real Spider Queen is drawn as a spider, not a summoned animal that a player happened to name that.',
+  ] },
   { v: '0.69.8', date: '1 Jan 2027', notice: false, title: 'Sharper Venomfang', items: [
     'The giant serpent boss Venomfang is drawn on the finer grid too, like the other animals and ninjas.',
   ] },
