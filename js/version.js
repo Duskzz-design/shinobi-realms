@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.68.7';
+export const VERSION = '0.69.0';
 
 export const CHANGES = [
+  { v: '0.69.0', date: '1 Jan 2027', notice: false, title: 'Sharper ninjas and enemies', items: [
+    'Ninjas, and every enemy that uses the ninja body (bandits, cultists, puppets, golems, shades, wraiths), are now drawn on a grid four times finer: smoother outlines and curves, finer hair, eyes with highlights, cloth seams and stitching. Same chunky look as before. Add ?art=2 to the address for the previous ninjas, or ?art=1 for the oldest look.',
+  ] },
   { v: '0.68.7', date: '1 Jan 2027', title: 'Fewer villagers on the streets', items: [
     'Only a few villagers are out at a time now (fewer on phones), so the village feels less crowded. Guard Goro stays on duty; the others take turns through the day.',
   ] },

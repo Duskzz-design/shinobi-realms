@@ -3,6 +3,9 @@
 // more pixels, so detail can be drawn in half-pixel steps. Add ?art=1 to the address for today's art (instant rollback).
 let q = ''; try { q = typeof location !== 'undefined' ? location.search : ''; } catch { q = ''; }
 export const ART = /[?&]art=1(&|$)/.test(q) ? 1 : 2;
+// Ninja sprites (and every enemy drawn with the ninja body) are painted on a grid twice as fine again (ART_N = 4, Jan 2027).
+// ?art=2 keeps the previous 2x sprites, ?art=1 the oldest look. Logical sizes do not change.
+export const ART_N = ART < 2 ? 1 : (/[?&]art=2(&|$)/.test(q) ? 2 : 4);
 
 // Sprite upgrade (stage 2 to 4 of option C): smooth the pixel steps with Scale2x (so diagonals and curves get finer),
 // then add a half-step rim light on the lit edges and a soft shade on the far edges. The returned canvas has ART times
@@ -43,6 +46,8 @@ export function hd(src) {
 }
 
 // Plain Scale2x of a painted canvas (backdrops): smoother steps, no rim light. Returns a canvas with ART times the pixels.
+// Scale2x applied n times (n = 1 is up2): used for the finer ninja sprites.
+export function upN(src, n) { let s = src; for (let i = 0; i < n; i++) s = up2(s); return s; }
 export function up2(src) {
   if (ART < 2) return src;
   const lw = src.width, lh = src.height, w = lw * 2, h = lh * 2;
@@ -64,9 +69,9 @@ export function up2(src) {
 }
 
 // Make a 2x canvas report its LOGICAL width/height (so all sizing and centring code keeps working).
-export function tagLogical(cv, lw, lh) {
+export function tagLogical(cv, lw, lh, art = 2) {
   Object.defineProperty(cv, 'width', { get: () => lw, configurable: true }); Object.defineProperty(cv, 'height', { get: () => lh, configurable: true });
-  cv.lw = lw; cv.lh = lh; cv.art = 2; return cv;
+  cv.lw = lw; cv.lh = lh; cv.art = art; return cv;
 }
 
 // Material grain for scenery (trees, roofs, walls): on big flat colour areas of an hd() sprite, scatter a few half-pixel lights

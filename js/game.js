@@ -137,7 +137,7 @@ export async function enterWorld(app, char, hooks) {
   const face = root.querySelector('.face').getContext('2d');
   face.imageSmoothingEnabled = false;
   const fs = ninjaSprite(me.look, 0, 0);
-  const drawFace = () => { face.clearRect(0, 0, 36, 36); face.drawImage(ninjaSprite(me.look, 0, 0), 4 * ART, 0, 16 * ART, 16 * ART, 0, 1, 36, 36); };
+  const drawFace = () => { face.clearRect(0, 0, 36, 36); const sp = ninjaSprite(me.look, 0, 0), k = sp.art || ART; face.drawImage(sp, 4 * k, 0, 16 * k, 16 * k, 0, 1, 36, 36); };
   drawFace();
 
   const view = root.querySelector('#view');
