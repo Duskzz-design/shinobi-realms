@@ -107,6 +107,9 @@ export function updateSchedules(world, list, plan) {
   for (const n of list) {
     const e = phaseOf(n, h);
     if (e === n.cur) continue;
+    if (n.inside && e[1].startsWith('in:')) { n.cur = e; continue; } // already indoors: no need to come out to go back in
+    // the cap holds even while the old group is still walking home: a newcomer waits until there is a free slot (retried every few seconds)
+    if (HOMES[n.id] && !e[1].startsWith('in:') && n.inside && list.filter((m) => HOMES[m.id] && !m.indoors).length >= (n.maxOut || MAX_OUT.pc)) continue;
     if (n.inside) { n.inside = false; } // coming out of the door they went in by
     goToPlace(world, n, e, false, plan);
   }
