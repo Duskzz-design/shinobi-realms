@@ -544,10 +544,11 @@ export function ninjaSprite(look, dir, frame, coarse = false) {
 }
 
 // Beast enemies, drawn facing left. kind: beast_cat | beast_boar | beast_wolf | beast_snake
-export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
+export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '', coarse = false) {
+  const nn = coarse && ART_N > 2 ? 2 : ART_N;
   // an unknown beast type is drawn as a wolf (the drawing below treats anything else as a snake, which turned hounds into serpents)
   if (!['beast_wolf', 'beast_cat', 'beast_cow', 'beast_boar', 'beast_snake'].includes(kind)) kind = 'beast_wolf';
-  const k = kind + tint + frame + v;
+  const k = kind + tint + frame + v + (nn !== ART_N ? 'c' : '');
   if (cache.has(k)) return cache.get(k);
   if (kind === 'beast_snake' && v === 'giant') { const g = giantDetail(giantSerpent(tint, frame, true), tint, frame); cache.set(k, g); return g; }
   const c = document.createElement('canvas'); c.width = 30; c.height = 24;
@@ -619,13 +620,13 @@ export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
     if (v === 'swamp') { P('#6aa04a', 15, 11, 3, 1); P('#6aa04a', 22, 15, 3, 1); P('#6aa04a', 5, 3 + b, 2, 1); }
     if (v === 'wyrm') { P('#fff4dc', 9, 1 + b, 1, 3); P('#fff4dc', 11, 1 + b, 1, 3); for (let i2 = 13; i2 < 27; i2 += 3) P(LL, i2, 11, 2, 1); P('#ff8a3a', 5, 4 + b, 1, 1); }
   }
-  if (ART > 1) { const o2 = beastDetail(c, kind, v, { tint, L, LL, D, DD, cream, eyeC, b }); cache.set(k, o2); return o2; }
+  if (ART > 1) { const o2 = beastDetail(c, kind, v, { tint, L, LL, D, DD, cream, eyeC, b, nn }); cache.set(k, o2); return o2; }
   const o = outline(c);
   cache.set(k, hd(o)); return cache.get(k);
 }
 // Option C: smooth the 1x beast, then paint half-pixel fur, eye shine, whiskers and claw highlights, and re-outline at 2x.
 function beastDetail(c, kind, v, t) {
-  const nn = ART_N, body = upN(c, nn >> 1), x2 = body.getContext('2d'); x2.scale(nn, nn);
+  const nn = t.nn || ART_N, body = upN(c, nn >> 1), x2 = body.getContext('2d'); x2.scale(nn, nn);
   const Q = (col, px, py, w = 0.5, h = 0.5) => { x2.fillStyle = col; x2.fillRect(px, py, w, h); };
   const { tint, L, LL, D, DD, cream, eyeC, b } = t;
   const fur = (x0, y0, w, h, col, step = 1) => { for (let i = 0; i < w; i += step) Q(col, x0 + i + ((i * 7) % 3) * 0.5, y0 + ((i * 5) % Math.max(1, h)), 0.5, 1); };
@@ -657,15 +658,14 @@ function beastDetail(c, kind, v, t) {
     Q(D, 10.5, 6 + b, 0.5, 7); Q(LL, 10.5, 5 + b, 0.5, 4); Q('#ff6a5a', -0.5, 6 + b, 1, 0.5); Q('#fff4dc', 3.5, 7 + b, 0.5, 1);
     if (v === 'viper') Q(LL, 8.5, 3 + b, 0.5, 4);
   }
-  if (nn >= 4) {  // quarter-pixel fur and eye shine (finer-grid beasts)
+  if (nn >= 4) {  // quarter-pixel fur specks (finer-grid beasts)
     const bodyOnly = kind !== 'beast_snake';
     if (bodyOnly) {
       const bd = body.getContext('2d').getImageData(0, 0, body.width, body.height).data; let seed = kind.length * 7 + 3;
       const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
       for (let n = 0; n < 60; n++) {
-        const px = Math.floor(rnd() * 30 * nn), py = Math.floor(rnd() * 24 * nn), i = (py * body.width + px) * 4;
+        const px = Math.floor(rnd() * 30 * nn), py = Math.floor(rnd() * 24 * nn) + (kind === 'beast_snake' ? 0 : b * nn), i = (Math.min(py, body.height - 1) * body.width + px) * 4, sh = rnd() < 0.5;
         if (bd[i + 3] < 255) continue;
-        const sh = rnd() < 0.5;
         x2.fillStyle = sh ? D : L; x2.fillRect(px / nn, py / nn, 0.25, 0.5);
       }
     }

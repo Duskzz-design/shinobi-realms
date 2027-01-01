@@ -551,8 +551,9 @@ export function battleView(root, char, cfg) {
       ctx.fillStyle = 'rgba(20,20,10,.3)'; ctx.fillRect(x - 7, y + 5, 14, 3);
       if (th.id === eng.side && !busy) { ctx.strokeStyle = u.team === team() ? '#ffe07a' : '#ff8f7a'; ctx.lineWidth = 1; hexPath(ctx, x, y, S - 3); ctx.stroke(); }
       let spr;
-      if (u.kind === 'ninja') spr = ninjaSprite(lookFor(th.id, u), dir, moving ? 1 + ((t >> 3) & 1) : fx.lunge && fx.lunge.who === th.id ? 3 : 0);
-      else spr = beastSprite(u.kind, u.look?.tint, (t >> 4) % 2, beastVariant(u.name));
+      const coarse = ctx.getTransform().a < 2; // small board: use the 2x sprites so the thin outline is not skipped
+      if (u.kind === 'ninja') spr = ninjaSprite(lookFor(th.id, u), dir, moving ? 1 + ((t >> 3) & 1) : fx.lunge && fx.lunge.who === th.id ? 3 : 0, coarse);
+      else spr = beastSprite(u.kind, u.look?.tint, (t >> 4) % 2, beastVariant(u.name), coarse);
       ctx.save(); if (hurt && t % 4 < 2) ctx.globalAlpha = 0.35;
       // knockout: the beaten ninja tips over backwards, goes grey and lies flat with stars circling
       const ko = fx.dead === th.id ? Math.min(1, (t - (fx.deadAt || t)) / 16) : 0;
