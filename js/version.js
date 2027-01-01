@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.70.1';
+export const VERSION = '0.70.2';
 
 export const CHANGES = [
+  { v: '0.70.2', date: '1 Jan 2027', notice: false, title: 'Second element percent', items: [
+    'The second-element progress no longer shows 100% before it is really finished.',
+  ] },
   { v: '0.70.1', date: '1 Jan 2027', notice: false, title: 'Second element fix', items: [
     'Second element training shows a percentage, and asks before you switch element and lose progress.',
   ] },
