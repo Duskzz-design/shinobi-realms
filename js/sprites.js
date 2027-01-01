@@ -625,7 +625,7 @@ export function beastSprite(kind, tint = '#7a4a2a', frame = 0, v = '') {
 }
 // Option C: smooth the 1x beast, then paint half-pixel fur, eye shine, whiskers and claw highlights, and re-outline at 2x.
 function beastDetail(c, kind, v, t) {
-  const body = up2(c), x2 = body.getContext('2d'); x2.scale(ART, ART);
+  const nn = ART_N, body = upN(c, nn >> 1), x2 = body.getContext('2d'); x2.scale(nn, nn);
   const Q = (col, px, py, w = 0.5, h = 0.5) => { x2.fillStyle = col; x2.fillRect(px, py, w, h); };
   const { tint, L, LL, D, DD, cream, eyeC, b } = t;
   const fur = (x0, y0, w, h, col, step = 1) => { for (let i = 0; i < w; i += step) Q(col, x0 + i + ((i * 7) % 3) * 0.5, y0 + ((i * 5) % Math.max(1, h)), 0.5, 1); };
@@ -657,7 +657,20 @@ function beastDetail(c, kind, v, t) {
     Q(D, 10.5, 6 + b, 0.5, 7); Q(LL, 10.5, 5 + b, 0.5, 4); Q('#ff6a5a', -0.5, 6 + b, 1, 0.5); Q('#fff4dc', 3.5, 7 + b, 0.5, 1);
     if (v === 'viper') Q(LL, 8.5, 3 + b, 0.5, 4);
   }
-  return tagLogical(outline2(body), 30 + 2, 24 + 2);
+  if (nn >= 4) {  // quarter-pixel fur and eye shine (finer-grid beasts)
+    const bodyOnly = kind !== 'beast_snake';
+    if (bodyOnly) {
+      const bd = body.getContext('2d').getImageData(0, 0, body.width, body.height).data; let seed = kind.length * 7 + 3;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      for (let n = 0; n < 60; n++) {
+        const px = Math.floor(rnd() * 30 * nn), py = Math.floor(rnd() * 24 * nn), i = (py * body.width + px) * 4;
+        if (bd[i + 3] < 255) continue;
+        const sh = rnd() < 0.5;
+        x2.fillStyle = sh ? D : L; x2.fillRect(px / nn, py / nn, 0.25, 0.5);
+      }
+    }
+  }
+  return tagLogical(outlineN(body, nn), 30 + 2, 24 + 2, nn);
 }
 function mixC(a, b, t) { return mix(a, b, t); }
 // Venomfang: a giant coiled serpent with a hood, fangs and glowing eyes (drawn big, not scaled)
