@@ -299,8 +299,7 @@ async function stageFight(n, size, only = null) {
 // test-only helper (see docs/CHECK-GATE.md): raises a "Gate…" test ninja to Genin level 10 so it may duel; then reloads the village
 async function boost(n, village, rank = 'Genin', level = 10) {
   const r = await n.page.evaluate(async ([rank, level]) => {
-    const tag = (document.querySelector('script[type=module]').src.match(/\?v=([^&]+)/) || [])[1];
-    const m = await import('/js/net.js?v=' + tag);
+    const m = window.__game.net; // the game's own connection (the page is one bundled file now, a second copy of net.js would not be signed in)
     const { error } = await m.client().rpc('gate_boost', { p_rank: rank, p_level: level });
     return error ? error.message : 'ok';
   }, [rank, level]).catch((e) => e.message);
@@ -315,7 +314,7 @@ async function stageWar(browser, size) {
   try {
     await enterVillage(A, 'Hidden Pine'); await enterVillage(B, 'Hidden Ember');
     await boost(A, 'Hidden Pine'); await boost(B, 'Hidden Ember');
-    const war = await A.page.evaluate(async () => { const g = window.__game; const m = await import(document.querySelector('script[type=module]').src.replace(/main\.js.*/, 'net.js') + '?v=' + (document.querySelector('script[type=module]').src.match(/\?v=([^&]+)/) || [])[1]).catch(() => null); if (!m) return null; try { const v = await m.villageInfo(); const t = v.territories.find((x) => x.war); return t ? { id: t.id, war: t.war.id, att: t.war.attacker, def: t.war.defender } : null; } catch (e) { return { err: e.message }; } });
+    const war = await A.page.evaluate(async () => { const g = window.__game; const m = g && g.net; if (!m) return null; try { const v = await m.villageInfo(); const t = v.territories.find((x) => x.war); return t ? { id: t.id, war: t.war.id, att: t.war.attacker, def: t.war.defender } : null; } catch (e) { return { err: e.message }; } });
     if (!war || war.err || !war.id) { rec(size, stage, 'skip', 'no active war on the test site (add one with the SQL in docs/CHECK-GATE.md)'); return; }
     const myV = await A.page.evaluate(() => window.__game.char.village), bV = await B.page.evaluate(() => window.__game.char.village);
     if (myV === bV) { rec(size, stage, 'skip', 'both ninjas are in the same village'); return; }

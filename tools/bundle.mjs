@@ -19,8 +19,8 @@ const html = path.join(site, 'play', 'index.html');
 // 1. JavaScript: main.js and everything it imports; files that are only loaded on demand become their own small files.
 for (const f of fs.readdirSync(jsDir)) if (/^(app|c-.*)\.js$/.test(f)) fs.unlinkSync(path.join(jsDir, f));
 const r = esbuild.buildSync({
-  entryPoints: [path.join(jsDir, 'main.js')], bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2020',
-  legalComments: 'none', outdir: jsDir, entryNames: 'app', chunkNames: 'c-[hash]', metafile: true, write: true,
+  entryPoints: ['js/main.js'], bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2020',
+  legalComments: 'none', outdir: 'js', entryNames: 'app', chunkNames: 'c-[hash]', metafile: true, write: true, absWorkingDir: site,
 });
 const outs = Object.keys(r.metafile.outputs).map((p) => path.basename(p));
 const app = fs.readFileSync(path.join(jsDir, 'app.js'), 'utf8');

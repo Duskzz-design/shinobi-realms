@@ -26,8 +26,21 @@ const res = await p.evaluate(async () => {
   try { await stale.heartbeat(); } catch (e) { err = e.message; }
   return { current: !!a.client(), staleCopy: !!stale.client(), err };
 });
+// bundled play page (since v0.70.3): the game file and every file it names must be there
+const html = await (await fetch(`${base}/play/`)).text();
+const appRef = (html.match(/src="\.\.\/js\/(app\.js[^"]*)"/) || [])[1];
+let bundleErr = null;
+if (!appRef) bundleErr = 'play page does not load js/app.js';
+else {
+  const appSrc = await (await fetch(`${base}/js/${appRef}`)).text();
+  for (const m of new Set([...appSrc.matchAll(/"\.\/(c-[A-Za-z0-9_-]+\.js\?v=[^"]+)"/g)].map((x) => x[1]))) {
+    const r = await fetch(`${base}/js/${m}`);
+    if (!r.ok) bundleErr = `missing file ${m} (${r.status})`;
+  }
+}
+res.bundle = bundleErr || 'ok';
 await b.close();
-const ok = res.current && res.staleCopy;
+const ok = res.current && res.staleCopy && res.bundle === 'ok';
 console.log(ok ? 'PASS' : 'FAIL', JSON.stringify(res));
 if (!ok) console.log('A copy of net.js loaded under an older ?v= tag has no server connection: players with a stale browser cache get "null is not an object (evaluating \'sb.rpc\')".');
 process.exit(ok ? 0 : 1);

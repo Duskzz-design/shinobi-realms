@@ -1,6 +1,7 @@
 // Data layer: Supabase in production, an in-memory stand-in for offline testing (?offline).
 // Two servers: LIVE (real players) and TEST (fake ninjas, for trying changes first).
 // The address the game is opened on decides which one it talks to.
+import * as ENGINE from './engine.js';
 const SERVERS = {
   live: { url: 'https://azetseowvqyqhcnjzvnb.supabase.co', key: 'sb_publishable_wIQUai52KRMk3WTRCm4mzg_5itXxKF4' },
   test: { url: 'https://lkvlpbdjuokemtucjnlk.supabase.co', key: 'sb_publishable_e3Mm5KrTJlnrrYhweYlEAg_FPtXqGfq' },
@@ -664,14 +665,14 @@ export async function setLoadoutPresets(presets) {
 }
 // v0.60.0: give a beast you have signed a name of your own (kept in characters.loadout.names); an empty name goes back to the default
 export async function setSummonName(move, name) {
-  const G = await import('./engine.js'); name = String(name || '').trim().replace(/\s+/g, ' ');
+  const G = ENGINE; name = String(name || '').trim().replace(/\s+/g, ' ');
   if (name && !G.SUMMON_NAME_RE.test(name)) throw new Error('Names use 2 to 14 letters, numbers, spaces, - or \'.');
   if (OFFLINE) { const c = mockChar(); if (!(c.scrolls || []).includes(move)) throw new Error('Sign that contract first.'); const names = { ...((c.loadout || {}).names || {}) }; if (name) names[move] = name; else delete names[move]; c.loadout = { ...(c.loadout || {}), names }; saveMock(c); return loadCharacter(); }
   const { data, error } = await sb.rpc('set_summon_name', { p_move: move, p_name: name }); if (error) throw rpcErr(error); return data;
 }
 export async function buyItem(item, qty = 1) {
   if (OFFLINE) {
-    const G = await import('./engine.js'), c = mockChar(), it = G.ITEMS[item], have = (c.items || {})[item] || 0, n = Math.min(qty, G.ITEM_STACK - have);
+    const G = ENGINE, c = mockChar(), it = G.ITEMS[item], have = (c.items || {})[item] || 0, n = Math.min(qty, G.ITEM_STACK - have);
     if (n < 1) throw new Error('You can carry at most 10 of each item.'); if (c.ryo < it.price * n) throw new Error('Not enough ryo.');
     c.ryo -= it.price * n; c.items = { ...(c.items || {}), [item]: have + n }; saveMock(c); return loadCharacter();
   }
@@ -680,7 +681,7 @@ export async function buyItem(item, qty = 1) {
 
 // ---------- equipment and ANBU ----------
 const mockGear = async (fn, a) => {
-  const G = await import('./engine.js'), c = mockChar(); c.gear = c.gear || {}; c.owned_gear = c.owned_gear || [];
+  const G = ENGINE, c = mockChar(); c.gear = c.gear || {}; c.owned_gear = c.owned_gear || [];
   if (fn === 'buy') { const g = G.GEAR[a]; if (c.owned_gear.includes(a)) throw new Error('You already own that.'); if (c.ryo < g.price) throw new Error('Not enough ryo.'); c.ryo -= g.price; c.owned_gear.push(a); }
   if (fn === 'equip') { if (a.id) c.gear[a.slot] = a.id; else delete c.gear[a.slot]; }
   saveMock(c); return loadCharacter();
@@ -750,7 +751,7 @@ export async function healFriend(name) {
 }
 export async function buyScroll(id) {
   if (OFFLINE) {
-    const G = await import('./engine.js'), c = mockChar(), m = G.MOVES[id]; c.scrolls = c.scrolls || [];
+    const G = ENGINE, c = mockChar(), m = G.MOVES[id]; c.scrolls = c.scrolls || [];
     const PRICES = { summon_hound: 3000, summon_boar: 4000, summon_serpent: 4000, summon_cat: 5000, summon_cow: 4000, summon_cow2: 12000, summon_cow3: 32000, summon_hound2: 9000, summon_boar2: 12000, summon_serpent2: 12000, summon_cat2: 15000, summon_hound3: 24000, summon_boar3: 32000, summon_serpent3: 32000, summon_cat3: 40000 };
     const price = m && m.summon ? PRICES[id] : m && m.price;
     const tier = /3$/.test(id) ? 3 : /2$/.test(id) ? 2 : 1, line = 'sum_' + id.replace(/^summon_/, '').replace(/[23]$/, '');
