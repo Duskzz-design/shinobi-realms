@@ -65,6 +65,8 @@ tmp = tempfile.mkdtemp()
 run('git', 'worktree', 'add', '-f', os.path.join(tmp, 'site'), 'HEAD', '--detach', cwd=root)
 site = os.path.join(tmp, 'site')
 try:
+    # pack the sign-in page's ~65 small files into a few (tools/bundle.mjs); this must work, so a failure stops the publish
+    print(run('node', os.path.join(root, 'tools', 'bundle.mjs'), site, cwd=root))
     # make the published files smaller (tools/minify.mjs; skipped with a note if esbuild isn't installed)
     try: print(run('node', os.path.join(root, 'tools', 'minify.mjs'), site, cwd=root))
     except Exception as e: print('minify skipped:', str(e)[:200])

@@ -4,9 +4,12 @@
 // Every live release has its own number; tools/deploy.py tags it in GitHub (v0.13.0, ...).
 // notice: true shows a one-time "What's new" note to players (bigger updates only).
 
-export const VERSION = '0.70.2';
+export const VERSION = '0.70.3';
 
 export const CHANGES = [
+  { v: '0.70.3', date: '2 Jan 2027', notice: false, title: 'Faster first load', items: [
+    'The game now arrives as a handful of files instead of about 70, so the sign-in page opens faster on a first visit, especially on phones.',
+  ] },
   { v: '0.70.2', date: '1 Jan 2027', notice: false, title: 'Second element percent', items: [
     'The second-element progress no longer shows 100% before it is really finished.',
   ] },
